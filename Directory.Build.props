@@ -1,0 +1,20 @@
+<Project>
+  <!--
+    Shared by every sample under samples/. MSBuild imports the nearest
+    Directory.Build.props it finds walking up from a project, so a sample
+    must NOT add its own Directory.Build.props (it would hide this one and
+    the licence key with it).
+
+    Package versions are deliberately not set here. Each sample pins its own
+    versions in its Directory.Packages.props, so a sample keeps building
+    exactly as it was generated.
+  -->
+  <ItemGroup>
+    <!--
+      Avalonia Pro licence key (PDF Viewer, Charts, Rich Text Editor,
+      TreeDataGrid, Markdown). Read from the AVALONIA_LICENSE_KEY environment
+      variable. Never paste the key into this file or any other tracked file.
+    -->
+    <AvaloniaUILicenseKey Include="$(AVALONIA_LICENSE_KEY)" Condition="'$(AVALONIA_LICENSE_KEY)' != ''" />
+  </ItemGroup>
+</Project>

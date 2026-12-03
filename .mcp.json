@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "avalonia-docs": {
+      "type": "http",
+      "url": "https://docs-mcp.avaloniaui.net/mcp"
+    },
+    "avalonia_charts": {
+      "type": "stdio",
+      "command": "mcp-server-charts"
+    },
+    "avalonia-devtools": {
+      "type": "stdio",
+      "command": "avdt",
+      "args": ["mcp"]
+    },
+    "parcel": {
+      "type": "stdio",
+      "command": "parcel",
+      "args": ["mcp"]
+    }
+  }
+}

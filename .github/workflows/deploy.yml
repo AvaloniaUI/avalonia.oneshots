@@ -1,0 +1,189 @@
+# Publishes every sample's WebAssembly build to GitHub Pages.
+#
+#   samples/<sample-name>/  ->  https://<owner>.github.io/<repo>/<sample-name>/
+#
+# Every run rebuilds every sample, one job each, and replaces the whole site.
+# If any sample fails to build, nothing is deployed and the live site stays
+# as it was.
+#
+# One-time setup:
+#   1. Settings > Pages > Source: "GitHub Actions"
+#   2. Settings > Secrets and variables > Actions: add AVALONIA_LICENSE_KEY
+#      (only samples that use Avalonia Pro components need it)
+
+name: Deploy samples
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'samples/**'
+      - 'Directory.Build.props'
+      - 'nuget.config'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Let a running deployment finish; queue the next one behind it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  discover:
+    name: Find samples
+    runs-on: ubuntu-latest
+    outputs:
+      samples: ${{ steps.list.outputs.samples }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: List samples that have a Browser project
+        id: list
+        run: |
+          shopt -s nullglob
+          names=()
+          for dir in samples/*/; do
+            name=$(basename "$dir")
+            projects=("$dir"*.Browser/*.Browser.csproj)
+            if (( ${#projects[@]} == 0 )); then
+              echo "::warning::samples/$name has no *.Browser project and will not be deployed"
+              continue
+            fi
+            if (( ${#projects[@]} > 1 )); then
+              echo "::error::samples/$name has more than one *.Browser project"
+              exit 1
+            fi
+            if [[ ! $name =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+              echo "::error::samples/$name must be kebab-case, because the folder name becomes the URL"
+              exit 1
+            fi
+            names+=("$name")
+          done
+          json=$(printf '%s\n' ${names[@]+"${names[@]}"} | jq -R . | jq -sc 'map(select(length > 0))')
+          echo "Samples: $json"
+          echo "samples=$json" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.sample }}
+    needs: discover
+    if: needs.discover.outputs.samples != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: ${{ fromJson(needs.discover.outputs.samples) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+          workloads: wasm-tools
+
+      - name: Publish WebAssembly build
+        env:
+          SAMPLE: ${{ matrix.sample }}
+          AVALONIA_LICENSE_KEY: ${{ secrets.AVALONIA_LICENSE_KEY }}
+        run: |
+          shopt -s nullglob
+          projects=(samples/"$SAMPLE"/*.Browser/*.Browser.csproj)
+          project=${projects[0]}
+
+          pro='Avalonia\.Controls\.(Charts|PdfViewer|RichTextEditor|Documents|TreeDataGrid|Markdown)'
+          if [[ -z "${AVALONIA_LICENSE_KEY:-}" ]] && grep -rqE "$pro" --include='*.props' --include='*.csproj' "samples/$SAMPLE"; then
+            echo "::error::$SAMPLE uses Avalonia Pro components, but the AVALONIA_LICENSE_KEY secret is not set"
+            exit 1
+          fi
+
+          # GitHub Pages compresses responses itself, so skip the .br/.gz copies.
+          dotnet publish "$project" -c Release -o "$RUNNER_TEMP/publish" -p:CompressionEnabled=false
+          test -f "$RUNNER_TEMP/publish/wwwroot/index.html"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-${{ matrix.sample }}
+          path: ${{ runner.temp }}/publish/wwwroot
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [discover, build]
+    # Runs when every sample built, or when there are no samples yet.
+    if: ${{ !cancelled() && needs.discover.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        if: needs.build.result == 'success'
+        with:
+          pattern: site-*
+          path: artifacts
+
+      - name: Assemble site
+        run: |
+          shopt -s nullglob
+          mkdir -p site
+          links=""
+          for dir in artifacts/site-*/; do
+            name=$(basename "$dir")
+            name=${name#site-}
+            mv "$dir" "site/$name"
+            links+="    <li><a href=\"$name/\">$name</a></li>"$'\n'
+          done
+          if [[ -z "$links" ]]; then
+            links="    <li>No samples yet.</li>"$'\n'
+          fi
+
+          cat > site/index.html <<EOF
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Avalonia one-shots</title>
+            <style>
+              body { font: 16px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1.5rem; }
+              li { margin: 0.25rem 0; }
+            </style>
+          </head>
+          <body>
+            <h1>Avalonia one-shots</h1>
+            <p>Apps built with Avalonia from a single prompt, running in your browser.
+               Prompts, screenshots and source are in the
+               <a href="https://github.com/$GITHUB_REPOSITORY#samples">repository</a>.</p>
+            <ul>
+          $links  </ul>
+          </body>
+          </html>
+          EOF
+
+          echo "Site contents:"
+          ls -1 site
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
