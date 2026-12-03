@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "flight-dispatch-browser",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "samples/flight-dispatch/FlightDispatch.Browser"],
+      "port": 5235
+    }
+  ]
+}

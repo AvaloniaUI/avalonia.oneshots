@@ -1,0 +1,665 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:FlightDispatch.Controls">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+
+            <!-- Fonts: serif for headlines and counts, mono for codes and times. Inter is the app default. -->
+            <FontFamily x:Key="SerifFont">avares://FlightDispatch/Assets/Fonts#DM Serif Display</FontFamily>
+            <FontFamily x:Key="MonoFont">avares://FlightDispatch/Assets/Fonts#DM Mono</FontFamily>
+
+            <!-- Surfaces -->
+            <SolidColorBrush x:Key="ParchmentBrush" Color="#F2EBDC" />
+            <SolidColorBrush x:Key="ParchmentLineBrush" Color="#DED4BF" />
+            <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="CardLineBrush" Color="#EAE3D3" />
+
+            <!-- Neutral grays for all chrome -->
+            <SolidColorBrush x:Key="InkBrush" Color="#1E1C19" />
+            <SolidColorBrush x:Key="BodyBrush" Color="#3F3C37" />
+            <SolidColorBrush x:Key="MutedBrush" Color="#77736B" />
+            <SolidColorBrush x:Key="FaintBrush" Color="#A9A49B" />
+            <SolidColorBrush x:Key="LineBrush" Color="#E7E3DB" />
+            <SolidColorBrush x:Key="WashBrush" Color="#F5F3EF" />
+            <SolidColorBrush x:Key="TrackBrush" Color="#EEEBE5" />
+
+            <!-- The three semantic colours -->
+            <SolidColorBrush x:Key="OnTimeBrush" Color="#1F7A5A" />
+            <SolidColorBrush x:Key="OnTimeWashBrush" Color="#E2F0EA" />
+            <SolidColorBrush x:Key="DelayBrush" Color="#B83A2E" />
+            <SolidColorBrush x:Key="DelayWashBrush" Color="#F8E5E2" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#D97C1F" />
+            <SolidColorBrush x:Key="AccentDeepBrush" Color="#BF6A14" />
+            <SolidColorBrush x:Key="AccentInkBrush" Color="#96520D" />
+            <SolidColorBrush x:Key="AccentWashBrush" Color="#FBEAD4" />
+
+            <SpringEasing x:Key="SoftSpring" Mass="1" Stiffness="170" Damping="15" />
+
+            <!-- Buttons: one bare template, restyled by the themes below. -->
+            <ControlTheme x:Key="BareButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource BodyBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="9" />
+                <Setter Property="Padding" Value="12,7" />
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+                <Setter Property="RenderTransform" Value="scale(1)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Name="PART_Bg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                                </Transitions>
+                            </Border.Transitions>
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              RenderTransform="translateX(0px)">
+                                <ContentPresenter.Transitions>
+                                    <Transitions>
+                                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                                    </Transitions>
+                                </ContentPresenter.Transitions>
+                            </ContentPresenter>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.95)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource BareButton}">
+                <Setter Property="Background" Value="{StaticResource CardBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{StaticResource WashBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource FaintBrush}" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource BareButton}">
+                <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{StaticResource WashBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The warm accent is reserved for dispatch actions. -->
+            <ControlTheme x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource BareButton}">
+                <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{StaticResource AccentDeepBrush}" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="AccentQuietButton" TargetType="Button" BasedOn="{StaticResource BareButton}">
+                <Setter Property="Background" Value="{StaticResource AccentWashBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Padding" Value="10,5" />
+                <Setter Property="FontSize" Value="11.5" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                </Style>
+            </ControlTheme>
+
+            <!-- A full-width list row: tints and slides its content on hover. -->
+            <ControlTheme x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource BareButton}">
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{StaticResource WashBrush}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="RenderTransform" Value="translateX(5px)" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.992)" />
+                </Style>
+                <Style Selector="^.selected">
+                    <Setter Property="Background" Value="{StaticResource WashBrush}" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource BareButton}">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{StaticResource WashBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.88)" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="StepButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Width" Value="46" />
+                <Setter Property="Height" Value="46" />
+                <Setter Property="CornerRadius" Value="23" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.88)" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Selectable chips and segments are list boxes with their chrome removed. -->
+            <ControlTheme x:Key="BareList" TargetType="ListBox">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="BareListItem" TargetType="ListBoxItem">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+                <Setter Property="RenderTransform" Value="scale(1)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalContentAlignment="Center"
+                                          VerticalContentAlignment="Center"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}">
+                            <ContentPresenter.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Background" Duration="0:0:0.18" />
+                                </Transitions>
+                            </ContentPresenter.Transitions>
+                        </ContentPresenter>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.94)" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Timeframe toggle: a white thumb on a gray track. -->
+            <ControlTheme x:Key="SegmentItem" TargetType="ListBoxItem" BasedOn="{StaticResource BareListItem}">
+                <Setter Property="Padding" Value="13,5" />
+                <Setter Property="CornerRadius" Value="7" />
+                <Style Selector="^:selected">
+                    <Setter Property="Background" Value="{StaticResource CardBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Header navigation: ink underline-free pill for the current section. -->
+            <ControlTheme x:Key="NavItem" TargetType="ListBoxItem" BasedOn="{StaticResource BareListItem}">
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="#14000000" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Background" Value="{StaticResource InkBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Filter chips in neutral gray. -->
+            <ControlTheme x:Key="ChipItem" TargetType="ListBoxItem" BasedOn="{StaticResource BareListItem}">
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="Margin" Value="0,0,6,6" />
+                <Setter Property="CornerRadius" Value="13" />
+                <Setter Property="FontSize" Value="11.5" />
+                <Setter Property="Background" Value="{StaticResource WashBrush}" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="BorderBrush" Value="{StaticResource FaintBrush}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Background" Value="{StaticResource InkBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Reason chips in the drawer pick up the accent, because choosing one is part of a dispatch action. -->
+            <ControlTheme x:Key="ReasonItem" TargetType="ListBoxItem" BasedOn="{StaticResource BareListItem}">
+                <Setter Property="Padding" Value="12,7" />
+                <Setter Property="Margin" Value="0,0,8,8" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Background" Value="{StaticResource CardBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="BorderBrush" Value="{StaticResource FaintBrush}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Background" Value="{StaticResource AccentWashBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Hold / release switch with a sprung knob. -->
+            <ControlTheme x:Key="HoldSwitch" TargetType="ToggleButton">
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Border Name="PART_Track"
+                                    Width="58"
+                                    Height="32"
+                                    CornerRadius="16"
+                                    Background="{StaticResource FaintBrush}">
+                                <Border.Transitions>
+                                    <Transitions>
+                                        <BrushTransition Property="Background" Duration="0:0:0.2" />
+                                    </Transitions>
+                                </Border.Transitions>
+                                <Border Name="PART_Knob"
+                                        Width="26"
+                                        Height="26"
+                                        Margin="3,0"
+                                        HorizontalAlignment="Left"
+                                        CornerRadius="13"
+                                        Background="White"
+                                        BoxShadow="0 1 3 0 #40000000"
+                                        RenderTransform="translateX(0px)">
+                                    <Border.Transitions>
+                                        <Transitions>
+                                            <TransformOperationsTransition Property="RenderTransform"
+                                                                           Duration="0:0:0.5"
+                                                                           Easing="{StaticResource SoftSpring}" />
+                                        </Transitions>
+                                    </Border.Transitions>
+                                </Border>
+                            </Border>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:checked /template/ Border#PART_Track">
+                    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#PART_Knob">
+                    <Setter Property="RenderTransform" Value="translateX(26px)" />
+                </Style>
+            </ControlTheme>
+
+            <!-- A text box with no chrome of its own; the search field's border draws the focus ring. -->
+            <ControlTheme x:Key="BareTextBox" TargetType="TextBox">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}" />
+                <Setter Property="SelectionBrush" Value="{StaticResource AccentWashBrush}" />
+                <Setter Property="SelectionForegroundBrush" Value="{StaticResource InkBrush}" />
+                <Setter Property="FontSize" Value="13.5" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Cursor" Value="IBeam" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel Background="{TemplateBinding Background}">
+                            <TextBlock Name="PART_Placeholder"
+                                       VerticalAlignment="Center"
+                                       Foreground="{StaticResource FaintBrush}"
+                                       Text="{TemplateBinding PlaceholderText}"
+                                       IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                            <ScrollViewer Name="PART_ScrollViewer"
+                                          VerticalAlignment="Center"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <TextPresenter Name="PART_TextPresenter"
+                                               CaretBrush="{TemplateBinding CaretBrush}"
+                                               CaretIndex="{TemplateBinding CaretIndex}"
+                                               SelectionBrush="{TemplateBinding SelectionBrush}"
+                                               SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                               SelectionStart="{TemplateBinding SelectionStart}"
+                                               SelectionEnd="{TemplateBinding SelectionEnd}"
+                                               Text="{TemplateBinding Text, Mode=TwoWay}"
+                                               TextAlignment="{TemplateBinding TextAlignment}"
+                                               TextWrapping="{TemplateBinding TextWrapping}" />
+                            </ScrollViewer>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- Type -->
+    <Style Selector="TextBlock.serif">
+        <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.mono">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    </Style>
+    <Style Selector="TextBlock.label">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="1.1" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.sub">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+
+    <!-- Cards lift a little under the pointer. -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{StaticResource CardBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardLineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="24" />
+        <Setter Property="BoxShadow" Value="0 1 2 0 #0F3A2E14, 0 10 26 -12 #2E3A2E14" />
+        <Setter Property="RenderTransform" Value="translateY(0px) scale(1)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.25" Easing="CubicEaseOut" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.card:pointerover">
+        <Setter Property="BoxShadow" Value="0 2 4 0 #143A2E14, 0 22 40 -14 #523A2E14" />
+        <Setter Property="RenderTransform" Value="translateY(-3px) scale(1)" />
+    </Style>
+
+    <Style Selector="Border.tile">
+        <Setter Property="Padding" Value="18,14" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+
+    <!-- Status pills: the only place the semantic colours appear as fills. -->
+    <Style Selector="Border.pill">
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="Background" Value="{StaticResource WashBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.3" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.pill > TextBlock">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="0.6" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+    <Style Selector="Border.pill.ok">
+        <Setter Property="Background" Value="{StaticResource OnTimeWashBrush}" />
+    </Style>
+    <Style Selector="Border.pill.ok > TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource OnTimeBrush}" />
+    </Style>
+    <Style Selector="Border.pill.late">
+        <Setter Property="Background" Value="{StaticResource DelayWashBrush}" />
+    </Style>
+    <Style Selector="Border.pill.late > TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource DelayBrush}" />
+    </Style>
+    <Style Selector="Border.pill.prio">
+        <Setter Property="Background" Value="{StaticResource AccentWashBrush}" />
+    </Style>
+    <Style Selector="Border.pill.prio > TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+    </Style>
+
+    <!-- Status text in the ticker and lists -->
+    <Style Selector="TextBlock.state">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="0.5" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.state.ok">
+        <Setter Property="Foreground" Value="{StaticResource OnTimeBrush}" />
+    </Style>
+    <Style Selector="TextBlock.state.late">
+        <Setter Property="Foreground" Value="{StaticResource DelayBrush}" />
+    </Style>
+    <Style Selector="TextBlock.state.prio">
+        <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+    </Style>
+
+    <!-- Small state dots -->
+    <Style Selector="Ellipse.dot">
+        <Setter Property="Width" Value="7" />
+        <Setter Property="Height" Value="7" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{StaticResource FaintBrush}" />
+    </Style>
+    <Style Selector="Ellipse.dot.ok">
+        <Setter Property="Fill" Value="{StaticResource OnTimeBrush}" />
+    </Style>
+    <Style Selector="Ellipse.dot.late">
+        <Setter Property="Fill" Value="{StaticResource DelayBrush}" />
+    </Style>
+    <Style Selector="Ellipse.dot.prio">
+        <Setter Property="Fill" Value="{StaticResource AccentBrush}" />
+    </Style>
+
+    <!-- The live-feed halo: grows and fades on a loop. -->
+    <Style Selector="c|PulseRing">
+        <Style.Animations>
+            <Animation Duration="0:0:1.7" IterationCount="INFINITE" Easing="CubicEaseOut">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Phase" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Phase" Value="1" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!--
+        Content that swaps in fades up into place. Transform keyframes are only ever written
+        against SwapHost: see the note on that class.
+    -->
+    <Style Selector="c|SwapHost.swap[IsVisible=True]">
+        <Style.Animations>
+            <Animation Duration="0:0:0.38" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="12" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- Collapsible detail: height and opacity ease together. -->
+    <Style Selector="Border.fold">
+        <Setter Property="MaxHeight" Value="0" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="MaxHeight" Duration="0:0:0.34" Easing="CubicEaseOut" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.28" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.fold.open">
+        <Setter Property="MaxHeight" Value="230" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Search field: the focus ring is the warm accent. -->
+    <Style Selector="Border.search">
+        <Setter Property="Background" Value="{StaticResource CardBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardLineBrush}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="14,0,8,0" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="BoxShadow" Value="0 0 0 0 #00D97C1F, 0 6 18 -10 #2E3A2E14" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.22" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.search:focus-within">
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="BoxShadow" Value="0 0 0 4 #47D97C1F, 0 6 18 -10 #2E3A2E14" />
+    </Style>
+
+    <!-- Rotating chevron for expandable rows -->
+    <Style Selector="Path.chevron">
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="RenderTransform" Value="rotate(0deg)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.3" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Path.chevron.open">
+        <Setter Property="RenderTransform" Value="rotate(180deg)" />
+    </Style>
+
+    <!-- Slide-over drawer and its scrim -->
+    <Style Selector="Border.scrim">
+        <Setter Property="Background" Value="#73201A12" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.scrim.open">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+
+    <Style Selector="Border.drawer">
+        <Setter Property="RenderTransform" Value="translateX(560px)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.7">
+                    <TransformOperationsTransition.Easing>
+                        <!-- Damping ratio about 0.63: the drawer runs a few pixels past its stop, then settles. -->
+                        <SpringEasing Mass="1" Stiffness="130" Damping="14.5" />
+                    </TransformOperationsTransition.Easing>
+                </TransformOperationsTransition>
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.drawer.open">
+        <Setter Property="RenderTransform" Value="translateX(0px)" />
+    </Style>
+
+    <!-- Confirmation: the tick pops, the countdown bar drains. -->
+    <Style Selector="c|SwapHost.confirm[IsVisible=True] c|SwapHost.pop">
+        <Style.Animations>
+            <Animation Duration="0:0:0.6" FillMode="Both">
+                <Animation.Easing>
+                    <SpringEasing Mass="1" Stiffness="150" Damping="11" />
+                </Animation.Easing>
+                <KeyFrame Cue="0%">
+                    <Setter Property="ScaleTransform.ScaleX" Value="0.3" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="0.3" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="ScaleTransform.ScaleX" Value="1" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="1" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="c|SwapHost.confirm[IsVisible=True] c|MeterBar.drain">
+        <Style.Animations>
+            <Animation Duration="0:0:1.9" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Progress" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Progress" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+</Styles>

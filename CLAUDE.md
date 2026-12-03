@@ -72,7 +72,7 @@ When the app needs any of these, use the Pro component. Do not substitute an ope
 
 | Need | Package | Theme to include in `App.axaml` |
 |---|---|---|
-| Charts | `Avalonia.Controls.Charts` | none |
+| Charts | `Avalonia.Controls.Charts` | `avares://Avalonia.Controls.Charts/Themes/Default.axaml` |
 | PDF viewing | `Avalonia.Controls.PdfViewer` | `avares://Avalonia.Controls.PdfViewer/Themes/Fluent.axaml` |
 | Rich text editing | `Avalonia.Controls.RichTextEditor` + `Avalonia.Controls.Documents` | `avares://Avalonia.Controls.RichTextEditor/Themes/Default.axaml` |
 | Data grids, tree tables | `Avalonia.Controls.TreeDataGrid` | `avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml` |
@@ -98,7 +98,17 @@ The Browser head is what gets published and what people try. The Desktop head ex
 - **No local file system, processes, sockets or threads.** Open and save files through `TopLevel.StorageProvider`. Use `async`/`await`; never block with `.Result` or `.Wait()`.
 - **Relative URLs** in `wwwroot/index.html`, because the app is served from a sub-path.
 - **Trimming-safe code.** Compiled bindings with `x:DataType`, no reflection-based lookups.
+- **Keep data that a control reads by property name.** Charts take paths such as `ValuePath="Value"` and read them by reflection; any control given a property name as a string carries the same risk. If nothing else in the app calls that getter, the trimmer removes it and the control comes up empty in the published build, with no warning and no error. Put `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(T))]` on the constructor of every such type `T`. `[DynamicallyAccessedMembers]` on the class does not keep anything.
+- **Embed every font and set a fallback.** A browser has no system fonts, so a glyph missing from an embedded font (an arrow, a symbol) renders as an empty box in WASM while looking fine on desktop. Ship fonts as `AvaloniaResource` and set `FontManagerOptions.FontFallbacks` to an embedded font with wide coverage, such as Inter (`fonts:Inter#Inter`), in both heads.
 - Set a real page `<title>` in `index.html`.
+
+**Every sample must be responsive.** The live link gets opened on phones, tablets, laptops and wide monitors, in browser windows of any size.
+
+- The layout works from 360 px wide upward: no sideways scrolling of the page, nothing clipped, nothing overlapping. A prompt that says "desktop" describes the wide layout; it does not excuse the narrow one.
+- Do not put a `MinWidth` on the page, and do not use fixed widths that force it wider than the viewport. Columns collapse to one, a sidebar stacks under the main content or becomes an in-view overlay, and navigation shrinks to fit. A table or chart that needs more room may scroll inside its own container.
+- Drawers, dialogs and other overlays must fit a narrow view too.
+- Use container queries for breakpoints: mark the root of `MainView` with `Container.Name` and `Container.Sizing="Width"`, then switch layout in `ContainerQuery` styles. Use reflowing panels such as `WrapPanel` for card grids. Do not rely on `OnFormFactor`; it resolves once at startup from the device type, and a desktop browser window can be any width.
+- Read [Responsive layouts](https://docs.avaloniaui.net/docs/layout/responsive-layouts) first and confirm the container query syntax with the Build MCP.
 
 Verify before finishing, in this order:
 
@@ -110,6 +120,10 @@ dotnet publish samples/<sample-name>/<AppName>.Browser -c Release
 ```
 
 The build and the publish must finish with no errors and no warnings, trim warnings (`IL2xxx`) included, and the app must load and work in a real browser. Published output is `<AppName>.Browser/bin/Release/net*-browser/publish/wwwroot`.
+
+**Check the published output, not only `dotnet run`.** The Debug build is not trimmed, so it cannot show a trimming fault. After the publish, serve that `wwwroot` folder as static files from a sub-path, open it in a browser and check that every chart and grid has its data and that no text shows empty boxes.
+
+**Check it at several widths.** In the browser, look at the app at about 390, 768 and 1440 px wide and use its main features at each. The README screenshot is the wide view.
 
 **The `wasm-tools` workload is required.** Without it the publish still exits 0, but it prints `Publishing without optimizations` and a `NativeFileReference` warning, and the app hangs on its splash screen because SkiaSharp was never linked in. A green build proves nothing here; only the browser check does. A missing workload is an environment blocker (section 2.4): do not install workloads yourself; ask the user to run `dotnet workload install wasm-tools`.
 

@@ -32,7 +32,15 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
-*No samples yet. The first one is on its way.*
+### [Meridian Dispatch](samples/flight-dispatch/)
+
+A flight dispatch and gate operations dashboard with a live departure ticker, turnaround charts, per-flight timelines and a slide-over dispatch drawer.
+
+[![Meridian Dispatch](samples/flight-dispatch/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/flight-dispatch/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/flight-dispatch/)** · [Prompt and source](samples/flight-dispatch/)
+
+*Not a pure one-shot: built from one prompt, then patched once to make the layout responsive. [What changed](samples/flight-dispatch/README.md#patched-after-the-run).*
 
 <!-- samples:end -->
 

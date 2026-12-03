@@ -1,0 +1,532 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FlightDispatch.ViewModels"
+             xmlns:m="using:FlightDispatch.Models"
+             xmlns:c="using:FlightDispatch.Controls"
+             xmlns:charts="https://avaloniaui.net/controls/charts"
+             x:Class="FlightDispatch.Views.TurnaroundCard"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <!-- Milestone markers on a flight's timeline -->
+        <Style Selector="Ellipse.ms">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Fill" Value="{StaticResource CardBrush}" />
+            <Setter Property="Stroke" Value="{StaticResource FaintBrush}" />
+            <Setter Property="StrokeThickness" Value="2" />
+        </Style>
+        <Style Selector="Ellipse.ms.done">
+            <Setter Property="Fill" Value="{StaticResource InkBrush}" />
+            <Setter Property="Stroke" Value="{StaticResource InkBrush}" />
+        </Style>
+        <Style Selector="Ellipse.ms.active">
+            <Setter Property="Fill" Value="{StaticResource OnTimeBrush}" />
+            <Setter Property="Stroke" Value="{StaticResource OnTimeWashBrush}" />
+            <Setter Property="StrokeThickness" Value="3" />
+        </Style>
+        <Style Selector="Ellipse.ms.late">
+            <Setter Property="Fill" Value="{StaticResource DelayBrush}" />
+            <Setter Property="Stroke" Value="{StaticResource DelayWashBrush}" />
+            <Setter Property="StrokeThickness" Value="3" />
+        </Style>
+        <Style Selector="TextBlock.col">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+        </Style>
+
+        <!--
+            Responsive layout. The card is its own container, so the flight list drops columns
+            by the width the card really has, whether that is two-thirds of a wide screen or
+            the whole of a narrow one. Column widths sit on the cells (the grids use Auto
+            columns) because a style can set Width but not ColumnDefinitions.
+        -->
+        <Style Selector="Border#ToggleHost">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="StackPanel#FlightInfo">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="Grid#ListHeader">
+            <Setter Property="Margin" Value="12,0" />
+        </Style>
+        <Style Selector=":is(Control).fc-flight">
+            <Setter Property="Width" Value="100" />
+        </Style>
+        <Style Selector=":is(Control).fc-air">
+            <Setter Property="Width" Value="176" />
+        </Style>
+        <Style Selector=":is(Control).fc-gate">
+            <Setter Property="Width" Value="64" />
+        </Style>
+        <Style Selector=":is(Control).fc-std">
+            <Setter Property="Width" Value="74" />
+        </Style>
+        <Style Selector=":is(Control).fc-etd">
+            <Setter Property="Width" Value="74" />
+        </Style>
+        <Style Selector=":is(Control).fc-status">
+            <Setter Property="Width" Value="138" />
+        </Style>
+        <Style Selector=":is(Control).fc-act">
+            <Setter Property="Width" Value="92" />
+        </Style>
+
+        <!-- Aircraft column keeps the tail number, drops the type. -->
+        <ContainerQuery Name="turn" Query="max-width:971">
+            <Style Selector=":is(Control).fc-airtype">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector=":is(Control).fc-air">
+                <Setter Property="Width" Value="84" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- No aircraft or scheduled time: the estimate and the status carry the row. -->
+        <ContainerQuery Name="turn" Query="max-width:831">
+            <Style Selector=":is(Control).fc-air">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector=":is(Control).fc-std">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- The flight's own header wraps, and the timeline scrolls inside the card. -->
+        <ContainerQuery Name="turn" Query="max-width:720">
+            <Style Selector="StackPanel#FlightInfo">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Margin" Value="0,14,0,0" />
+            </Style>
+            <Style Selector="StackPanel#TimelineBody">
+                <Setter Property="Margin" Value="0,0,0,14" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- The per-row button goes; selecting the row still leads to the dispatch action. -->
+        <ContainerQuery Name="turn" Query="max-width:671">
+            <Style Selector=":is(Control).fc-act">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector=":is(Control).fc-flight">
+                <Setter Property="Width" Value="86" />
+            </Style>
+            <Style Selector=":is(Control).fc-gate">
+                <Setter Property="Width" Value="54" />
+            </Style>
+            <Style Selector=":is(Control).fc-etd">
+                <Setter Property="Width" Value="62" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Phone widths: flight, route, estimate and status. -->
+        <ContainerQuery Name="turn" Query="max-width:499">
+            <Style Selector="Border#ToggleHost">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Margin" Value="0,12,0,0" />
+            </Style>
+            <Style Selector=":is(Control).fc-gate">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector=":is(Control).fc-flight">
+                <Setter Property="Width" Value="64" />
+            </Style>
+            <Style Selector=":is(Control).fc-etd">
+                <Setter Property="Width" Value="52" />
+            </Style>
+            <Style Selector=":is(Control).fc-status">
+                <Setter Property="Width" Value="94" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- The narrowest phones: thinner row gutters, so the route is never cut short. -->
+        <ContainerQuery Name="turn" Query="max-width:350">
+            <Style Selector="Grid#ListHeader">
+                <Setter Property="Margin" Value="6,0" />
+            </Style>
+            <Style Selector="Button.row">
+                <Setter Property="Padding" Value="6,0" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Border Classes="card"
+            Container.Name="turn"
+            Container.Sizing="Width"
+            c:Reveal.Order="1">
+        <StackPanel Spacing="18">
+
+            <!-- Overview: turnaround-time area chart with timeframe toggles -->
+            <c:SwapHost Classes="swap" IsVisible="{Binding IsOverviewMode}">
+            <StackPanel Spacing="16">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Classes="title" Text="Turnaround time" />
+                        <TextBlock Classes="sub" TextWrapping="Wrap" Text="{Binding SelectedTimeframe.Caption}" />
+                    </StackPanel>
+                    <Border Name="ToggleHost"
+                            Padding="3"
+                            VerticalAlignment="Top"
+                            CornerRadius="10"
+                            Background="{StaticResource TrackBrush}">
+                        <c:ChipList Name="TimeframeToggle"
+                                 Theme="{StaticResource BareList}"
+                                 ItemContainerTheme="{StaticResource SegmentItem}"
+                                 ItemsSource="{Binding Timeframes}"
+                                 SelectedItem="{Binding SelectedTimeframe}"
+                                 SelectionMode="Single,AlwaysSelected">
+                            <c:ChipList.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="2" />
+                                </ItemsPanelTemplate>
+                            </c:ChipList.ItemsPanel>
+                            <c:ChipList.ItemTemplate>
+                                <DataTemplate x:DataType="m:TimeframeData">
+                                    <TextBlock Classes="mono" FontSize="12" Text="{Binding Key}" />
+                                </DataTemplate>
+                            </c:ChipList.ItemTemplate>
+                        </c:ChipList>
+                    </Border>
+                </Grid>
+
+                <WrapPanel ItemSpacing="34" LineSpacing="10">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="AVERAGE" />
+                        <TextBlock Classes="serif" FontSize="32">
+                            <Run Text="{Binding SelectedTimeframe.Average}" />
+                            <Run FontSize="15" Foreground="{StaticResource MutedBrush}" Text="min" />
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="BEST" />
+                        <TextBlock Classes="serif" FontSize="32">
+                            <Run Text="{Binding SelectedTimeframe.Best}" />
+                            <Run FontSize="15" Foreground="{StaticResource MutedBrush}" Text="min" />
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="WORST" />
+                        <TextBlock Classes="serif" FontSize="32">
+                            <Run Text="{Binding SelectedTimeframe.Worst}" />
+                            <Run FontSize="15" Foreground="{StaticResource MutedBrush}" Text="min" />
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="TURNS" />
+                        <TextBlock Classes="serif" FontSize="32" Text="{Binding SelectedTimeframe.Turns}" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,7" Spacing="5">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Width="16"
+                                    Height="3"
+                                    CornerRadius="2"
+                                    VerticalAlignment="Center"
+                                    Background="{StaticResource InkBrush}" />
+                            <TextBlock Classes="sub" FontSize="11.5" Text="Average turnaround" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Line StartPoint="0,0"
+                                  EndPoint="16,0"
+                                  VerticalAlignment="Center"
+                                  Stroke="{StaticResource FaintBrush}"
+                                  StrokeThickness="1.5"
+                                  StrokeDashArray="2,2" />
+                            <TextBlock Classes="sub" FontSize="11.5" Text="Target, 42 min" />
+                        </StackPanel>
+                    </StackPanel>
+                </WrapPanel>
+
+                <charts:CartesianChart Name="TurnaroundChart"
+                                       Height="250"
+                                       ShowLegend="False"
+                                       IsTooltipEnabled="True"
+                                       IsAnimationEnabled="True"
+                                       LabelForeground="{StaticResource MutedBrush}">
+                    <charts:CartesianChart.HorizontalAxis>
+                        <charts:CategoryAxis PlotMode="OnTicks"
+                                             ShowGridLines="False"
+                                             ShowTickLines="False"
+                                             LabelFontSize="11"
+                                             LabelForeground="{StaticResource MutedBrush}"
+                                             AxisLineStroke="{StaticResource LineBrush}" />
+                    </charts:CartesianChart.HorizontalAxis>
+                    <charts:CartesianChart.VerticalAxis>
+                        <charts:NumericalAxis Minimum="25"
+                                              Maximum="60"
+                                              MajorStep="5"
+                                              LabelFormat="0"
+                                              ShowAxisLine="False"
+                                              ShowTickLines="False"
+                                              LabelFontSize="11"
+                                              LabelForeground="{StaticResource MutedBrush}"
+                                              GridLineBrush="{StaticResource LineBrush}" />
+                    </charts:CartesianChart.VerticalAxis>
+                    <charts:CartesianChart.Series>
+                        <!-- Fill and line are separate series so the area has no outline down its sides. -->
+                        <charts:SplineAreaSeries Title="Turnaround band"
+                                                 ItemsSource="{Binding SelectedTimeframe.Actual}"
+                                                 CategoryPath="Label"
+                                                 ValuePath="Value"
+                                                 Fill="{StaticResource InkBrush}"
+                                                 Stroke="Transparent"
+                                                 StrokeThickness="0"
+                                                 FillOpacity="0.09"
+                                                 IsTooltipEnabled="False" />
+                        <charts:SplineSeries Title="Average turnaround"
+                                             ItemsSource="{Binding SelectedTimeframe.Actual}"
+                                             CategoryPath="Label"
+                                             ValuePath="Value"
+                                             Stroke="{StaticResource InkBrush}"
+                                             StrokeThickness="2.2"
+                                             ShowMarkers="True"
+                                             MarkerSize="5" />
+                        <charts:LineSeries Title="Target"
+                                           ItemsSource="{Binding SelectedTimeframe.Target}"
+                                           CategoryPath="Label"
+                                           ValuePath="Value"
+                                           Stroke="{StaticResource FaintBrush}"
+                                           StrokeThickness="1.5"
+                                           IsTooltipEnabled="False">
+                            <charts:LineSeries.StrokeDashStyle>
+                                <DashStyle Dashes="4,3" />
+                            </charts:LineSeries.StrokeDashStyle>
+                        </charts:LineSeries>
+                    </charts:CartesianChart.Series>
+                </charts:CartesianChart>
+            </StackPanel>
+            </c:SwapHost>
+
+            <!-- One flight: its milestone timeline replaces the chart -->
+            <c:SwapHost Classes="swap" IsVisible="{Binding IsFlightMode}">
+            <StackPanel Spacing="18">
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="18">
+                    <Button Name="BackButton"
+                            VerticalAlignment="Center"
+                            Theme="{StaticResource GhostButton}"
+                            Command="{Binding BackToOverviewCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Path Width="14"
+                                  Height="14"
+                                  VerticalAlignment="Center"
+                                  Stroke="{StaticResource BodyBrush}"
+                                  StrokeThickness="1.6"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  Data="M8 2.5 L3 7 L8 11.5 M3 7 H12" />
+                            <TextBlock VerticalAlignment="Center" Text="All turnarounds" />
+                        </StackPanel>
+                    </Button>
+
+                    <StackPanel Name="FlightInfo" VerticalAlignment="Center" Spacing="2">
+                        <WrapPanel ItemSpacing="12" LineSpacing="4">
+                            <TextBlock Classes="serif"
+                                       FontSize="28"
+                                       Text="{Binding SelectedFlight.FlightNumber}" />
+                            <TextBlock Classes="mono"
+                                       VerticalAlignment="Center"
+                                       FontSize="14"
+                                       Foreground="{StaticResource BodyBrush}"
+                                       Text="{Binding SelectedFlight.Route}" />
+                            <Border Classes="pill"
+                                    Classes.ok="{Binding SelectedFlight.IsOnTime}"
+                                    Classes.late="{Binding SelectedFlight.IsDelayed}"
+                                    Classes.prio="{Binding SelectedFlight.IsPriority}">
+                                <TextBlock Text="{Binding SelectedFlight.StatusText}" />
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Classes="mono"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource MutedBrush}">
+                            <Run Text="{Binding SelectedFlight.Summary}" />
+                            <Run Text=" · STD" />
+                            <Run Text="{Binding SelectedFlight.ScheduledText}" />
+                            <Run Text=" · ETD" />
+                            <Run Text="{Binding SelectedFlight.EstimatedText}" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <Button Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Padding="16,9"
+                            Theme="{StaticResource AccentButton}"
+                            Command="{Binding SelectedFlight.OpenActionsCommand}"
+                            Content="Dispatch action" />
+                </Grid>
+
+                <!--
+                    Milestones and phases share a time axis and need about 620 px to stay
+                    legible. Narrower than that, they scroll sideways together inside the card.
+                -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Name="TimelineBody" MinWidth="620" Spacing="18">
+                <ItemsControl ItemsSource="{Binding SelectedFlight.Milestones}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:Milestone">
+                            <StackPanel Spacing="2">
+                                <Panel Height="16" Margin="0,0,0,6">
+                                    <Border Height="2"
+                                            VerticalAlignment="Center"
+                                            Background="{StaticResource LineBrush}" />
+                                    <Ellipse Classes="ms"
+                                             Classes.done="{Binding IsDone}"
+                                             Classes.active="{Binding IsActive}"
+                                             Classes.late="{Binding IsLate}" />
+                                </Panel>
+                                <TextBlock FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource InkBrush}"
+                                           Text="{Binding Name}" />
+                                <TextBlock Classes="mono"
+                                           FontSize="12"
+                                           Foreground="{StaticResource BodyBrush}"
+                                           Text="{Binding Time}" />
+                                <TextBlock Classes="state"
+                                           Classes.ok="{Binding IsActive}"
+                                           Classes.late="{Binding IsLate}"
+                                           FontSize="10.5"
+                                           Text="{Binding StateText}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <charts:GanttChart Name="PhaseChart"
+                                   Height="236"
+                                   ItemsSource="{Binding SelectedFlight.Phases}"
+                                   TaskNamePath="TaskName"
+                                   StartPath="Start"
+                                   EndPath="End"
+                                   ProgressPath="Progress"
+                                   RowHeight="32"
+                                   BarHeight="0.52"
+                                   BarBrush="#D9D5CD"
+                                   ProgressBrush="{StaticResource InkBrush}"
+                                   LabelForeground="{StaticResource MutedBrush}" />
+                </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
+            </c:SwapHost>
+
+            <Border Height="1" Background="{StaticResource LineBrush}" />
+
+            <!-- Clickable flight list -->
+            <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                    <TextBlock Classes="title" FontSize="14" Text="Next departures" />
+                    <TextBlock Grid.Column="1"
+                               Classes="sub"
+                               VerticalAlignment="Center"
+                               Text="{Binding FlightCountText}" />
+                </Grid>
+
+                <Grid Name="ListHeader" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto">
+                    <TextBlock Classes="col fc-flight" Text="FLIGHT" />
+                    <TextBlock Grid.Column="1" Classes="col" Text="ROUTE" />
+                    <TextBlock Grid.Column="2" Classes="col fc-air" Text="AIRCRAFT" />
+                    <TextBlock Grid.Column="3" Classes="col fc-gate" Text="GATE" />
+                    <TextBlock Grid.Column="4" Classes="col fc-std" Text="STD" />
+                    <TextBlock Grid.Column="5" Classes="col fc-etd" Text="ETD" />
+                    <TextBlock Grid.Column="6" Classes="col fc-status" Text="STATUS" />
+                    <Panel Grid.Column="7" Classes="fc-act" />
+                </Grid>
+
+                <ItemsControl Name="FlightList" ItemsSource="{Binding VisibleFlights}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FlightViewModel">
+                            <Button Height="44"
+                                    Classes="row"
+                                    Theme="{StaticResource RowButton}"
+                                    Classes.selected="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto">
+                                    <TextBlock Classes="mono fc-flight"
+                                               VerticalAlignment="Center"
+                                               FontSize="13.5"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource InkBrush}"
+                                               Text="{Binding FlightNumber}" />
+                                    <TextBlock Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource BodyBrush}"
+                                               Text="{Binding Route}" />
+                                    <StackPanel Grid.Column="2"
+                                                Classes="fc-air"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Classes="mono"
+                                                   FontSize="12.5"
+                                                   Foreground="{StaticResource BodyBrush}"
+                                                   Text="{Binding Tail}" />
+                                        <TextBlock Classes="fc-airtype"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource FaintBrush}"
+                                                   Text="{Binding Aircraft}" />
+                                    </StackPanel>
+                                    <Panel Grid.Column="3" Classes="fc-gate">
+                                        <Border Padding="7,2"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                CornerRadius="6"
+                                                BorderBrush="{StaticResource LineBrush}"
+                                                BorderThickness="1">
+                                            <TextBlock Classes="mono"
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource InkBrush}"
+                                                       Text="{Binding Gate}" />
+                                        </Border>
+                                    </Panel>
+                                    <TextBlock Grid.Column="4"
+                                               Classes="mono fc-std"
+                                               VerticalAlignment="Center"
+                                               FontSize="12.5"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               Text="{Binding ScheduledText}" />
+                                    <TextBlock Grid.Column="5"
+                                               Classes="mono fc-etd"
+                                               VerticalAlignment="Center"
+                                               FontSize="12.5"
+                                               Foreground="{StaticResource InkBrush}"
+                                               Text="{Binding EstimatedText}" />
+                                    <Panel Grid.Column="6" Classes="fc-status">
+                                        <Border Classes="pill"
+                                                Classes.ok="{Binding IsOnTime}"
+                                                Classes.late="{Binding IsDelayed}"
+                                                Classes.prio="{Binding IsPriority}">
+                                            <TextBlock Text="{Binding StatusText}" />
+                                        </Border>
+                                    </Panel>
+                                    <Panel Grid.Column="7" Classes="fc-act">
+                                        <Button HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Theme="{StaticResource AccentQuietButton}"
+                                                Command="{Binding OpenActionsCommand}"
+                                                Content="Dispatch" />
+                                    </Panel>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Classes="sub"
+                           Margin="12,10"
+                           IsVisible="{Binding HasNoFlights}"
+                           Text="No departures match the search." />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>
