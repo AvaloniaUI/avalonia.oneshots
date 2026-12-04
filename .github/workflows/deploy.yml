@@ -118,18 +118,12 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  deploy:
-    name: Deploy to GitHub Pages
+  assemble:
+    name: Assemble site
     needs: [discover, build]
     # Runs when every sample built, or when there are no samples yet.
     if: ${{ !cancelled() && needs.discover.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/download-artifact@v8
         if: needs.build.result == 'success'
@@ -178,11 +172,27 @@ jobs:
           echo "Site contents:"
           ls -1 site
 
-      - uses: actions/configure-pages@v6
-
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  # A job of its own: deploy-pages looks the site artifact up by name, and in
+  # the job that uploaded it the lookup ran before the artifact was listed.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: assemble
+    # `!cancelled()` because a skipped build (no samples yet) would otherwise
+    # skip this job too.
+    if: ${{ !cancelled() && needs.assemble.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
 
       - name: Deploy
         id: deployment
