@@ -1,0 +1,45 @@
+/* Page and splash screen: pure black, like the instrument itself. */
+html, body {
+    height: 100%;
+    background: #000;
+}
+
+#out {
+    height: 100%;
+}
+
+.avalonia-splash {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background: #000;
+    color: #00ff5a;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+    text-align: center;
+}
+
+.avalonia-splash h2 {
+    font-weight: 400;
+    font-size: 1.1rem;
+    letter-spacing: 0.18em;
+    margin: 0;
+}
+
+.avalonia-splash p {
+    color: #7c7c7c;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    margin: 0;
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

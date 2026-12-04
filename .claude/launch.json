@@ -62,6 +62,16 @@
         "samples/forecast-planner/ForecastPlanner.Browser"
       ],
       "port": 5235
+    },
+    {
+      "name": "bedside-monitor-browser",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "samples/bedside-monitor/BedsideMonitor.Browser"
+      ],
+      "port": 5235
     }
   ]
 }

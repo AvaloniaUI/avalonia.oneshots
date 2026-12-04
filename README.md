@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Bedside Monitor](samples/bedside-monitor/)
+
+An intensive-care style vital signs monitor on a pure black screen: sweeping ECG, pleth, arterial pressure and respiration waveforms beside oversized readings, with patient scenarios, alarms with audio pause and history, freeze-frame review and synchronised trend charts with inspection cursors.
+
+[![Bedside Monitor](samples/bedside-monitor/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/bedside-monitor/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/bedside-monitor/)** · [Prompt and source](samples/bedside-monitor/)
+
 ### [Graphite RV](samples/radiology-workstation/)
 
 A radiology reading workstation on a synthetic CT volume: linked axial, sagittal and coronal viewports with crosshairs, window/level, measurements and annotations, a histogram with draggable window bounds, a study browser and cine playback.

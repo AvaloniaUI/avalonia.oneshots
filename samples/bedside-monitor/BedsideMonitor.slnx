@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BedsideMonitor.Browser/BedsideMonitor.Browser.csproj" />
+  <Project Path="BedsideMonitor.Desktop/BedsideMonitor.Desktop.csproj" />
+  <Project Path="BedsideMonitor/BedsideMonitor.csproj" />
+</Solution>
