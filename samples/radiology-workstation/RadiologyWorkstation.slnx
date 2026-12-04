@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="RadiologyWorkstation.Browser/RadiologyWorkstation.Browser.csproj" />
+  <Project Path="RadiologyWorkstation.Desktop/RadiologyWorkstation.Desktop.csproj" />
+  <Project Path="RadiologyWorkstation/RadiologyWorkstation.csproj" />
+</Solution>

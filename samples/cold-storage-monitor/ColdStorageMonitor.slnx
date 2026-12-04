@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ColdStorageMonitor.Browser/ColdStorageMonitor.Browser.csproj" />
+  <Project Path="ColdStorageMonitor.Desktop/ColdStorageMonitor.Desktop.csproj" />
+  <Project Path="ColdStorageMonitor/ColdStorageMonitor.csproj" />
+</Solution>

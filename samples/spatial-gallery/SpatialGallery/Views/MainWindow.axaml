@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:SpatialGallery.Views"
+        x:Class="SpatialGallery.Views.MainWindow"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Deepfield"
+        Width="1440" Height="900"
+        Background="#06070B">
+    <views:MainView />
+</Window>

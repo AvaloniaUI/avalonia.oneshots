@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ForecastPlanner.Browser/ForecastPlanner.Browser.csproj" />
+  <Project Path="ForecastPlanner.Desktop/ForecastPlanner.Desktop.csproj" />
+  <Project Path="ForecastPlanner/ForecastPlanner.csproj" />
+</Solution>

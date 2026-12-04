@@ -1,0 +1,178 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FlightDispatch.ViewModels"
+             xmlns:c="using:FlightDispatch.Controls"
+             x:Class="FlightDispatch.Views.HeroSection"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock#Headline">
+            <Setter Property="FontSize" Value="46" />
+            <Setter Property="LineHeight" Value="52" />
+        </Style>
+        <Style Selector="Grid#Stats">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="28,0,0,0" />
+        </Style>
+        <Style Selector="StackPanel#Tiles">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="14,0,0,0" />
+        </Style>
+        <Style Selector="Border.stat">
+            <Setter Property="Width" Value="268" />
+        </Style>
+
+        <!-- The figures drop under the headline and the tiles stretch to fill the row. -->
+        <ContainerQuery Name="hero" Query="max-width:1040">
+            <Style Selector="Grid#Stats">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Margin" Value="0,22,0,0" />
+            </Style>
+            <Style Selector="Border.stat">
+                <Setter Property="Width" Value="NaN" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Phone widths: the counter gets its own row above the tiles. -->
+        <ContainerQuery Name="hero" Query="max-width:560">
+            <Style Selector="TextBlock#Headline">
+                <Setter Property="FontSize" Value="33" />
+                <Setter Property="LineHeight" Value="39" />
+            </Style>
+            <Style Selector="Border#CounterCard">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="StackPanel#Tiles">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Margin" Value="0,10,0,0" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*,Auto"
+          RowDefinitions="Auto,Auto"
+          Container.Name="hero"
+          Container.Sizing="Width"
+          c:Reveal.Order="0">
+
+        <StackPanel VerticalAlignment="Center" Spacing="14">
+            <!-- Pulsing live-feed indicator -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <c:PulseRing Name="LiveIndicator"
+                             Width="28"
+                             Height="28"
+                             Margin="-9,-7,-9,-7"
+                             VerticalAlignment="Center"
+                             CoreSize="9"
+                             Fill="{StaticResource OnTimeBrush}" />
+                <TextBlock Classes="label"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource OnTimeBrush}"
+                           Text="LIVE FEED" />
+                <TextBlock Classes="mono"
+                           VerticalAlignment="Center"
+                           FontSize="11"
+                           Foreground="{StaticResource FaintBrush}"
+                           Text="ACARS · ADS-B · GATE SENSORS" />
+            </StackPanel>
+
+            <TextBlock Name="Headline"
+                       Classes="serif"
+                       MaxWidth="600"
+                       HorizontalAlignment="Left"
+                       TextWrapping="Wrap"
+                       Text="The ramp is running four minutes ahead of plan." />
+
+            <TextBlock Classes="sub"
+                       MaxWidth="560"
+                       HorizontalAlignment="Left"
+                       FontSize="14"
+                       LineHeight="21"
+                       TextWrapping="Wrap"
+                       Text="Denver hub, concourses A to C. Twelve departures in the next bank. Pick a flight to see its turnaround, or open a dispatch action to hold or delay it." />
+        </StackPanel>
+
+        <Grid Name="Stats"
+              ColumnDefinitions="Auto,*"
+              RowDefinitions="Auto,Auto"
+              VerticalAlignment="Center">
+
+            <!-- Animated counter -->
+            <Border Name="CounterCard" Classes="card tile" MinWidth="240" Padding="26,20">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <TextBlock Classes="label" Text="ACTIVE FLIGHTS" />
+                    <c:AnimatedNumber Name="ActiveCounter"
+                                      Grid.Row="1"
+                                      Classes="serif"
+                                      VerticalAlignment="Center"
+                                      FontSize="92"
+                                      Value="{Binding ActiveFlights}" />
+                    <TextBlock Grid.Row="2"
+                               Classes="sub"
+                               FontSize="12"
+                               Text="airborne or turning, network-wide" />
+                </Grid>
+            </Border>
+
+            <StackPanel Name="Tiles" Spacing="10" VerticalAlignment="Center">
+                <Border Classes="card tile stat" Padding="18,11">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Ellipse Classes="dot ok" Width="9" Height="9" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold"
+                                       Foreground="{StaticResource InkBrush}"
+                                       Text="On-time departures" />
+                            <TextBlock Classes="sub" FontSize="11.5">
+                                <Run Text="{Binding OnTimeRate}" />
+                                <Run Text="of today's schedule" />
+                            </TextBlock>
+                        </StackPanel>
+                        <c:AnimatedNumber Grid.Column="2"
+                                          Classes="serif"
+                                          VerticalAlignment="Center"
+                                          FontSize="34"
+                                          Foreground="{StaticResource OnTimeBrush}"
+                                          Value="{Binding OnTimeCount}" />
+                    </Grid>
+                </Border>
+                <Border Classes="card tile stat" Padding="18,11">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Ellipse Classes="dot late" Width="9" Height="9" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold"
+                                       Foreground="{StaticResource InkBrush}"
+                                       Text="Delayed or cancelled" />
+                            <TextBlock Classes="sub" FontSize="11.5" Text="more than 5 min late" />
+                        </StackPanel>
+                        <c:AnimatedNumber Grid.Column="2"
+                                          Classes="serif"
+                                          VerticalAlignment="Center"
+                                          FontSize="34"
+                                          Foreground="{StaticResource DelayBrush}"
+                                          Value="{Binding DelayedCount}" />
+                    </Grid>
+                </Border>
+                <Border Classes="card tile stat" Padding="18,11">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Ellipse Classes="dot prio" Width="9" Height="9" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold"
+                                       Foreground="{StaticResource InkBrush}"
+                                       Text="Awaiting dispatch" />
+                            <TextBlock Classes="sub" FontSize="11.5" Text="held at gate, needs release" />
+                        </StackPanel>
+                        <c:AnimatedNumber Grid.Column="2"
+                                          Classes="serif"
+                                          VerticalAlignment="Center"
+                                          FontSize="34"
+                                          Foreground="{StaticResource AccentBrush}"
+                                          Value="{Binding PriorityCount}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

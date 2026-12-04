@@ -1,0 +1,174 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ColdStorageMonitor.ViewModels"
+             xmlns:p="using:ColdStorageMonitor.Presentation"
+             x:Class="ColdStorageMonitor.Views.AlertsView"
+             x:DataType="vm:AlertsViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <Grid x:Name="AlertsRoot" Margin="12" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto"
+              Container.Name="alerts" Container.Sizing="Width">
+            <Grid.Styles>
+                <!-- Narrow first: feed on top, batch expiry underneath. -->
+                <Style Selector="Border#Feed">
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                </Style>
+                <Style Selector="Border#Expiry">
+                    <Setter Property="Grid.Row" Value="1" />
+                    <Setter Property="Grid.Column" Value="0" />
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                    <Setter Property="Margin" Value="0,12,0,0" />
+                </Style>
+                <ContainerQuery Name="alerts" Query="min-width:1000">
+                    <Style Selector="Border#Feed">
+                        <Setter Property="Grid.ColumnSpan" Value="1" />
+                    </Style>
+                    <Style Selector="Border#Expiry">
+                        <Setter Property="Grid.Row" Value="0" />
+                        <Setter Property="Grid.Column" Value="1" />
+                        <Setter Property="Grid.ColumnSpan" Value="1" />
+                        <Setter Property="Width" Value="410" />
+                        <Setter Property="Margin" Value="12,0,0,0" />
+                    </Style>
+                </ContainerQuery>
+            </Grid.Styles>
+
+            <!-- Alert feed -->
+            <Border x:Name="Feed" Classes="panel" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="eyebrow" Text="ALERT FEED" />
+                            <TextBlock Classes="title" Text="{Binding SummaryText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="action" Content="Acknowledge all"
+                                Command="{Binding AcknowledgeAllCommand}"
+                                IsEnabled="{Binding HasUnacknowledged}" VerticalAlignment="Top" />
+                    </Grid>
+
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <ItemsControl ItemsSource="{Binding PriorityFilters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilterOption">
+                                    <Button Classes="chip" Classes.selected="{Binding IsSelected}"
+                                            Command="{Binding SelectCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{Binding Label}" />
+                                            <TextBlock Text="{Binding Count}" Foreground="{StaticResource TextLow}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Rectangle Width="1" Height="20" Fill="{StaticResource Line}" VerticalAlignment="Center" />
+                        <ItemsControl ItemsSource="{Binding CategoryFilters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilterOption">
+                                    <Button Classes="chip" Classes.selected="{Binding IsSelected}"
+                                            Command="{Binding SelectCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{Binding Label}" />
+                                            <TextBlock Text="{Binding Count}" Foreground="{StaticResource TextLow}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ToggleButton Classes="chip" Content="Show cleared" IsChecked="{Binding ShowCleared}" />
+                    </WrapPanel>
+
+                    <ItemsControl ItemsSource="{Binding Visible}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AlertViewModel">
+                                <Border Classes="tile alert" Classes.cleared="{Binding IsCleared}" Padding="0">
+                                    <Grid ColumnDefinitions="4,*">
+                                        <Border CornerRadius="5,0,0,5"
+                                                Background="{Binding Priority, Converter={x:Static p:PriorityConverters.Solid}}" />
+                                        <StackPanel Grid.Column="1" Margin="12,10" Spacing="6">
+                                            <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                                <Border Classes="badge"
+                                                        Background="{Binding Priority, Converter={x:Static p:PriorityConverters.Solid}}">
+                                                    <TextBlock Text="{Binding PriorityText}" Foreground="#0A0E13" />
+                                                </Border>
+                                                <TextBlock Classes="title" Text="{Binding Title}" VerticalAlignment="Center"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Classes="dim" Text="{Binding StateText}" VerticalAlignment="Center" />
+                                            </WrapPanel>
+                                            <TextBlock Classes="sub num" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                            <WrapPanel ItemSpacing="10" LineSpacing="6">
+                                                <TextBlock Classes="dim num" VerticalAlignment="Center" TextWrapping="Wrap">
+                                                    <Run Text="{Binding Source}" /><Run Text="  ·  " /><Run Text="{Binding CategoryText}" /><Run Text="  ·  " /><Run Text="{Binding RaisedText}" /><Run Text="  ·  " /><Run Text="{Binding AgeText}" />
+                                                </TextBlock>
+                                                <Button Classes="action" Content="View zone"
+                                                        Command="{Binding ViewZoneCommand}" IsVisible="{Binding HasZone}" />
+                                                <Button Classes="action" Content="Acknowledge"
+                                                        Command="{Binding AcknowledgeCommand}"
+                                                        IsVisible="{Binding CanAcknowledge}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="sub" Text="No alerts match these filters." Margin="0,10"
+                               HorizontalAlignment="Center" IsVisible="{Binding HasNoResults}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Batch expiry -->
+            <Border x:Name="Expiry" Classes="panel" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="eyebrow" Text="BATCH EXPIRY" />
+                        <TextBlock Classes="title" Text="{Binding BatchSummaryText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Batches}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BatchViewModel">
+                                <Border Classes="tile" Padding="10,8">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="3">
+                                        <TextBlock Classes="title" FontSize="13" Text="{Binding Product}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <Border Grid.Column="1" Classes="badge" HorizontalAlignment="Right"
+                                                Background="{Binding Priority, Converter={x:Static p:PriorityConverters.Soft}}">
+                                            <TextBlock Text="{Binding StatusText}"
+                                                       Foreground="{Binding Priority, Converter={x:Static p:PriorityConverters.Solid}}" />
+                                        </Border>
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="dim num" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Lot}" /><Run Text="  ·  " /><Run Text="{Binding LocationText}" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Row="2" Classes="dim num" Text="{Binding ExpiresAtText}" />
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="sub num"
+                                                   Text="{Binding RemainingText}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

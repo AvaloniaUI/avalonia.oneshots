@@ -1,0 +1,1326 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:BedsideMonitor.ViewModels"
+             xmlns:ctl="using:BedsideMonitor.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="BedsideMonitor.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="Black"
+             Foreground="{StaticResource TextBrush}"
+             FontFamily="{StaticResource LabelFont}">
+
+    <UserControl.Styles>
+        <!-- ============ channel ============ -->
+        <Style Selector="Border.channel">
+            <!-- Room for the label row, a legible numeral and the trend graph; the panel never goes under it. -->
+            <Setter Property="MinHeight" Value="104" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="ctl:ProportionalPanel.Weight" Duration="0:0:0.28" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.channel.compact">
+            <Setter Property="MinHeight" Value="60" />
+        </Style>
+        <Style Selector="Border.numerics">
+            <Setter Property="Width" Value="320" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+            <Setter Property="Padding" Value="10,3,10,4" />
+        </Style>
+        <Style Selector="StackPanel.limits TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
+        <Style Selector="Button.tool">
+            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="Button.tool:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="charts|SparklineChart.spark">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="StrokeThickness" Value="1.4" />
+            <Setter Property="ShowMinMax" Value="False" />
+            <Setter Property="ShowMarkers" Value="False" />
+            <Setter Property="IsAnimationEnabled" Value="False" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- ============ bottom strip ============ -->
+        <Style Selector="Button.key">
+            <Setter Property="MinHeight" Value="60" />
+            <Setter Property="Padding" Value="2,6" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <!-- Above the strip, so a tip never lies over the neighbouring key. -->
+            <Setter Property="ToolTip.Placement" Value="Top" />
+            <Setter Property="ToolTip.VerticalOffset" Value="-4" />
+        </Style>
+        <Style Selector="Button.tool">
+            <Setter Property="ToolTip.Placement" Value="Bottom" />
+            <Setter Property="ToolTip.VerticalOffset" Value="4" />
+        </Style>
+        <Style Selector="Button.key TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LetterSpacing" Value="0.6" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.key TextBlock.short">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Button.key.attn">
+            <Setter Property="Background" Value="#FFD400" />
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <Style Selector="Button.key.attn TextBlock">
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <Style Selector="Button.key.attn Path.icon">
+            <Setter Property="Stroke" Value="Black" />
+        </Style>
+
+        <!-- ============ segmented options ============ -->
+        <Style Selector="Button.seg">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="MinWidth" Value="58" />
+            <Setter Property="Margin" Value="0,0,-1,0" />
+        </Style>
+        <Style Selector="Button.strip">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+        <Style Selector="Button.strip:pointerover">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
+        <!-- While its panel is open the key is inverted; keep it readable under the pointer too. -->
+        <Style Selector="Button.strip.on:pointerover">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <!-- ============ drawers ============ -->
+        <Style Selector="StackPanel.hPatient">
+            <Setter Property="Margin" Value="16,0,10,0" />
+        </Style>
+        <Style Selector="StackPanel.hDuration">
+            <Setter Property="Grid.Column" Value="3" />
+            <Setter Property="Margin" Value="0,0,18,0" />
+        </Style>
+        <Style Selector="StackPanel.hLink">
+            <Setter Property="Grid.Column" Value="4" />
+            <Setter Property="Margin" Value="0,0,18,0" />
+        </Style>
+        <Style Selector="TextBlock.alarmText">
+            <Setter Property="FontSize" Value="23" />
+        </Style>
+        <Style Selector="Grid.drawerHost">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="0" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Background" Value="Black" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Width" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Grid.drawerHost.open">
+            <Setter Property="Width" Value="390" />
+        </Style>
+        <Style Selector="Border.drawer">
+            <Setter Property="Width" Value="390" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Background" Value="Black" />
+            <Setter Property="BorderBrush" Value="#3A3A3A" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="Border.miniVitals">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="StackPanel.trendRead">
+            <Setter Property="Width" Value="150" />
+        </Style>
+        <Style Selector="StackPanel.trendRead TextBlock.num">
+            <Setter Property="FontSize" Value="19" />
+        </Style>
+
+        <!-- ============ responsive breakpoints ============ -->
+        <ContainerQuery Name="root" Query="max-width:1060">
+            <Style Selector="Border.demoTag">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Grid.drawerHost">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Width" Value="390" />
+                <Setter Property="Transitions" Value="{x:Null}" />
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Grid.drawerHost.open">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Border.miniVitals">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:900">
+            <Style Selector="Border.numerics">
+                <Setter Property="Width" Value="230" />
+            </Style>
+            <Style Selector="TextBlock.alarmDetail">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:600">
+            <Style Selector="Border.numerics">
+                <Setter Property="Width" Value="134" />
+                <Setter Property="Padding" Value="6,3,6,3" />
+            </Style>
+            <Style Selector="StackPanel.hPatient">
+                <Setter Property="Margin" Value="10,0,6,0" />
+            </Style>
+            <Style Selector="StackPanel.hDuration">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Orientation" Value="Horizontal" />
+                <Setter Property="Spacing" Value="8" />
+                <Setter Property="Margin" Value="10,0,0,2" />
+            </Style>
+            <Style Selector="StackPanel.hLink">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="5" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Margin" Value="0,0,0,2" />
+            </Style>
+            <Style Selector="TextBlock.linkSub">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.alarmText">
+                <Setter Property="FontSize" Value="17" />
+            </Style>
+            <Style Selector="TextBlock.alarmCount">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.audioText">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="StackPanel.chSub">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Button.key TextBlock.long">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Button.key TextBlock.short">
+                <Setter Property="IsVisible" Value="True" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+            <Style Selector="Grid.drawerHost">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Width" Value="NaN" />
+            </Style>
+            <Style Selector="Grid.drawerHost.open">
+                <Setter Property="Width" Value="NaN" />
+            </Style>
+            <Style Selector="Border.drawer">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+            <Style Selector="StackPanel.trendRead">
+                <Setter Property="Width" Value="98" />
+            </Style>
+            <Style Selector="StackPanel.trendRead TextBlock.num">
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+            <Style Selector="TextBlock.freezeHint">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid x:Name="RootGrid" Container.Name="root" Container.Sizing="Width"
+          RowDefinitions="Auto,Auto,*,Auto,Auto" Background="Black">
+
+        <!-- ================================================================== -->
+        <!-- Header                                                              -->
+        <!-- ================================================================== -->
+        <Border Grid.Row="0" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto" Margin="10,2,10,2">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Classes="lbl dim" Text="BED" VerticalAlignment="Bottom" Margin="0,0,0,7" />
+                    <TextBlock Classes="num" FontSize="26" Foreground="White" Text="{Binding BedNumber}" />
+                    <TextBlock Classes="mono" Text="{Binding UnitName}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                </StackPanel>
+
+                <StackPanel Classes="hPatient" Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Classes="lbl" FontSize="18" FontWeight="SemiBold" Foreground="White"
+                               Text="{Binding PatientName}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="mono" FontSize="10" Text="{Binding PatientDetail}"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <Border Classes="demoTag" Grid.Column="2" BorderBrush="#6A6A6A" BorderThickness="1"
+                        Padding="8,2" VerticalAlignment="Center" Margin="0,0,18,0">
+                    <TextBlock Classes="lbl" FontSize="12" LetterSpacing="1"
+                               Text="SIMULATION  -  NOT FOR CLINICAL USE" />
+                </Border>
+
+                <StackPanel Classes="hDuration" VerticalAlignment="Center">
+                    <TextBlock Classes="lbl dim" FontSize="11" LetterSpacing="1" Text="MONITORING"
+                               VerticalAlignment="Center" />
+                    <TextBlock Classes="mono" FontSize="14" Foreground="{StaticResource TextBrush}"
+                               Text="{Binding DurationText}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Classes="hLink" Orientation="Horizontal" Spacing="7"
+                            VerticalAlignment="Center">
+                    <Ellipse Width="9" Height="9" Fill="{Binding ConnectionBrush}" VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="lbl" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{Binding ConnectionBrush}" Text="{Binding ConnectionText}" />
+                        <TextBlock Classes="mono linkSub" FontSize="9" Text="CENTRAL STN (SIM)" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="5" VerticalAlignment="Center">
+                    <TextBlock Classes="mono" FontSize="20" Foreground="White" Text="{Binding ClockText}"
+                               HorizontalAlignment="Right" />
+                    <TextBlock Classes="mono" FontSize="10" Text="{Binding DateText}" HorizontalAlignment="Right" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================================================================== -->
+        <!-- Alarm status strip                                                  -->
+        <!-- ================================================================== -->
+        <Border Grid.Row="1" Background="{Binding AlarmBackground}" MinHeight="42">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="10,0,6,0">
+                <Path Classes="icon" Data="{StaticResource IconAlert}" Stroke="{Binding AlarmForeground}"
+                      VerticalAlignment="Center" IsVisible="{Binding HasAlarm}" />
+                <TextBlock Grid.Column="1" Classes="alarmText" FontFamily="{StaticResource LabelFont}"
+                           FontWeight="SemiBold" LetterSpacing="0.8" Margin="10,0"
+                           Foreground="{Binding AlarmForeground}" Text="{Binding AlarmText}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Classes="alarmDetail" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                           Foreground="{Binding AlarmForeground}" Opacity="0.85" Text="{Binding AlarmDetail}"
+                           VerticalAlignment="Center" Margin="0,0,14,0" />
+                <TextBlock Grid.Column="3" Classes="alarmCount" FontFamily="{StaticResource LabelFont}"
+                           FontWeight="SemiBold" FontSize="15" Foreground="{Binding AlarmForeground}"
+                           Text="{Binding AlarmCountText}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center"
+                            Margin="0,0,10,0">
+                    <Panel>
+                        <Path Classes="icon" Data="{StaticResource IconSpeaker}" Stroke="{Binding AlarmForeground}"
+                              Opacity="0.45" IsVisible="{Binding !IsAudioPaused}" />
+                        <Path Classes="icon" Data="{StaticResource IconSpeaker}" Stroke="{Binding AlarmForeground}"
+                              IsVisible="{Binding IsSounding}" />
+                        <Path Classes="icon" Data="{StaticResource IconMute}" Stroke="{Binding AlarmForeground}"
+                              IsVisible="{Binding IsAudioPaused}" />
+                    </Panel>
+                    <TextBlock Classes="audioText" FontFamily="{StaticResource LabelFont}" FontSize="13"
+                               FontWeight="Medium" Foreground="{Binding AlarmForeground}"
+                               Text="{Binding AudioStateText}" VerticalAlignment="Center" />
+                    <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="14" FontWeight="Medium"
+                               Foreground="{Binding AlarmForeground}" Text="{Binding SilenceCountdown}"
+                               VerticalAlignment="Center" IsVisible="{Binding IsAudioPaused}" />
+                </StackPanel>
+                <Button Grid.Column="5" Classes="inst strip" Classes.on="{Binding IsHistoryOpen}"
+                        Command="{Binding ToggleHistoryCommand}" Foreground="{Binding AlarmForeground}"
+                        BorderBrush="{Binding AlarmForeground}" VerticalAlignment="Center"
+                        ToolTip.Tip="Alarm history">
+                    <TextBlock FontFamily="{StaticResource LabelFont}" FontSize="13" FontWeight="SemiBold"
+                               LetterSpacing="0.8" Text="HISTORY" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ================================================================== -->
+        <!-- Main display                                                        -->
+        <!-- ================================================================== -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ClipToBounds="True">
+
+            <!-- ====================== live channels ====================== -->
+            <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding IsLiveMode}">
+
+                <!-- freeze-frame bar -->
+                <Border IsVisible="{Binding IsFrozen}" Background="#101010" BorderBrush="#E6E6E6"
+                        BorderThickness="0,0,0,1">
+                    <WrapPanel Margin="8,2">
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,16,2" VerticalAlignment="Center">
+                            <Path Classes="icon" Data="{StaticResource IconFreeze}" Stroke="White" />
+                            <TextBlock Classes="plabel" Foreground="White" Text="FROZEN" VerticalAlignment="Center" />
+                            <TextBlock Classes="mono" FontSize="13" Foreground="White" Text="{Binding FreezeTimeText}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,16,2" VerticalAlignment="Center">
+                            <TextBlock Classes="lbl dim" Text="CURSOR" VerticalAlignment="Center" />
+                            <TextBlock Classes="mono" FontSize="13" Foreground="{StaticResource TextBrush}"
+                                       Text="{Binding FreezeCursorText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,16,2">
+                            <Button Classes="inst seg" Command="{Binding FreezeStepCommand}" CommandParameter="5"
+                                    Content="BACK 5 s" />
+                            <Button Classes="inst seg" Command="{Binding FreezeStepCommand}" CommandParameter="1"
+                                    Content="BACK 1 s" />
+                            <Button Classes="inst seg" Command="{Binding FreezeStepCommand}" CommandParameter="-1"
+                                    Content="FWD 1 s" />
+                            <Button Classes="inst seg" Command="{Binding FreezeStepCommand}" CommandParameter="-5"
+                                    Content="FWD 5 s" />
+                        </StackPanel>
+                        <TextBlock Classes="mono freezeHint" Text="DRAG A WAVEFORM TO REVIEW   LIVE MONITORING CONTINUES"
+                                   VerticalAlignment="Center" Margin="0,2,16,2" />
+                        <Button Classes="inst seg on" Command="{Binding ToggleFreezeCommand}" Content="RESUME LIVE"
+                                Margin="0,2,0,2" />
+                    </WrapPanel>
+                </Border>
+
+                <ScrollViewer x:Name="LiveScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ctl:ProportionalPanel x:Name="ChannelPanel" MinUnitHeight="66">
+
+                        <!-- ============================ ECG ============================ -->
+                        <Border Classes="channel" DataContext="{Binding Ecg}"
+                                ctl:ProportionalPanel.Weight="{Binding Weight}"
+                                ctl:ProportionalPanel.Order="{Binding Order}"
+                                IsVisible="{Binding IsShown}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Panel>
+                                    <ctl:WaveformView Traces="{Binding Traces}" Stroke="{Binding Color}"
+                                                      Speed="{Binding Speed}" Gain="{Binding Root.EcgGain}"
+                                                      ShowGrid="{Binding Root.ShowGrid}"
+                                                      IsFrozen="{Binding Root.IsFrozen}"
+                                                      FreezeOffset="{Binding Root.FreezeOffset}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="34,2,0,0"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                IsHitTestVisible="False">
+                                        <TextBlock Classes="plabel" FontSize="15" Text="{Binding Title}"
+                                                   Foreground="{Binding Brush}" />
+                                        <StackPanel Classes="chSub" VerticalAlignment="Center">
+                                            <TextBlock Classes="mono" FontSize="10" Text="{Binding Subtitle}"
+                                                       Foreground="{Binding DimBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                        <Button Classes="inst tool" Classes.on="{Binding IsExpanded}"
+                                                Command="{Binding ToggleExpandCommand}" ToolTip.Tip="Expand or reduce">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconExpand}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveUpCommand}" ToolTip.Tip="Move up">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconUp}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveDownCommand}" ToolTip.Tip="Move down">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconDown}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding ToggleShownCommand}" ToolTip.Tip="Hide channel">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconHide}" /></Viewbox>
+                                        </Button>
+                                    </StackPanel>
+                                    <Border IsVisible="{Binding HasStatus}" HorizontalAlignment="Center"
+                                            VerticalAlignment="Bottom" Margin="0,0,0,6" Background="Black"
+                                            BorderBrush="{StaticResource TechBrush}" BorderThickness="1" Padding="12,2"
+                                            IsHitTestVisible="False">
+                                        <TextBlock Classes="plabel" Foreground="{StaticResource TechBrush}"
+                                                   Text="{Binding StatusText}" />
+                                    </Border>
+                                </Panel>
+
+                                <Border Grid.Column="1" Classes="numerics">
+                                    <Grid RowDefinitions="Auto,*,Auto">
+                                        <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+                                            <TextBlock Classes="plabel" Text="{Binding NumericLabel}"
+                                                       Foreground="{Binding Brush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Unit}"
+                                                       Foreground="{Binding DimBrush}" VerticalAlignment="Center"
+                                                       Margin="6,2,0,0" />
+                                            <ctl:PulseHeart Grid.Column="2" Width="20" Height="20" Margin="8,0,0,0"
+                                                            Engine="{Binding Root.Engine}" Fill="{Binding Brush}"
+                                                            VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="3" Classes="limits" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding LimitHigh}" Foreground="{Binding Brush}" />
+                                                <TextBlock Text="{Binding LimitLow}" Foreground="{Binding Brush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Right"
+                                                 VerticalAlignment="Center" Margin="0,2">
+                                            <Canvas Width="204" Height="78">
+                                                <ctl:TransitionText Classes="num" Canvas.Right="0" Canvas.Top="-31"
+                                                                    FontSize="100" Text="{Binding Value1}"
+                                                                    Foreground="{Binding Brush}" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <Grid Grid.Row="2" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                                            <TextBlock Classes="mono" FontSize="10" Text="{Binding Detail}"
+                                                       Foreground="{Binding DimBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Classes="mono" FontSize="9" Text="10 MIN"
+                                                       Margin="6,0,0,0" />
+                                            <charts:SparklineChart Grid.Row="1" Grid.ColumnSpan="2" Classes="spark"
+                                                                   ItemsSource="{Binding Spark}"
+                                                                   LineBrush="{Binding Brush}" />
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.ColumnSpan="2" BorderBrush="{Binding FrameBrush}" BorderThickness="3"
+                                        Opacity="{Binding FrameOpacity}" IsVisible="{Binding FrameVisible}"
+                                        IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+
+                        <!-- ============================ SpO2 ============================ -->
+                        <Border Classes="channel" DataContext="{Binding Spo2}"
+                                ctl:ProportionalPanel.Weight="{Binding Weight}"
+                                ctl:ProportionalPanel.Order="{Binding Order}"
+                                IsVisible="{Binding IsShown}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Panel>
+                                    <ctl:WaveformView Traces="{Binding Traces}" Stroke="{Binding Color}"
+                                                      Speed="{Binding Speed}" ShowGrid="{Binding Root.ShowGrid}"
+                                                      IsFrozen="{Binding Root.IsFrozen}"
+                                                      FreezeOffset="{Binding Root.FreezeOffset}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="34,2,0,0"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                IsHitTestVisible="False">
+                                        <TextBlock Classes="plabel" FontSize="15" Text="{Binding Title}"
+                                                   Foreground="{Binding Brush}" />
+                                        <StackPanel Classes="chSub" VerticalAlignment="Center">
+                                            <TextBlock Classes="mono" FontSize="10" Text="{Binding Subtitle}"
+                                                       Foreground="{Binding DimBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                        <Button Classes="inst tool" Classes.on="{Binding IsExpanded}"
+                                                Command="{Binding ToggleExpandCommand}" ToolTip.Tip="Expand or reduce">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconExpand}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveUpCommand}" ToolTip.Tip="Move up">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconUp}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveDownCommand}" ToolTip.Tip="Move down">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconDown}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding ToggleShownCommand}" ToolTip.Tip="Hide channel">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconHide}" /></Viewbox>
+                                        </Button>
+                                    </StackPanel>
+                                    <Border IsVisible="{Binding HasStatus}" HorizontalAlignment="Center"
+                                            VerticalAlignment="Center" Background="Black"
+                                            BorderBrush="{StaticResource TechBrush}" BorderThickness="1" Padding="12,2"
+                                            IsHitTestVisible="False">
+                                        <TextBlock Classes="plabel" Foreground="{StaticResource TechBrush}"
+                                                   Text="{Binding StatusText}" />
+                                    </Border>
+                                </Panel>
+
+                                <Border Grid.Column="1" Classes="numerics">
+                                    <Grid RowDefinitions="Auto,*,Auto">
+                                        <Grid ColumnDefinitions="Auto,Auto,*">
+                                            <TextBlock Classes="plabel" Text="{Binding NumericLabel}"
+                                                       Foreground="{Binding Brush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Unit}"
+                                                       Foreground="{Binding DimBrush}" VerticalAlignment="Center"
+                                                       Margin="6,2,0,0" />
+                                            <StackPanel Grid.Column="2" Classes="limits" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding LimitHigh}" Foreground="{Binding Brush}" />
+                                                <TextBlock Text="{Binding LimitLow}" Foreground="{Binding Brush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Right"
+                                                 VerticalAlignment="Center" Margin="0,2">
+                                            <Canvas Width="204" Height="78">
+                                                <ctl:TransitionText Classes="num" Canvas.Right="0" Canvas.Top="-31"
+                                                                    FontSize="100" Text="{Binding Value1}"
+                                                                    Foreground="{Binding Brush}" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <Grid Grid.Row="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,*,Auto">
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <TextBlock Classes="mono" FontSize="10" Text="PR"
+                                                           Foreground="{Binding DimBrush}" />
+                                                <TextBlock Classes="mono" FontSize="10" Text="{Binding Value2}"
+                                                           Foreground="{Binding Brush}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0">
+                                                <TextBlock Classes="mono" FontSize="10" Text="PI"
+                                                           Foreground="{Binding DimBrush}" />
+                                                <TextBlock Classes="mono" FontSize="10" Text="{Binding Value3}"
+                                                           Foreground="{Binding Brush}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="3" Classes="mono" FontSize="9" Text="10 MIN" />
+                                            <charts:SparklineChart Grid.Row="1" Grid.ColumnSpan="4" Classes="spark"
+                                                                   ItemsSource="{Binding Spark}"
+                                                                   LineBrush="{Binding Brush}" />
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.ColumnSpan="2" BorderBrush="{Binding FrameBrush}" BorderThickness="3"
+                                        Opacity="{Binding FrameOpacity}" IsVisible="{Binding FrameVisible}"
+                                        IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+
+                        <!-- ============================ ART ============================ -->
+                        <Border Classes="channel" DataContext="{Binding Art}"
+                                ctl:ProportionalPanel.Weight="{Binding Weight}"
+                                ctl:ProportionalPanel.Order="{Binding Order}"
+                                IsVisible="{Binding IsShown}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Panel>
+                                    <ctl:WaveformView Traces="{Binding Traces}" Stroke="{Binding Color}"
+                                                      Speed="{Binding Speed}" ShowGrid="{Binding Root.ShowGrid}"
+                                                      IsFrozen="{Binding Root.IsFrozen}"
+                                                      FreezeOffset="{Binding Root.FreezeOffset}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="34,2,0,0"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                IsHitTestVisible="False">
+                                        <TextBlock Classes="plabel" FontSize="15" Text="{Binding Title}"
+                                                   Foreground="{Binding Brush}" />
+                                        <StackPanel Classes="chSub" VerticalAlignment="Center">
+                                            <TextBlock Classes="mono" FontSize="10" Text="{Binding Subtitle}"
+                                                       Foreground="{Binding DimBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                        <Button Classes="inst tool" Classes.on="{Binding IsExpanded}"
+                                                Command="{Binding ToggleExpandCommand}" ToolTip.Tip="Expand or reduce">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconExpand}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveUpCommand}" ToolTip.Tip="Move up">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconUp}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveDownCommand}" ToolTip.Tip="Move down">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconDown}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding ToggleShownCommand}" ToolTip.Tip="Hide channel">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconHide}" /></Viewbox>
+                                        </Button>
+                                    </StackPanel>
+                                </Panel>
+
+                                <Border Grid.Column="1" Classes="numerics">
+                                    <Grid RowDefinitions="Auto,*,Auto">
+                                        <Grid ColumnDefinitions="Auto,Auto,*">
+                                            <TextBlock Classes="plabel" Text="{Binding NumericLabel}"
+                                                       Foreground="{Binding Brush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Unit}"
+                                                       Foreground="{Binding DimBrush}" VerticalAlignment="Center"
+                                                       Margin="6,2,0,0" />
+                                            <StackPanel Grid.Column="2" Classes="limits" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding LimitHigh}" Foreground="{Binding Brush}" />
+                                                <TextBlock Text="{Binding LimitLow}" Foreground="{Binding Brush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Right"
+                                                 VerticalAlignment="Center" Margin="0,2">
+                                            <Canvas Width="300" Height="96">
+                                                <StackPanel Canvas.Right="0" Canvas.Top="-22" Orientation="Horizontal">
+                                                    <ctl:TransitionText Classes="num" FontSize="70"
+                                                                        Text="{Binding Value1}"
+                                                                        Foreground="{Binding Brush}" />
+                                                    <TextBlock Classes="num" FontSize="70" FontWeight="Light" Text="/"
+                                                               Foreground="{Binding DimBrush}" />
+                                                    <ctl:TransitionText Classes="num" FontSize="70"
+                                                                        Text="{Binding Value2}"
+                                                                        Foreground="{Binding Brush}" />
+                                                </StackPanel>
+                                                <StackPanel Canvas.Right="0" Canvas.Top="50" Orientation="Horizontal"
+                                                            Spacing="8">
+                                                    <TextBlock Classes="mono" FontSize="13" Text="MAP"
+                                                               Foreground="{Binding DimBrush}"
+                                                               VerticalAlignment="Center" Margin="0,4,0,0" />
+                                                    <ctl:TransitionText Classes="num" FontSize="38"
+                                                                        Text="{Binding Value3}"
+                                                                        Foreground="{Binding Brush}" />
+                                                </StackPanel>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <Grid Grid.Row="2" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                                            <TextBlock Classes="mono" FontSize="10" Text="SYS / DIA  MAP"
+                                                       Foreground="{Binding DimBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Classes="mono" FontSize="9" Text="10 MIN"
+                                                       Margin="6,0,0,0" />
+                                            <charts:SparklineChart Grid.Row="1" Grid.ColumnSpan="2" Classes="spark"
+                                                                   ItemsSource="{Binding Spark}"
+                                                                   LineBrush="{Binding Brush}" />
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.ColumnSpan="2" BorderBrush="{Binding FrameBrush}" BorderThickness="3"
+                                        Opacity="{Binding FrameOpacity}" IsVisible="{Binding FrameVisible}"
+                                        IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+
+                        <!-- ============================ RESP ============================ -->
+                        <Border Classes="channel" DataContext="{Binding Resp}"
+                                ctl:ProportionalPanel.Weight="{Binding Weight}"
+                                ctl:ProportionalPanel.Order="{Binding Order}"
+                                IsVisible="{Binding IsShown}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Panel>
+                                    <ctl:WaveformView Traces="{Binding Traces}" Stroke="{Binding Color}"
+                                                      Speed="{Binding Speed}" ShowGrid="{Binding Root.ShowGrid}"
+                                                      IsFrozen="{Binding Root.IsFrozen}"
+                                                      FreezeOffset="{Binding Root.FreezeOffset}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="34,2,0,0"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                IsHitTestVisible="False">
+                                        <TextBlock Classes="plabel" FontSize="15" Text="{Binding Title}"
+                                                   Foreground="{Binding Brush}" />
+                                        <StackPanel Classes="chSub" VerticalAlignment="Center">
+                                            <TextBlock Classes="mono" FontSize="10" Text="{Binding Subtitle}"
+                                                       Foreground="{Binding DimBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                        <Button Classes="inst tool" Classes.on="{Binding IsExpanded}"
+                                                Command="{Binding ToggleExpandCommand}" ToolTip.Tip="Expand or reduce">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconExpand}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveUpCommand}" ToolTip.Tip="Move up">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconUp}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveDownCommand}" ToolTip.Tip="Move down">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconDown}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding ToggleShownCommand}" ToolTip.Tip="Hide channel">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconHide}" /></Viewbox>
+                                        </Button>
+                                    </StackPanel>
+                                </Panel>
+
+                                <Border Grid.Column="1" Classes="numerics">
+                                    <Grid RowDefinitions="Auto,*,Auto">
+                                        <Grid ColumnDefinitions="Auto,Auto,*">
+                                            <TextBlock Classes="plabel" Text="{Binding NumericLabel}"
+                                                       Foreground="{Binding Brush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Unit}"
+                                                       Foreground="{Binding DimBrush}" VerticalAlignment="Center"
+                                                       Margin="6,2,0,0" />
+                                            <StackPanel Grid.Column="2" Classes="limits" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding LimitHigh}" Foreground="{Binding Brush}" />
+                                                <TextBlock Text="{Binding LimitLow}" Foreground="{Binding Brush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Right"
+                                                 VerticalAlignment="Center" Margin="0,2">
+                                            <Canvas Width="204" Height="78">
+                                                <ctl:TransitionText Classes="num" Canvas.Right="0" Canvas.Top="-31"
+                                                                    FontSize="100" Text="{Binding Value1}"
+                                                                    Foreground="{Binding Brush}" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <Grid Grid.Row="2" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                                            <TextBlock Classes="mono" FontSize="10" Text="IMPEDANCE"
+                                                       Foreground="{Binding DimBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Classes="mono" FontSize="9" Text="10 MIN"
+                                                       Margin="6,0,0,0" />
+                                            <charts:SparklineChart Grid.Row="1" Grid.ColumnSpan="2" Classes="spark"
+                                                                   ItemsSource="{Binding Spark}"
+                                                                   LineBrush="{Binding Brush}" />
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.ColumnSpan="2" BorderBrush="{Binding FrameBrush}" BorderThickness="3"
+                                        Opacity="{Binding FrameOpacity}" IsVisible="{Binding FrameVisible}"
+                                        IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+
+                        <!-- ============================ TEMP ============================ -->
+                        <Border Classes="channel compact" DataContext="{Binding Temp}"
+                                ctl:ProportionalPanel.Weight="{Binding Weight}"
+                                ctl:ProportionalPanel.Order="{Binding Order}"
+                                IsVisible="{Binding IsShown}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Panel>
+                                    <charts:SparklineChart ItemsSource="{Binding Root.TempTrend}" SparklineType="Area"
+                                                           LineBrush="{Binding Brush}" AreaFill="{Binding FaintBrush}"
+                                                           StrokeThickness="1.6" ShowMinMax="False" ShowMarkers="False"
+                                                           IsAnimationEnabled="False"
+                                                           Background="Transparent" Margin="0,24,0,3" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="34,2,0,0"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                IsHitTestVisible="False">
+                                        <TextBlock Classes="plabel" FontSize="15" Text="{Binding Title}"
+                                                   Foreground="{Binding Brush}" />
+                                        <StackPanel Classes="chSub" VerticalAlignment="Center">
+                                            <TextBlock Classes="mono" FontSize="10" Text="{Binding Subtitle}"
+                                                       Foreground="{Binding DimBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                        <Button Classes="inst tool" Classes.on="{Binding IsExpanded}"
+                                                Command="{Binding ToggleExpandCommand}" ToolTip.Tip="Expand or reduce">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconExpand}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveUpCommand}" ToolTip.Tip="Move up">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconUp}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding MoveDownCommand}" ToolTip.Tip="Move down">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconDown}" /></Viewbox>
+                                        </Button>
+                                        <Button Classes="inst tool" Command="{Binding ToggleShownCommand}" ToolTip.Tip="Hide channel">
+                                            <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconHide}" /></Viewbox>
+                                        </Button>
+                                    </StackPanel>
+                                </Panel>
+
+                                <Border Grid.Column="1" Classes="numerics">
+                                    <Grid RowDefinitions="Auto,*">
+                                        <Grid ColumnDefinitions="Auto,Auto,*">
+                                            <TextBlock Classes="plabel" Text="{Binding NumericLabel}"
+                                                       Foreground="{Binding Brush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Unit}"
+                                                       Foreground="{Binding DimBrush}" VerticalAlignment="Center"
+                                                       Margin="6,2,0,0" />
+                                            <StackPanel Grid.Column="2" Classes="limits" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding LimitHigh}" Foreground="{Binding Brush}" />
+                                                <TextBlock Text="{Binding LimitLow}" Foreground="{Binding Brush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Right"
+                                                 VerticalAlignment="Center" Margin="0,2">
+                                            <Canvas Width="236" Height="78">
+                                                <ctl:TransitionText Classes="num" Canvas.Right="0" Canvas.Top="-31"
+                                                                    FontSize="100" Text="{Binding Value1}"
+                                                                    Foreground="{Binding Brush}" />
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.ColumnSpan="2" BorderBrush="{Binding FrameBrush}" BorderThickness="3"
+                                        Opacity="{Binding FrameOpacity}" IsVisible="{Binding FrameVisible}"
+                                        IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+                    </ctl:ProportionalPanel>
+                </ScrollViewer>
+
+                <TextBlock Grid.Row="1" Classes="lbl dim" FontSize="18" Text="ALL CHANNELS HIDDEN"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding AllHidden}" />
+
+                <!-- hidden channels, one touch to restore -->
+                <Border Grid.Row="2" IsVisible="{Binding HasHidden}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="0,1,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="10,2">
+                        <TextBlock Classes="lbl dim" FontSize="12" LetterSpacing="1" Text="HIDDEN"
+                                   VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ItemsControl ItemsSource="{Binding HiddenChannels}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChannelViewModel">
+                                    <Button Classes="inst seg" MinHeight="30" MinWidth="0" Padding="12,3"
+                                            Command="{Binding ToggleShownCommand}" ToolTip.Tip="Show channel">
+                                        <TextBlock Classes="plabel" FontSize="14" Text="{Binding Title}"
+                                                   Foreground="{Binding Brush}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ====================== historical trends ====================== -->
+            <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding IsTrendsMode}" Background="Black">
+                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                    <WrapPanel Margin="8,2">
+                        <TextBlock Classes="plabel" Foreground="White" Text="TRENDS" VerticalAlignment="Center"
+                                   Margin="2,0,14,0" />
+                        <ItemsControl ItemsSource="{Binding RangeOptions}" Margin="0,2,14,2">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:OptionViewModel">
+                                    <Button Classes="inst seg" Classes.on="{Binding IsActive}" MinWidth="50"
+                                            Padding="8,6" Command="{Binding SelectCommand}"
+                                            Content="{Binding Label}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,14,2">
+                            <Button Classes="inst seg" MinWidth="44" Command="{Binding JumpEventCommand}"
+                                    CommandParameter="prev" ToolTip.Tip="Previous event">
+                                <Viewbox Width="18" Height="18"><Path Classes="icon" Data="{StaticResource IconPrev}" /></Viewbox>
+                            </Button>
+                            <Button Classes="inst seg" Padding="10,6" IsHitTestVisible="False">
+                                <TextBlock Classes="lbl" FontSize="13" Text="EVENT" />
+                            </Button>
+                            <Button Classes="inst seg" MinWidth="44" Command="{Binding JumpEventCommand}"
+                                    CommandParameter="next" ToolTip.Tip="Next event">
+                                <Viewbox Width="18" Height="18"><Path Classes="icon" Data="{StaticResource IconNext}" /></Viewbox>
+                            </Button>
+                        </StackPanel>
+                        <Button Classes="inst seg" Margin="0,2,14,2" Command="{Binding MarkEventCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Viewbox Width="16" Height="16"><Path Classes="icon" Data="{StaticResource IconFlag}" /></Viewbox>
+                                <TextBlock Classes="lbl" FontSize="13" Text="MARK EVENT" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Classes="mono" FontSize="12" Text="{Binding TrendRangeText}"
+                                   VerticalAlignment="Center" />
+                    </WrapPanel>
+                </Border>
+
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding TrendRows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TrendRowViewModel">
+                            <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <ctl:TrendChartView Series1="{Binding Series1}" Series2="{Binding Series2}"
+                                                        Series3="{Binding Series3}" Accent="{Binding Color}"
+                                                        Minimum="{Binding Min}" Maximum="{Binding Max}"
+                                                        Step="{Binding Step}" ShowTickLabels="{Binding IsLast}"
+                                                        CursorA="{Binding Root.CursorA}"
+                                                        CursorB="{Binding Root.CursorB}"
+                                                        Markers="{Binding Root.TrendMarkers}"
+                                                        Ticks="{Binding Root.TrendTicks}" />
+                                    <Border Grid.Column="1" BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1,0,0,0" Padding="8,2">
+                                        <StackPanel Classes="trendRead" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Classes="plabel" FontSize="15" Text="{Binding Title}"
+                                                           Foreground="{Binding Brush}" />
+                                                <TextBlock Classes="mono" FontSize="10" Text="{Binding Unit}"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <Grid ColumnDefinitions="14,*">
+                                                <TextBlock Classes="mono" FontSize="10" Foreground="White" Text="A"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Classes="num" Text="{Binding ValueA}"
+                                                           Foreground="{Binding Brush}" />
+                                            </Grid>
+                                            <Grid ColumnDefinitions="14,*">
+                                                <TextBlock Classes="mono" FontSize="10" Text="B"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Classes="num" Text="{Binding ValueB}"
+                                                           Foreground="{Binding Brush}" Opacity="0.6" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Grid.Row="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+                    <WrapPanel Margin="10,3">
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,18,0">
+                            <Border Background="White" Width="14" Height="14" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="Black"
+                                           Text="A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Classes="mono" FontSize="13" Foreground="White" Text="{Binding CursorAText}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,18,0">
+                            <Border Background="#B0B0B0" Width="14" Height="14" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="Black"
+                                           Text="B" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Classes="mono" FontSize="13" Foreground="{StaticResource TextBrush}"
+                                       Text="{Binding CursorBText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,18,0">
+                            <TextBlock Classes="lbl dim" FontSize="12" Text="A-B" VerticalAlignment="Center" />
+                            <TextBlock Classes="mono" FontSize="13" Foreground="{StaticResource TextBrush}"
+                                       Text="{Binding CursorDeltaText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Classes="lbl" FontSize="14" Foreground="White" Text="{Binding CursorEventText}"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </WrapPanel>
+                </Border>
+            </Grid>
+
+            <!-- ====================== retractable panels ====================== -->
+            <Grid Classes="drawerHost" Classes.open="{Binding IsAnyPanelOpen}" RowDefinitions="Auto,*">
+
+                <!-- On a phone the panel covers the display, so the live values ride along on top of it. -->
+                <Border Classes="miniVitals" BorderBrush="#3A3A3A" BorderThickness="1,0,0,1"
+                        Padding="6,3">
+                    <UniformGrid Rows="1">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="plabel" FontSize="11" Text="HR" Foreground="{Binding Ecg.Brush}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Classes="num" FontSize="17" Text="{Binding Ecg.Value1}"
+                                       Foreground="{Binding Ecg.Brush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="plabel" FontSize="11" Text="SpO2" Foreground="{Binding Spo2.Brush}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Classes="num" FontSize="17" Text="{Binding Spo2.Value1}"
+                                       Foreground="{Binding Spo2.Brush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="plabel" FontSize="11" Text="ART" Foreground="{Binding Art.Brush}"
+                                       HorizontalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Classes="num" FontSize="17" Text="{Binding Art.Value1}"
+                                           Foreground="{Binding Art.Brush}" />
+                                <TextBlock Classes="num" FontSize="17" Text="/" Foreground="{Binding Art.DimBrush}" />
+                                <TextBlock Classes="num" FontSize="17" Text="{Binding Art.Value2}"
+                                           Foreground="{Binding Art.Brush}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="plabel" FontSize="11" Text="RR" Foreground="{Binding Resp.Brush}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Classes="num" FontSize="17" Text="{Binding Resp.Value1}"
+                                       Foreground="{Binding Resp.Brush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="plabel" FontSize="11" Text="TEMP" Foreground="{Binding Temp.Brush}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Classes="num" FontSize="17" Text="{Binding Temp.Value1}"
+                                       Foreground="{Binding Temp.Brush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </UniformGrid>
+                </Border>
+
+                <Panel Grid.Row="1">
+
+            <!-- ====================== simulation control panel ====================== -->
+            <Border Classes="drawer" IsVisible="{Binding IsSimPanelOpen}">
+                <Grid RowDefinitions="Auto,*">
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="plabel" Foreground="White" Text="SIMULATION CONTROL"
+                                       VerticalAlignment="Center" Margin="14,0" />
+                            <Button Grid.Column="1" Classes="inst" Padding="12,10"
+                                    Command="{Binding ClosePanelsCommand}" ToolTip.Tip="Close">
+                                <Path Classes="icon" Data="{StaticResource IconClose}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="14,10,14,16">
+                            <Border BorderBrush="#6A6A6A" BorderThickness="1" Padding="10,6">
+                                <TextBlock Classes="lbl" FontSize="13" TextWrapping="Wrap"
+                                           Text="DEMONSTRATION ONLY. All signals and patient details are synthetic and generated on this device. Not a medical device. Not for clinical use." />
+                            </Border>
+
+                            <TextBlock Classes="head" Text="PATIENT SCENARIO" />
+                            <ItemsControl ItemsSource="{Binding Scenarios}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ScenarioViewModel">
+                                        <Button Classes="inst box" Classes.on="{Binding IsActive}"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                Padding="12,8" Margin="0,0,0,-1"
+                                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectScenarioCommand}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel>
+                                                <TextBlock Classes="plabel" FontSize="16" Text="{Binding Name}" />
+                                                <TextBlock Classes="lbl dim" FontSize="13" Text="{Binding Summary}"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Classes="mono" FontSize="10" Text="{Binding Targets}"
+                                                           TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,4">
+                                <TextBlock Classes="lbl" FontSize="13" Text="{Binding ScenarioName}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding ScenarioStatus}"
+                                           Foreground="{StaticResource TextBrush}" />
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding ScenarioPercent}" Height="4"
+                                         MinHeight="4" CornerRadius="0" Foreground="#E6E6E6" Background="#262626" />
+
+                            <TextBlock Classes="head" Text="DEMONSTRATION ALARM LIMITS" />
+                            <ItemsControl ItemsSource="{Binding Limits}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LimitRow">
+                                        <Grid ColumnDefinitions="74,*,Auto" Margin="0,2">
+                                            <TextBlock Classes="plabel" FontSize="14" Text="{Binding Label}"
+                                                       Foreground="{Binding Brush}" />
+                                            <TextBlock Grid.Column="1" Classes="mono"
+                                                       Foreground="{StaticResource TextBrush}"
+                                                       Text="{Binding Range}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Classes="mono" Foreground="#FF5562"
+                                                       Text="{Binding Critical}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Classes="mono" FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="Red values are the high-priority thresholds." />
+
+                            <TextBlock Classes="head" Text="EVENT" />
+                            <Button Classes="inst box" HorizontalAlignment="Stretch" MinHeight="44"
+                                    Command="{Binding MarkEventCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Viewbox Width="18" Height="18"><Path Classes="icon" Data="{StaticResource IconFlag}" /></Viewbox>
+                                    <TextBlock Classes="lbl" Text="MARK EVENT IN HISTORY AND TRENDS"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- ====================== waveform configuration ====================== -->
+            <Border Classes="drawer" IsVisible="{Binding IsWaveConfigOpen}">
+                <Grid RowDefinitions="Auto,*">
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="plabel" Foreground="White" Text="WAVEFORM CONFIGURATION"
+                                       VerticalAlignment="Center" Margin="14,0" />
+                            <Button Grid.Column="1" Classes="inst" Padding="12,10"
+                                    Command="{Binding ClosePanelsCommand}" ToolTip.Tip="Close">
+                                <Path Classes="icon" Data="{StaticResource IconClose}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="14,0,14,16">
+                            <TextBlock Classes="head" Text="SWEEP SPEED  mm/s" />
+                            <ItemsControl ItemsSource="{Binding SpeedOptions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:OptionViewModel">
+                                        <Button Classes="inst seg" Classes.on="{Binding IsActive}" MinHeight="44"
+                                                HorizontalAlignment="Stretch" Command="{Binding SelectCommand}"
+                                                Content="{Binding Label}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="head" Text="ECG GAIN" />
+                            <ItemsControl ItemsSource="{Binding GainOptions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:OptionViewModel">
+                                        <Button Classes="inst seg" Classes.on="{Binding IsActive}" MinHeight="44"
+                                                HorizontalAlignment="Stretch" Command="{Binding SelectCommand}"
+                                                Content="{Binding Label}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="head" Text="ECG LEADS" />
+                            <ItemsControl ItemsSource="{Binding LeadOptions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:OptionViewModel">
+                                        <Button Classes="inst seg" Classes.on="{Binding IsActive}" MinHeight="44"
+                                                HorizontalAlignment="Stretch" Command="{Binding SelectCommand}"
+                                                Content="{Binding Label}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="head" Text="MEASUREMENT GRID" />
+                            <Button Classes="inst seg" Classes.on="{Binding ShowGrid}" MinHeight="44" Margin="0"
+                                    HorizontalAlignment="Stretch" Command="{Binding ToggleGridCommand}"
+                                    Content="GRID" />
+
+                            <TextBlock Classes="head" Text="CHANNELS" />
+                            <ItemsControl ItemsSource="{Binding Channels}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ChannelViewModel">
+                                        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+                                            <Grid ColumnDefinitions="4,*,Auto,Auto,Auto,Auto" MinHeight="46">
+                                                <Border Background="{Binding Brush}" />
+                                                <TextBlock Grid.Column="1" Classes="plabel" Text="{Binding Title}"
+                                                           Foreground="{Binding Brush}" VerticalAlignment="Center"
+                                                           Margin="10,0" />
+                                                <Button Grid.Column="2" Classes="inst" Padding="9,10"
+                                                        Command="{Binding MoveUpCommand}" ToolTip.Tip="Move up">
+                                                    <Path Classes="icon" Data="{StaticResource IconUp}" />
+                                                </Button>
+                                                <Button Grid.Column="3" Classes="inst" Padding="9,10"
+                                                        Command="{Binding MoveDownCommand}" ToolTip.Tip="Move down">
+                                                    <Path Classes="icon" Data="{StaticResource IconDown}" />
+                                                </Button>
+                                                <Button Grid.Column="4" Classes="inst seg" Classes.on="{Binding IsExpanded}"
+                                                        MinWidth="68" VerticalAlignment="Center"
+                                                        Command="{Binding ToggleExpandCommand}"
+                                                        Content="{Binding ExpandCaption}" />
+                                                <Button Grid.Column="5" Classes="inst seg" Classes.on="{Binding !IsShown}"
+                                                        MinWidth="56" VerticalAlignment="Center" Margin="0"
+                                                        Command="{Binding ToggleShownCommand}"
+                                                        Content="{Binding VisibilityCaption}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- ====================== alarm history ====================== -->
+            <Border Classes="drawer" IsVisible="{Binding IsHistoryOpen}">
+                <Grid RowDefinitions="Auto,*">
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="plabel" Foreground="White" Text="ALARM HISTORY"
+                                       VerticalAlignment="Center" Margin="14,0" />
+                            <Button Grid.Column="1" Classes="inst" Padding="12,10"
+                                    Command="{Binding ClosePanelsCommand}" ToolTip.Tip="Close">
+                                <Path Classes="icon" Data="{StaticResource IconClose}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding LogItems}" Margin="14,4,14,16">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LogItemViewModel">
+                                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1"
+                                            Padding="0,5">
+                                        <Grid ColumnDefinitions="66,46,*">
+                                            <StackPanel>
+                                                <TextBlock Classes="mono" Foreground="{StaticResource TextBrush}"
+                                                           Text="{Binding Time}" />
+                                                <TextBlock Classes="mono" FontSize="9" Text="{Binding Date}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Classes="plabel" FontSize="13"
+                                                       Text="{Binding Tag}" Foreground="{Binding TagBrush}" />
+                                            <TextBlock Grid.Column="2" Classes="lbl" FontSize="14"
+                                                       Text="{Binding Text}" Foreground="{Binding TextBrush}"
+                                                       TextWrapping="Wrap" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+                </Panel>
+            </Grid>
+        </Grid>
+
+        <!-- ================================================================== -->
+        <!-- Demonstration notice, visible at every size                         -->
+        <!-- ================================================================== -->
+        <Border Grid.Row="3" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+            <TextBlock Classes="mono" FontSize="10" Margin="8,1" HorizontalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Text="SIMULATION - DEMONSTRATION ONLY - NOT FOR CLINICAL USE" />
+        </Border>
+
+        <!-- ================================================================== -->
+        <!-- Bottom control strip                                                -->
+        <!-- ================================================================== -->
+        <Border Grid.Row="4" BorderBrush="#3A3A3A" BorderThickness="0,1,0,0">
+            <UniformGrid Rows="1">
+                <Button Classes="inst key" Classes.attn="{Binding AckAttention}"
+                        Command="{Binding AcknowledgeCommand}" ToolTip.Tip="Acknowledge alarms">
+                    <StackPanel Spacing="2">
+                        <Path Classes="icon" Data="{StaticResource IconAck}" />
+                        <TextBlock Classes="long" Text="ALARM ACK" />
+                        <TextBlock Classes="short" Text="ACK" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="inst key" Classes.on="{Binding IsAudioPaused}"
+                        Command="{Binding ToggleAudioPauseCommand}" ToolTip.Tip="Pause alarm audio for two minutes">
+                    <StackPanel Spacing="2">
+                        <Path Classes="icon" Data="{StaticResource IconMute}" />
+                        <TextBlock Classes="long" Text="{Binding AudioButtonText}" />
+                        <TextBlock Classes="short" Text="{Binding AudioButtonShort}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="inst key" Classes.on="{Binding IsFrozen}"
+                        Command="{Binding ToggleFreezeCommand}" ToolTip.Tip="Freeze waveforms">
+                    <StackPanel Spacing="2">
+                        <Path Classes="icon" Data="{StaticResource IconFreeze}" />
+                        <TextBlock Classes="long" Text="FREEZE" />
+                        <TextBlock Classes="short" Text="FREEZE" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="inst key" Classes.on="{Binding IsWaveConfigOpen}"
+                        Command="{Binding ToggleWaveConfigCommand}" ToolTip.Tip="Waveform configuration">
+                    <StackPanel Spacing="2">
+                        <Path Classes="icon" Data="{StaticResource IconWave}" />
+                        <TextBlock Classes="long" Text="WAVEFORMS" />
+                        <TextBlock Classes="short" Text="WAVES" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="inst key" Classes.on="{Binding IsTrendsMode}"
+                        Command="{Binding ToggleTrendsCommand}" ToolTip.Tip="Historical trends">
+                    <StackPanel Spacing="2">
+                        <Path Classes="icon" Data="{StaticResource IconTrend}" />
+                        <TextBlock Classes="long" Text="TRENDS" />
+                        <TextBlock Classes="short" Text="TRENDS" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="inst key" Classes.on="{Binding IsSimPanelOpen}"
+                        Command="{Binding ToggleSimPanelCommand}" ToolTip.Tip="Simulation settings">
+                    <StackPanel Spacing="2">
+                        <Path Classes="icon" Data="{StaticResource IconSim}" />
+                        <TextBlock Classes="long" Text="SIMULATION" />
+                        <TextBlock Classes="short" Text="SIM" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="inst key" BorderThickness="0" Command="{Binding ToggleFullScreenCommand}"
+                        ToolTip.Tip="Full screen">
+                    <StackPanel Spacing="2">
+                        <Path Classes="icon" Data="{StaticResource IconFull}" />
+                        <TextBlock Classes="long" Text="FULL SCREEN" />
+                        <TextBlock Classes="short" Text="FULL" />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -32,7 +32,87 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
-*No samples yet. The first one is on its way.*
+### [Bedside Monitor](samples/bedside-monitor/)
+
+An intensive-care style vital signs monitor on a pure black screen: sweeping ECG, pleth, arterial pressure and respiration waveforms beside oversized readings, with patient scenarios, alarms with audio pause and history, freeze-frame review and synchronised trend charts with inspection cursors.
+
+[![Bedside Monitor](samples/bedside-monitor/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/bedside-monitor/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/bedside-monitor/)** · [Prompt and source](samples/bedside-monitor/)
+
+### [Graphite RV](samples/radiology-workstation/)
+
+A radiology reading workstation on a synthetic CT volume: linked axial, sagittal and coronal viewports with crosshairs, window/level, measurements and annotations, a histogram with draggable window bounds, a study browser and cine playback.
+
+[![Graphite RV](samples/radiology-workstation/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/radiology-workstation/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/radiology-workstation/)** · [Prompt and source](samples/radiology-workstation/)
+
+### [Fairweather](samples/forecast-planner/)
+
+A Fluent forecast and daily planner on acrylic cards with pointer reveal highlights: hourly and ten-day trend charts, animated weather icons, city search with autocomplete, and a day plan that rates each task against the weather at its time.
+
+[![Fairweather](samples/forecast-planner/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/forecast-planner/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/forecast-planner/)** · [Prompt and source](samples/forecast-planner/)
+
+### [Deepfield](samples/spatial-gallery/)
+
+An infinite 3D photo and moodboard gallery: drag, scroll or pinch to fly with momentum through endless clusters of photographs, with a frosted-glass overlay for search, colour-mood collections, jumping between clusters and resetting the camera.
+
+[![Deepfield](samples/spatial-gallery/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/spatial-gallery/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/spatial-gallery/)** · [Prompt and source](samples/spatial-gallery/)
+
+### [Trail Crew](samples/trail-crew/)
+
+A running club and trail challenge app with a weekly run schedule and status badges, event RSVP tallies, live group chat, a volunteer and hydration-station duty rota and a club distance challenge, in English, Spanish and French over a simulated real-time cloud.
+
+[![Trail Crew](samples/trail-crew/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/trail-crew/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/trail-crew/)** · [Prompt and source](samples/trail-crew/)
+
+### [Harbor Radar](samples/harbor-radar/)
+
+A retro phosphor radar scope for a harbour: a rotating sweep paints fourteen simulated vessels on a custom polar canvas in green or amber, and tapping a blip shows its speed, course, distance and recent track.
+
+[![Harbor Radar](samples/harbor-radar/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/harbor-radar/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/harbor-radar/)** · [Prompt and source](samples/harbor-radar/)
+
+### [Exoplanet System Explorer](samples/exoplanet-explorer/)
+
+An interactive planetary system where seven worlds orbit a star on elliptical paths over a twinkling starfield; click a world to fly to it and open a drawer of stat cards and a short scientific note.
+
+[![Exoplanet System Explorer](samples/exoplanet-explorer/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/exoplanet-explorer/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/exoplanet-explorer/)** · [Prompt and source](samples/exoplanet-explorer/)
+
+### [Cold Storage Monitor](samples/cold-storage-monitor/)
+
+A cold-storage warehouse monitoring dashboard with live zone temperatures, compressor health, dock doors, batch expiry and rack occupancy, where out-of-range excursions raise P1 to P3 alerts on a simulated telemetry stream.
+
+[![Cold Storage Monitor](samples/cold-storage-monitor/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/cold-storage-monitor/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/cold-storage-monitor/)** · [Prompt and source](samples/cold-storage-monitor/)
+
+### [Windowsill](samples/houseplant-care/)
+
+A houseplant care companion that turns local weather, daylight and your last watering into a plain care tier for today, with swaying reminder tags and seven flippable day cards.
+
+[![Windowsill](samples/houseplant-care/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/houseplant-care/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/houseplant-care/)** · [Prompt and source](samples/houseplant-care/)
+
+### [Meridian Dispatch](samples/flight-dispatch/)
+
+A flight dispatch and gate operations dashboard with a live departure ticker, turnaround charts, per-flight timelines and a slide-over dispatch drawer.
+
+[![Meridian Dispatch](samples/flight-dispatch/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/flight-dispatch/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/flight-dispatch/)** · [Prompt and source](samples/flight-dispatch/)
+
+*Not a pure one-shot: built from one prompt, then patched once to make the layout responsive. [What changed](samples/flight-dispatch/README.md#patched-after-the-run).*
 
 <!-- samples:end -->
 

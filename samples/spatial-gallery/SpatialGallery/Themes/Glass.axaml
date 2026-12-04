@@ -1,0 +1,152 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="using:SpatialGallery.Controls">
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#F4F6FA" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#BFFFFFFF" />
+    <SolidColorBrush x:Key="TextMuted" Color="#85FFFFFF" />
+
+    <!-- Glass -->
+    <SolidColorBrush x:Key="GlassVeil" Color="#6608090F" />
+    <LinearGradientBrush x:Key="GlassSheen" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#2EFFFFFF" Offset="0" />
+        <GradientStop Color="#12FFFFFF" Offset="0.45" />
+        <GradientStop Color="#0AFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlassStroke" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#70FFFFFF" Offset="0" />
+        <GradientStop Color="#1AFFFFFF" Offset="0.5" />
+        <GradientStop Color="#38FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Icons (24 x 24) -->
+    <StreamGeometry x:Key="IconSearch">M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
+    <StreamGeometry x:Key="IconClose">M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z</StreamGeometry>
+    <StreamGeometry x:Key="IconReset">M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z</StreamGeometry>
+    <StreamGeometry x:Key="IconBack">M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z</StreamGeometry>
+    <StreamGeometry x:Key="IconForward">M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z</StreamGeometry>
+    <StreamGeometry x:Key="IconFilters">M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z</StreamGeometry>
+    <StreamGeometry x:Key="IconOpen">M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z</StreamGeometry>
+    <StreamGeometry x:Key="IconDrift">M8 5v14l11-7z</StreamGeometry>
+
+    <!-- A frosted surface: blurred copy of the gallery, a dark veil, a sheen and a light edge. -->
+    <ControlTheme x:Key="{x:Type c:GlassCard}" TargetType="c:GlassCard">
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border CornerRadius="{TemplateBinding CornerRadius}"
+                        BoxShadow="0 18 48 0 #66000000">
+                    <Border CornerRadius="{TemplateBinding CornerRadius}"
+                            ClipToBounds="True">
+                        <Panel>
+                            <c:FrostLayer Margin="-44">
+                                <c:FrostLayer.Effect>
+                                    <BlurEffect Radius="26" />
+                                </c:FrostLayer.Effect>
+                            </c:FrostLayer>
+                            <Border Background="{StaticResource GlassVeil}" />
+                            <Border Background="{StaticResource GlassSheen}" />
+                            <Border CornerRadius="{TemplateBinding CornerRadius}"
+                                    BorderThickness="1"
+                                    BorderBrush="{StaticResource GlassStroke}"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}" />
+                        </Panel>
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- Buttons that sit on glass. -->
+    <ControlTheme x:Key="GlassButton" TargetType="Button">
+        <Setter Property="Background" Value="#1FFFFFFF" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+        <Setter Property="BorderBrush" Value="#26FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,9" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Surface"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#Surface">
+            <Setter Property="Background" Value="#38FFFFFF" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#Surface">
+            <Setter Property="Background" Value="#17FFFFFF" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+
+        <!-- Icon only -->
+        <Style Selector="^.icon">
+            <Setter Property="Padding" Value="9" />
+            <Setter Property="MinWidth" Value="36" />
+            <Setter Property="MinHeight" Value="36" />
+        </Style>
+
+        <!-- Quiet: no surface until hovered -->
+        <Style Selector="^.quiet">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <!-- Filter chip -->
+        <Style Selector="^.chip">
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="11,6" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Background" Value="#14FFFFFF" />
+        </Style>
+
+        <!-- Row in a list -->
+        <Style Selector="^.row">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+
+        <!-- Selected or primary: solid light surface, dark text -->
+        <Style Selector="^.active, ^.primary">
+            <Setter Property="Background" Value="#F0F2F6" />
+            <Setter Property="BorderBrush" Value="#F0F2F6" />
+            <Setter Property="Foreground" Value="#0B0D14" />
+        </Style>
+        <Style Selector="^.active:pointerover /template/ Border#Surface, ^.primary:pointerover /template/ Border#Surface">
+            <Setter Property="Background" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="^.active:pressed /template/ Border#Surface, ^.primary:pressed /template/ Border#Surface">
+            <Setter Property="Background" Value="#D4D8E0" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

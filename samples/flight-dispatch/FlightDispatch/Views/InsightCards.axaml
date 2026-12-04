@@ -1,0 +1,272 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FlightDispatch.ViewModels"
+             xmlns:m="using:FlightDispatch.Models"
+             xmlns:c="using:FlightDispatch.Controls"
+             xmlns:charts="https://avaloniaui.net/controls/charts"
+             x:Class="FlightDispatch.Views.InsightCards"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border#DelayCard">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="Grid#BarsHost">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="UniformGrid.legend">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="TextBlock.fleet-detail">
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+
+        <!-- Not wide enough for two cards side by side: delay causes go under fleet utilization. -->
+        <ContainerQuery Name="insights" Query="max-width:879">
+            <Style Selector="Border#FleetCard">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Border#DelayCard">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Margin" Value="0,22,0,0" />
+            </Style>
+        </ContainerQuery>
+
+        <!--
+            Phone widths: each fleet row's detail drops to a line of its own, the bars go under
+            the donut and the legend becomes one column.
+        -->
+        <ContainerQuery Name="insights" Query="max-width:459">
+            <Style Selector="TextBlock.fleet-detail">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="4" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Margin" Value="0,2,0,0" />
+            </Style>
+            <Style Selector="Panel#DonutHost">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Grid#BarsHost">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Height" Value="170" />
+                <Setter Property="Margin" Value="0,8,0,0" />
+            </Style>
+            <Style Selector="UniformGrid.legend">
+                <Setter Property="Columns" Value="1" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="5*,6*"
+          RowDefinitions="Auto,Auto"
+          ColumnSpacing="22"
+          Container.Name="insights"
+          Container.Sizing="Width">
+
+        <!-- Fleet utilization: animated progress bars -->
+        <Border Name="FleetCard" Classes="card" c:Reveal.Order="3">
+            <StackPanel Spacing="16">
+                <StackPanel Spacing="3">
+                    <TextBlock Classes="title" Text="Fleet utilization" />
+                    <TextBlock Classes="sub" Text="Share of each type flying or turning right now" />
+                </StackPanel>
+
+                <ItemsControl Name="FleetList" ItemsSource="{Binding Fleet}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="15" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FleetItemViewModel">
+                            <StackPanel Spacing="7">
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                                    <TextBlock VerticalAlignment="Center"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource InkBrush}"
+                                               Text="{Binding Type}" />
+                                    <Border Grid.Column="1"
+                                            Classes="pill late"
+                                            Padding="7,1"
+                                            IsVisible="{Binding HasGrounded}">
+                                        <TextBlock FontSize="9.5" Text="{Binding GroundedText}" />
+                                    </Border>
+                                    <TextBlock Classes="sub fleet-detail"
+                                               VerticalAlignment="Center"
+                                               FontSize="11.5"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Detail}" />
+                                    <TextBlock Grid.Column="3"
+                                               Classes="mono"
+                                               MinWidth="38"
+                                               VerticalAlignment="Center"
+                                               TextAlignment="Right"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource InkBrush}"
+                                               Text="{Binding PercentText}" />
+                                </Grid>
+                                <c:MeterBar Height="7"
+                                            Value="{Binding Utilization}"
+                                            Stagger="{Binding Index}"
+                                            Fill="{StaticResource BodyBrush}"
+                                            Track="{StaticResource TrackBrush}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Delay causes: donut with hover-expanded slices, beside a bar breakdown -->
+        <Border Name="DelayCard" Classes="card" c:Reveal.Order="4">
+            <StackPanel Spacing="14">
+                <StackPanel Spacing="3">
+                    <TextBlock Classes="title" Text="Delay causes" />
+                    <TextBlock Classes="sub" Text="Minutes lost today, by primary cause" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                    <Panel Name="DonutHost" Width="168" Height="168">
+                        <charts:PieChart Name="DelayDonut"
+                                         InnerRadiusFactor="0.66"
+                                         ShowLegend="False"
+                                         IsTooltipEnabled="True"
+                                         Palette="{Binding DelayPalette}"
+                                         DataPointHovered="OnDelayHovered">
+                            <charts:PieChart.Series>
+                                <charts:PieSeries ItemsSource="{Binding DelayCauses}"
+                                                  ValuePath="Minutes"
+                                                  LabelPath="Label"
+                                                  ShowLabels="False"
+                                                  RadiusFactor="0.9"
+                                                  IsHighlightEnabled="True" />
+                            </charts:PieChart.Series>
+                        </charts:PieChart>
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    IsHitTestVisible="False">
+                            <TextBlock Classes="serif"
+                                       HorizontalAlignment="Center"
+                                       FontSize="28"
+                                       Text="{Binding DonutValue}" />
+                            <TextBlock MaxWidth="92"
+                                       HorizontalAlignment="Center"
+                                       FontSize="10.5"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Foreground="{StaticResource MutedBrush}"
+                                       Text="{Binding DonutLabel}" />
+                        </StackPanel>
+                    </Panel>
+
+                    <!--
+                        Bar breakdown. The axis drops every other label once a slot gets narrow,
+                        so the labels are a row of our own under the plot: one equal slot per bar.
+                    -->
+                    <Grid Name="BarsHost" RowDefinitions="*,Auto" RowSpacing="6">
+                        <charts:CartesianChart Name="DelayBars"
+                                               ShowLegend="False"
+                                               IsTooltipEnabled="True"
+                                               Palette="{Binding DelayPalette}">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis ShowGridLines="False"
+                                                     ShowTickLines="False"
+                                                     ShowLabels="False"
+                                                     AxisLineStroke="{StaticResource LineBrush}" />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis Minimum="0"
+                                                      MajorStep="150"
+                                                      ShowLabels="False"
+                                                      ShowAxisLine="False"
+                                                      ShowTickLines="False"
+                                                      GridLineBrush="{StaticResource LineBrush}" />
+                            </charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:BarSeries Title="Delay minutes"
+                                                  ItemsSource="{Binding DelayCauses}"
+                                                  CategoryPath="Code"
+                                                  ValuePath="Minutes"
+                                                  ColorByPoint="True"
+                                                  BarWidth="0.62"
+                                                  BarCornerRadius="4" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+
+                        <!-- The margin matches the chart's own plot insets, so each label sits under its bar. -->
+                        <ItemsControl Name="DelayBarLabels"
+                                      Grid.Row="1"
+                                      Margin="40,0,20,0"
+                                      ItemsSource="{Binding DelayCauses}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:DelayCause">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Classes="mono"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="10.5"
+                                                   FontWeight="Medium"
+                                                   Foreground="{StaticResource InkBrush}"
+                                                   Text="{Binding Minutes}" />
+                                        <TextBlock Classes="mono"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="9.5"
+                                                   Foreground="{StaticResource FaintBrush}"
+                                                   Text="{Binding Code}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding DelayCauses}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Classes="legend" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:DelayCause">
+                            <Grid Margin="0,3,14,3" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+                                <Border Width="9"
+                                        Height="9"
+                                        CornerRadius="3"
+                                        VerticalAlignment="Center"
+                                        Background="{Binding Swatch}" />
+                                <TextBlock Grid.Column="1"
+                                           Classes="mono"
+                                           MinWidth="28"
+                                           VerticalAlignment="Center"
+                                           FontSize="11"
+                                           Foreground="{StaticResource FaintBrush}"
+                                           Text="{Binding Code}" />
+                                <TextBlock Grid.Column="2"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource BodyBrush}"
+                                           Text="{Binding Label}" />
+                                <TextBlock Grid.Column="3"
+                                           Classes="mono"
+                                           VerticalAlignment="Center"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource InkBrush}"
+                                           Text="{Binding Share}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

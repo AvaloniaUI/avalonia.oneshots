@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="FlightDispatch.Browser/FlightDispatch.Browser.csproj" />
+  <Project Path="FlightDispatch.Desktop/FlightDispatch.Desktop.csproj" />
+  <Project Path="FlightDispatch/FlightDispatch.csproj" />
+</Solution>

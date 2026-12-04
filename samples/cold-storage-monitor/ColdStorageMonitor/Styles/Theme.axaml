@@ -1,0 +1,210 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Surfaces -->
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{StaticResource Bg1}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <Style Selector="Border.tile">
+        <Setter Property="Background" Value="{StaticResource Bg2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+
+    <!-- Type -->
+    <Style Selector="TextBlock.eyebrow">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="1.2" />
+        <Setter Property="Foreground" Value="{StaticResource TextLow}" />
+    </Style>
+
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+    </Style>
+
+    <Style Selector="TextBlock.sub">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource TextMid}" />
+    </Style>
+
+    <Style Selector="TextBlock.dim">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{StaticResource TextLow}" />
+    </Style>
+
+    <Style Selector="TextBlock.tag">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="0.6" />
+        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+    </Style>
+
+    <!-- Live numbers use tabular figures so digits do not shuffle sideways as they change. -->
+    <Style Selector="TextBlock.num">
+        <Setter Property="FontFeatures" Value="tnum" />
+    </Style>
+
+    <Style Selector="TextBlock.metric">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+        <Setter Property="FontFeatures" Value="tnum" />
+    </Style>
+
+    <Style Selector="TextBlock.kpi">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+        <Setter Property="FontFeatures" Value="tnum" />
+    </Style>
+
+    <!-- Priority / status badge -->
+    <Style Selector="Border.badge">
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="7,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.badge > TextBlock">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="0.7" />
+    </Style>
+
+    <!-- Filter chips -->
+    <Style Selector="Button.chip, ToggleButton.chip">
+        <Setter Property="Background" Value="{StaticResource Bg2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource TextMid}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Button.chip:pointerover /template/ ContentPresenter, ToggleButton.chip:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Bg3}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+    </Style>
+
+    <Style Selector="Button.chip.selected, ToggleButton.chip:checked">
+        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+    </Style>
+
+    <Style Selector="Button.chip.selected /template/ ContentPresenter, ToggleButton.chip:checked /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+    </Style>
+
+    <!-- Quiet action button -->
+    <Style Selector="Button.action">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+
+    <Style Selector="Button.action:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Bg3}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+    </Style>
+
+    <!-- A whole card that can be clicked. Own template, so the theme's button chrome stays out of it. -->
+    <Style Selector="Button.card">
+        <Setter Property="Background" Value="{StaticResource Bg2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.card:pointerover">
+        <Setter Property="Background" Value="{StaticResource Bg3}" />
+    </Style>
+
+    <Style Selector="Button.card.selected">
+        <Setter Property="Background" Value="#1B2A3A" />
+    </Style>
+
+    <Style Selector="Button.card:focus-visible">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
+
+    <!-- Search box -->
+    <Style Selector="TextBox.search">
+        <Setter Property="Background" Value="{StaticResource Bg2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="10,6" />
+    </Style>
+
+    <!-- Bars -->
+    <Style Selector="ProgressBar.meter">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="MinHeight" Value="6" />
+        <Setter Property="MinWidth" Value="40" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Background" Value="{StaticResource Bg3}" />
+    </Style>
+
+    <!-- Tabs -->
+    <Style Selector="TabControl.shell">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="{StaticResource Bg0}" />
+    </Style>
+
+    <Style Selector="TabControl.shell TabItem">
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="14,11,14,10" />
+        <Setter Property="Foreground" Value="{StaticResource TextMid}" />
+    </Style>
+
+    <Style Selector="TabControl.shell TabItem:selected">
+        <Setter Property="Foreground" Value="{StaticResource TextHi}" />
+    </Style>
+</Styles>

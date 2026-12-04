@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:FlightDispatch.ViewModels"
+             xmlns:views="using:FlightDispatch.Views"
+             xmlns:c="using:FlightDispatch.Controls"
+             mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
+             x:Class="FlightDispatch.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontSize="13"
+             Foreground="{StaticResource BodyBrush}">
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <!--
+        Page-level breakpoints. The root panel is the container, so these behave like media
+        queries on the view's width. Each section also declares a container of its own and
+        adapts to the width it is actually given: see the Styles block in each view.
+    -->
+    <UserControl.Styles>
+        <Style Selector="StackPanel#Page">
+            <Setter Property="Margin" Value="28,26,28,36" />
+        </Style>
+
+        <!-- Too narrow for two columns: the sidebar folds in under the main content. -->
+        <ContainerQuery Name="page" Query="max-width:1199">
+            <Style Selector="c|SplitPanel#Columns">
+                <Setter Property="IsStacked" Value="True" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Phone widths: tighter gutters and card padding. -->
+        <ContainerQuery Name="page" Query="max-width:600">
+            <Style Selector="StackPanel#Page">
+                <Setter Property="Margin" Value="14,18,14,28" />
+            </Style>
+            <Style Selector="Border.card">
+                <Setter Property="Padding" Value="16" />
+            </Style>
+            <Style Selector="Border.fold.open">
+                <Setter Property="MaxHeight" Value="300" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Panel Background="{StaticResource ParchmentBrush}"
+           ClipToBounds="True"
+           Container.Name="page"
+           Container.Sizing="Width">
+        <!-- Paper grain over the parchment, under everything else. -->
+        <c:GrainLayer />
+
+        <Grid RowDefinitions="Auto,*">
+            <views:HeaderBar Name="Header" />
+
+            <!-- The page only ever scrolls vertically; anything too wide scrolls inside its own card. -->
+            <ScrollViewer Name="Scroller"
+                          Grid.Row="1"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Name="Page" MaxWidth="1560" Spacing="22">
+                    <views:HeroSection Name="Hero" />
+
+                    <!-- Flexible main column, fixed sidebar. Stacked, the search field leads. -->
+                    <c:SplitPanel Name="Columns" SideWidth="376" Spacing="22">
+
+                        <!-- Search: the border lights up in the warm accent when the box has focus -->
+                        <Border Classes="search" c:SplitPanel.Side="True" c:Reveal.Order="2">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Path Width="16"
+                                      Height="16"
+                                      VerticalAlignment="Center"
+                                      Stroke="{StaticResource MutedBrush}"
+                                      StrokeThickness="1.6"
+                                      StrokeLineCap="Round"
+                                      Data="M7 1.5 A5.5 5.5 0 1 0 7 12.5 A5.5 5.5 0 1 0 7 1.5 M11 11 L14.5 14.5" />
+                                <TextBox Name="SearchBox"
+                                         Grid.Column="1"
+                                         Theme="{StaticResource BareTextBox}"
+                                         PlaceholderText="Search flight, tail, gate or city"
+                                         Text="{Binding SearchText}" />
+                                <Button Grid.Column="2"
+                                        Theme="{StaticResource IconButton}"
+                                        Width="28"
+                                        Height="28"
+                                        IsVisible="{Binding SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        Command="{Binding ClearSearchCommand}">
+                                    <Path Width="10"
+                                          Height="10"
+                                          Stroke="{StaticResource MutedBrush}"
+                                          StrokeThickness="1.6"
+                                          StrokeLineCap="Round"
+                                          Data="M1 1 L9 9 M9 1 L1 9" />
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <views:TurnaroundCard Name="Turnaround" />
+                        <views:InsightCards Name="Insights" />
+                        <views:SidebarPanel Name="Sidebar" c:SplitPanel.Side="True" />
+                    </c:SplitPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- In-view overlay: no extra windows. -->
+        <views:ActionDrawer />
+    </Panel>
+</UserControl>

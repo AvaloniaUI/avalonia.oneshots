@@ -1,0 +1,112 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ForecastPlanner.ViewModels"
+             xmlns:c="using:ForecastPlanner.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ForecastPlanner.Views.Pages.OutlookPage"
+             x:DataType="vm:MainViewModel"
+             Background="Transparent"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollViewer>
+        <StackPanel Classes="page">
+
+            <c:AcrylicSurface Classes="enter">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="title" Text="Highs, lows and chance of rain" />
+                    <TextBlock Classes="sub" Text="The trend across the next ten days." />
+                    <charts:ComboChart Height="280"
+                                       ShowSecondaryAxis="True"
+                                       ShowLegend="True" LegendPosition="Top"
+                                       IsAnimationEnabled="{Binding !ReduceMotion}"
+                                       TrackballMode="Vertical"
+                                       PlotAreaBackground="Transparent"
+                                       LabelForeground="{DynamicResource ChartLabel}">
+                        <charts:ComboChart.HorizontalAxis>
+                            <charts:CategoryAxis LabelFitMode="Hide" ShowGridLines="False"
+                                                 LabelForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.HorizontalAxis>
+                        <charts:ComboChart.VerticalAxis>
+                            <charts:NumericalAxis Title="{Binding TempAxisTitle}"
+                                                  GridLineBrush="{DynamicResource ChartGrid}"
+                                                  LabelForeground="{DynamicResource ChartLabel}"
+                                                  TitleForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.VerticalAxis>
+                        <charts:ComboChart.SecondaryVerticalAxis>
+                            <charts:NumericalAxis Title="Rain %" Minimum="0" Maximum="100" MajorStep="25"
+                                                  ShowGridLines="False"
+                                                  LabelForeground="{DynamicResource ChartLabel}"
+                                                  TitleForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.SecondaryVerticalAxis>
+                        <charts:BarSeries Title="Chance of rain" ItemsSource="{Binding DailyTrend}"
+                                          ValuePath="Rain" CategoryPath="Label"
+                                          YAxisPosition="Secondary"
+                                          Fill="{DynamicResource RainBars}" BarCornerRadius="4" />
+                        <charts:LineSeries Title="High" ItemsSource="{Binding DailyTrend}"
+                                           ValuePath="High" CategoryPath="Label"
+                                           Stroke="{DynamicResource TempSeries}" StrokeThickness="3"
+                                           ShowMarkers="True" MarkerSize="8"
+                                           MarkerFill="{DynamicResource TempSeries}" />
+                        <charts:LineSeries Title="Low" ItemsSource="{Binding DailyTrend}"
+                                           ValuePath="Low" CategoryPath="Label"
+                                           Stroke="{DynamicResource LowSeries}" StrokeThickness="3"
+                                           ShowMarkers="True" MarkerSize="8"
+                                           MarkerFill="{DynamicResource LowSeries}" />
+                    </charts:ComboChart>
+                </StackPanel>
+            </c:AcrylicSurface>
+
+            <ItemsControl ItemsSource="{Binding Days}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="10" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DayItem">
+                        <Button Theme="{StaticResource BareButton}" Classes="card"
+                                Command="{Binding OpenCommand}" CommandParameter="{Binding}">
+                            <c:AcrylicSurface Classes="tile enter d1">
+                                <Grid ColumnDefinitions="88,38,Auto,Auto,40,*,40,Auto" ColumnSpacing="8">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="strong" Text="{Binding Name}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="caption" Text="{Binding Date}" />
+                                    </StackPanel>
+                                    <c:WeatherIcon Grid.Column="1" Width="36" Height="36" Animate="False"
+                                                   Condition="{Binding Condition}" />
+                                    <TextBlock Grid.Column="2" Classes="sub wideOnly" Width="170"
+                                               Text="{Binding Summary}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="3" Classes="wideOnly" Orientation="Horizontal"
+                                                Spacing="5" Width="56" VerticalAlignment="Center">
+                                        <c:LineIcon Classes="accent" Width="14" Height="14"
+                                                    Data="{x:Static c:Icons.Drop}" />
+                                        <TextBlock Classes="sub" Text="{Binding Rain}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="4" Classes="sub" Text="{Binding Low}"
+                                               TextAlignment="Right" VerticalAlignment="Center" />
+                                    <c:RangeBar Grid.Column="5" VerticalAlignment="Center"
+                                                Start="{Binding BarStart}" End="{Binding BarEnd}"
+                                                Track="{DynamicResource TrackBrush}">
+                                        <c:RangeBar.Fill>
+                                            <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                                <GradientStop Color="#4C8DF0" Offset="0" />
+                                                <GradientStop Color="#F2803A" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </c:RangeBar.Fill>
+                                    </c:RangeBar>
+                                    <TextBlock Grid.Column="6" Classes="strong" Text="{Binding High}"
+                                               VerticalAlignment="Center" />
+                                    <c:LineIcon Grid.Column="7" Classes="soft" Width="16" Height="16"
+                                                VerticalAlignment="Center"
+                                                Data="{x:Static c:Icons.ChevronRight}" />
+                                </Grid>
+                            </c:AcrylicSurface>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

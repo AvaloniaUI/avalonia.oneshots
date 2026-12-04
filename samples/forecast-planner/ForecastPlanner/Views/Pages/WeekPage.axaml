@@ -1,0 +1,77 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ForecastPlanner.ViewModels"
+             xmlns:c="using:ForecastPlanner.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ForecastPlanner.Views.Pages.WeekPage"
+             x:DataType="vm:MainViewModel"
+             Background="Transparent"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <ItemsControl ItemsSource="{Binding PlanDays}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <c:CardGrid Classes="cards" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlanDay">
+                        <Button Theme="{StaticResource BareButton}" Classes="card"
+                                Command="{Binding OpenCommand}" CommandParameter="{Binding}">
+                            <c:AcrylicSurface Classes="tile enter">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Classes="title" Text="{Binding Name}" />
+                                            <TextBlock Classes="caption" Text="{Binding DateLabel}" />
+                                        </StackPanel>
+                                        <c:WeatherIcon Grid.Column="1" Width="44" Height="44" Animate="False"
+                                                       Condition="{Binding Condition}" />
+                                    </Grid>
+                                    <TextBlock Classes="sub" TextWrapping="Wrap">
+                                        <Run Text="{Binding ConditionText}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding High}" />
+                                        <Run Text=" / " />
+                                        <Run Text="{Binding Low}" />
+                                        <Run Text=" · rain " />
+                                        <Run Text="{Binding Rain}" />
+                                    </TextBlock>
+                                    <Border Classes="divider" />
+                                    <ItemsControl ItemsSource="{Binding Tasks}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="8" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PlanTask">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                    <Panel Classes="dot"
+                                                           Classes.good="{Binding IsGood}"
+                                                           Classes.fair="{Binding IsFair}"
+                                                           Classes.poor="{Binding IsPoor}">
+                                                        <Ellipse />
+                                                    </Panel>
+                                                    <TextBlock Grid.Column="1" Classes.done="{Binding IsDone}"
+                                                               Text="{Binding Title}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Classes="caption"
+                                                               Text="{Binding TimeLabel}"
+                                                               VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Classes="sub" Text="Nothing planned" IsVisible="{Binding IsEmpty}" />
+                                    <TextBlock Classes="caption accent" Text="{Binding Progress}" />
+                                </StackPanel>
+                            </c:AcrylicSurface>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

@@ -1,0 +1,225 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TrailCrew.ViewModels"
+             xmlns:views="using:TrailCrew.Views"
+             x:Class="TrailCrew.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Foreground="{StaticResource TextBrush}"
+             FontSize="14">
+
+    <!-- The shell is the responsive container: a side rail from 900 px, top bar and bottom tabs below that. -->
+    <Panel Container.Name="shell" Container.Sizing="Width" Background="{StaticResource BgBrush}">
+        <Panel.Styles>
+            <Style Selector="Border#Rail">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <ContainerQuery Name="shell" Query="min-width:900">
+                <Style Selector="Border#Rail">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="Border#TopBar">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="Border#BottomBar">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+            </ContainerQuery>
+        </Panel.Styles>
+
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,*,Auto">
+
+            <!-- Side rail (wide) -->
+            <Border x:Name="Rail" Grid.RowSpan="3" Width="236"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,0,1,0"
+                    Padding="14,20,14,16">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="6,0,0,0">
+                        <Border Width="38" Height="38" CornerRadius="11" Background="{StaticResource TealBrush}">
+                            <Path Data="{StaticResource IconBolt}" Fill="{StaticResource InkBrush}" Stretch="Uniform"
+                                  Width="18" Height="20" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="TRAIL CREW" FontSize="16" FontWeight="Black" LetterSpacing="1.2" />
+                            <TextBlock Text="Ridgeline Run Club" Classes="muted" FontSize="11.5" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Spacing="12">
+                        <Border Classes="tile">
+                            <StackPanel Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Classes="sync" Classes.busy="{Binding IsBusy}" Classes.pulse="{Binding IsBusy}" />
+                                    <TextBlock Text="{DynamicResource L_SyncLive}" IsVisible="{Binding IsLive}" FontWeight="SemiBold" FontSize="13" />
+                                    <TextBlock Text="{DynamicResource L_SyncSaving}" IsVisible="{Binding IsSyncing}" FontWeight="SemiBold" FontSize="13" />
+                                    <TextBlock Text="{DynamicResource L_SyncConnecting}" IsVisible="{Binding IsConnecting}" FontWeight="SemiBold" FontSize="13" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding OnlineText}" Classes="muted" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource Surface2Brush}" CornerRadius="10" Padding="3" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Classes="lang" Classes.active="{Binding IsEnglish}" Content="EN"
+                                        Command="{Binding SetLanguageCommand}" CommandParameter="0" />
+                                <Button Classes="lang" Classes.active="{Binding IsSpanish}" Content="ES"
+                                        Command="{Binding SetLanguageCommand}" CommandParameter="1" />
+                                <Button Classes="lang" Classes.active="{Binding IsFrench}" Content="FR"
+                                        Command="{Binding SetLanguageCommand}" CommandParameter="2" />
+                            </StackPanel>
+                        </Border>
+
+                        <Grid ColumnDefinitions="Auto,*" Margin="2,2,0,0">
+                            <Border Classes="avatar" Background="{Binding MeBrush}">
+                                <TextBlock Text="{Binding MeInitials}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding MeName}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{DynamicResource L_Member}" Classes="muted" FontSize="11.5" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,26,0,0" Spacing="4">
+                        <Button Classes="nav" Classes.active="{Binding IsRuns}" Command="{Binding GoCommand}" CommandParameter="runs">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Path Classes="icon" Data="{StaticResource IconRun}" Width="18" Height="18" />
+                                <TextBlock Text="{DynamicResource L_NavRuns}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="nav" Classes.active="{Binding IsEvents}" Command="{Binding GoCommand}" CommandParameter="events">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Path Classes="icon" Data="{StaticResource IconFlag}" Width="18" Height="18" />
+                                <TextBlock Text="{DynamicResource L_NavEvents}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="nav" Classes.active="{Binding IsChat}" Command="{Binding GoCommand}" CommandParameter="chat">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Path Classes="icon" Data="{StaticResource IconChat}" Width="18" Height="18" />
+                                <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="{DynamicResource L_NavChat}" VerticalAlignment="Center" />
+                                <Border Grid.Column="2" Classes="badge" IsVisible="{Binding HasChatUnread}">
+                                    <TextBlock Text="{Binding ChatUnreadText}" />
+                                </Border>
+                            </Grid>
+                        </Button>
+                        <Button Classes="nav" Classes.active="{Binding IsDuty}" Command="{Binding GoCommand}" CommandParameter="duty">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Path Classes="icon" Data="{StaticResource IconDrop}" Width="18" Height="18" />
+                                <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="{DynamicResource L_NavDuty}" VerticalAlignment="Center" />
+                                <Border Grid.Column="2" Classes="badge" IsVisible="{Binding HasDutyOpen}">
+                                    <TextBlock Text="{Binding DutyOpenText}" />
+                                </Border>
+                            </Grid>
+                        </Button>
+                        <Button Classes="nav" Classes.active="{Binding IsChallenge}" Command="{Binding GoCommand}" CommandParameter="challenge">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Path Classes="icon" Data="{StaticResource IconTerrain}" Width="18" Height="18" />
+                                <TextBlock Text="{DynamicResource L_NavChallenge}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Top bar (narrow) -->
+            <Border x:Name="TopBar" Grid.Column="1"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,0,0,1"
+                    Padding="14,10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                        <Border Width="32" Height="32" CornerRadius="9" Background="{StaticResource TealBrush}">
+                            <Path Data="{StaticResource IconBolt}" Fill="{StaticResource InkBrush}" Stretch="Uniform"
+                                  Width="15" Height="17" />
+                        </Border>
+                        <TextBlock Text="TRAIL CREW" FontSize="15" FontWeight="Black" LetterSpacing="1.1" VerticalAlignment="Center" />
+                        <Ellipse Classes="sync" Classes.busy="{Binding IsBusy}" Classes.pulse="{Binding IsBusy}" Margin="2,0,0,0" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Background="{StaticResource Surface2Brush}" CornerRadius="10" Padding="3">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Classes="lang" Classes.active="{Binding IsEnglish}" Content="EN"
+                                    Command="{Binding SetLanguageCommand}" CommandParameter="0" />
+                            <Button Classes="lang" Classes.active="{Binding IsSpanish}" Content="ES"
+                                    Command="{Binding SetLanguageCommand}" CommandParameter="1" />
+                            <Button Classes="lang" Classes.active="{Binding IsFrench}" Content="FR"
+                                    Command="{Binding SetLanguageCommand}" CommandParameter="2" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Sections -->
+            <Panel Grid.Column="1" Grid.Row="1">
+                <Panel IsVisible="{Binding IsRuns}">
+                    <views:RunsView DataContext="{Binding Runs}" />
+                </Panel>
+                <Panel IsVisible="{Binding IsEvents}">
+                    <views:EventsView DataContext="{Binding Events}" />
+                </Panel>
+                <Panel IsVisible="{Binding IsChat}">
+                    <views:ChatView DataContext="{Binding Chat}" />
+                </Panel>
+                <Panel IsVisible="{Binding IsDuty}">
+                    <views:DutyView DataContext="{Binding Duty}" />
+                </Panel>
+                <Panel IsVisible="{Binding IsChallenge}">
+                    <views:ChallengeView DataContext="{Binding Challenge}" />
+                </Panel>
+
+                <!-- Shown while the cloud connection opens -->
+                <Border IsVisible="{Binding IsConnecting}" Background="{StaticResource BgBrush}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" Margin="24">
+                        <TextBlock Text="{DynamicResource L_ConnectingCloud}" Classes="h2" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                        <ProgressBar Classes="meter" IsIndeterminate="True" Width="220" />
+                    </StackPanel>
+                </Border>
+            </Panel>
+
+            <!-- Bottom tab bar (narrow) -->
+            <Border x:Name="BottomBar" Grid.Column="1" Grid.Row="2"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,1,0,0">
+                <UniformGrid Rows="1">
+                    <Button Classes="tab" Classes.active="{Binding IsRuns}" Command="{Binding GoCommand}" CommandParameter="runs">
+                        <StackPanel Spacing="4">
+                            <Path Classes="icon" Data="{StaticResource IconRun}" Width="20" Height="20" HorizontalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource L_NavRuns}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tab" Classes.active="{Binding IsEvents}" Command="{Binding GoCommand}" CommandParameter="events">
+                        <StackPanel Spacing="4">
+                            <Path Classes="icon" Data="{StaticResource IconFlag}" Width="20" Height="20" HorizontalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource L_NavEvents}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tab" Classes.active="{Binding IsChat}" Command="{Binding GoCommand}" CommandParameter="chat">
+                        <StackPanel Spacing="4">
+                            <Panel HorizontalAlignment="Center">
+                                <Path Classes="icon" Data="{StaticResource IconChat}" Width="20" Height="20" />
+                                <Ellipse Width="9" Height="9" Fill="{StaticResource AmberBrush}" IsVisible="{Binding HasChatUnread}"
+                                         HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-5,0" />
+                            </Panel>
+                            <TextBlock Text="{DynamicResource L_NavChat}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tab" Classes.active="{Binding IsDuty}" Command="{Binding GoCommand}" CommandParameter="duty">
+                        <StackPanel Spacing="4">
+                            <Panel HorizontalAlignment="Center">
+                                <Path Classes="icon" Data="{StaticResource IconDrop}" Width="20" Height="20" />
+                                <Ellipse Width="9" Height="9" Fill="{StaticResource AmberBrush}" IsVisible="{Binding HasDutyOpen}"
+                                         HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-5,0" />
+                            </Panel>
+                            <TextBlock Text="{DynamicResource L_NavDuty}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tab" Classes.active="{Binding IsChallenge}" Command="{Binding GoCommand}" CommandParameter="challenge">
+                        <StackPanel Spacing="4">
+                            <Path Classes="icon" Data="{StaticResource IconTerrain}" Width="20" Height="20" HorizontalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource L_NavChallenge}" />
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+            </Border>
+        </Grid>
+    </Panel>
+</UserControl>

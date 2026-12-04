@@ -1,0 +1,89 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ForecastPlanner.App"
+             RequestedThemeVariant="Default">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/Templates.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="TextPrimary" Color="#0E1B2E" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#3F5068" />
+                    <SolidColorBrush x:Key="TextTertiary" Color="#5D6D83" />
+                    <SolidColorBrush x:Key="CardTint" Color="#C7FFFFFF" />
+                    <SolidColorBrush x:Key="PaneTint" Color="#BDFFFFFF" />
+                    <SolidColorBrush x:Key="PaneOverlayTint" Color="#F5F1F5FB" />
+                    <SolidColorBrush x:Key="BarTint" Color="#B8FFFFFF" />
+                    <SolidColorBrush x:Key="InsetBrush" Color="#80FFFFFF" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#A6FFFFFF" />
+                    <SolidColorBrush x:Key="DividerBrush" Color="#1F0E1B2E" />
+                    <SolidColorBrush x:Key="HoverBrush" Color="#140E1B2E" />
+                    <SolidColorBrush x:Key="SelectedBrush" Color="#240F6CBD" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#0F6CBD" />
+                    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TrackBrush" Color="#1F0E1B2E" />
+                    <SolidColorBrush x:Key="ChartLabel" Color="#3F5068" />
+                    <SolidColorBrush x:Key="ChartGrid" Color="#1A0E1B2E" />
+                    <SolidColorBrush x:Key="GoodBrush" Color="#128A55" />
+                    <SolidColorBrush x:Key="FairBrush" Color="#B26A00" />
+                    <SolidColorBrush x:Key="PoorBrush" Color="#C7352F" />
+                    <SolidColorBrush x:Key="GoodSoft" Color="#24128A55" />
+                    <SolidColorBrush x:Key="FairSoft" Color="#29B26A00" />
+                    <SolidColorBrush x:Key="PoorSoft" Color="#24C7352F" />
+                    <SolidColorBrush x:Key="BackdropBrush" Color="#590A1830" />
+                    <Color x:Key="RevealColor">#2E3F9CF2</Color>
+                    <Color x:Key="RevealEdgeColor">#D90F6CBD</Color>
+                    <BoxShadows x:Key="CardShadow">0 10 28 0 #1F0A1830</BoxShadows>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="TextPrimary" Color="#F3F6FB" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#BAC4D3" />
+                    <SolidColorBrush x:Key="TextTertiary" Color="#95A1B4" />
+                    <SolidColorBrush x:Key="CardTint" Color="#A3182036" />
+                    <SolidColorBrush x:Key="PaneTint" Color="#B8111727" />
+                    <SolidColorBrush x:Key="PaneOverlayTint" Color="#F5121929" />
+                    <SolidColorBrush x:Key="BarTint" Color="#A3111727" />
+                    <SolidColorBrush x:Key="InsetBrush" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="DividerBrush" Color="#1FFFFFFF" />
+                    <SolidColorBrush x:Key="HoverBrush" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="SelectedBrush" Color="#3362B3F5" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#6DB9F7" />
+                    <SolidColorBrush x:Key="OnAccentBrush" Color="#08182B" />
+                    <SolidColorBrush x:Key="TrackBrush" Color="#24FFFFFF" />
+                    <SolidColorBrush x:Key="ChartLabel" Color="#BAC4D3" />
+                    <SolidColorBrush x:Key="ChartGrid" Color="#1FFFFFFF" />
+                    <SolidColorBrush x:Key="GoodBrush" Color="#4FD69A" />
+                    <SolidColorBrush x:Key="FairBrush" Color="#F2B757" />
+                    <SolidColorBrush x:Key="PoorBrush" Color="#FF8078" />
+                    <SolidColorBrush x:Key="GoodSoft" Color="#294FD69A" />
+                    <SolidColorBrush x:Key="FairSoft" Color="#29F2B757" />
+                    <SolidColorBrush x:Key="PoorSoft" Color="#29FF8078" />
+                    <SolidColorBrush x:Key="BackdropBrush" Color="#8002060F" />
+                    <Color x:Key="RevealColor">#29FFFFFF</Color>
+                    <Color x:Key="RevealEdgeColor">#D9FFFFFF</Color>
+                    <BoxShadows x:Key="CardShadow">0 10 28 0 #52000000</BoxShadows>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Series colours are the same in both themes; each is readable on light and dark cards. -->
+            <SolidColorBrush x:Key="TempSeries" Color="#F2803A" />
+            <SolidColorBrush x:Key="FeelsSeries" Color="#B26FE0" />
+            <SolidColorBrush x:Key="RainSeries" Color="#3F9CF2" />
+            <SolidColorBrush x:Key="RainBars" Color="#993F9CF2" />
+            <SolidColorBrush x:Key="WindSeries" Color="#21A894" />
+            <SolidColorBrush x:Key="GustSeries" Color="#8A97AB" />
+            <SolidColorBrush x:Key="LowSeries" Color="#4C8DF0" />
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+        <StyleInclude Source="/Styles/AppStyles.axaml" />
+    </Application.Styles>
+</Application>

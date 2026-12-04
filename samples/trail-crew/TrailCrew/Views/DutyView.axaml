@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TrailCrew.ViewModels"
+             x:Class="TrailCrew.Views.DutyView"
+             x:DataType="vm:DutyViewModel">
+
+    <!-- Narrow: the rotation order sits under the roster. Wide: it becomes a side column. -->
+    <Panel Container.Name="duty" Container.Sizing="Width">
+        <Panel.Styles>
+            <Style Selector="Border#RotationPane">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Margin" Value="0,2,0,0" />
+            </Style>
+            <ContainerQuery Name="duty" Query="min-width:880">
+                <Style Selector="Border#RotationPane">
+                    <Setter Property="Grid.Row" Value="0" />
+                    <Setter Property="Grid.Column" Value="1" />
+                    <Setter Property="Width" Value="320" />
+                    <Setter Property="Margin" Value="16,0,0,0" />
+                </Style>
+                <Style Selector="StackPanel.page">
+                    <Setter Property="Margin" Value="28,26,28,32" />
+                </Style>
+            </ContainerQuery>
+        </Panel.Styles>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Classes="page">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="h1" Text="{DynamicResource L_DutyTitle}" />
+                    <TextBlock Classes="muted" Text="{DynamicResource L_DutySubtitle}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- My next shift -->
+                <Border CornerRadius="16" Padding="16" BorderBrush="#55FFB224" BorderThickness="1">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Color="#33260C" Offset="0" />
+                            <GradientStop Color="#111821" Offset="0.7" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Width="44" Height="44" CornerRadius="13" Background="{StaticResource AmberBrush}" VerticalAlignment="Top">
+                            <Path Data="{StaticResource IconDrop}" Fill="{StaticResource InkBrush}" Stretch="Uniform" Width="18" Height="22" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="4">
+                            <TextBlock Classes="eyebrow" Foreground="{StaticResource AmberBrush}" Text="{DynamicResource L_NextShift}" />
+                            <StackPanel Spacing="4" IsVisible="{Binding HasNextShift}">
+                                <TextBlock Classes="h2" Text="{Binding NextShiftTitle}" TextWrapping="Wrap" />
+                                <TextBlock Classes="muted" Text="{Binding NextShiftWhen}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding NextShiftStatus}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AmberBrush}" />
+                            </StackPanel>
+                            <TextBlock Classes="muted" Text="{DynamicResource L_NoShift}" TextWrapping="Wrap"
+                                       IsVisible="{Binding !HasNextShift}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+
+                    <!-- Roster by long-run day -->
+                    <ItemsControl ItemsSource="{Binding Days}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DutyDayVm">
+                                <Border Classes="card" Margin="0,0,0,14" Padding="0,16,0,6" ClipToBounds="True">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto" Margin="16,0,16,12">
+                                            <StackPanel Spacing="3">
+                                                <TextBlock Classes="eyebrow" Foreground="{StaticResource TealBrush}" Text="{Binding DateText}" />
+                                                <TextBlock Classes="h3" Text="{Binding RunTitle}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Classes="pill" Background="{Binding OpenBg}" VerticalAlignment="Top"
+                                                    Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding OpenText}" Foreground="{Binding OpenFg}" />
+                                            </Border>
+                                        </Grid>
+
+                                        <ItemsControl ItemsSource="{Binding Slots}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:DutySlotVm">
+                                                    <Border BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,1,0,0"
+                                                            Background="{Binding RowBackground}" Padding="16,12">
+                                                        <Grid ColumnDefinitions="Auto,*">
+                                                            <Panel VerticalAlignment="Top">
+                                                                <Border Classes="avatar" Background="{Binding AvatarBrush}"
+                                                                        IsVisible="{Binding !IsOpen}">
+                                                                    <TextBlock Text="{Binding Initials}" />
+                                                                </Border>
+                                                                <Border Classes="avatar open" IsVisible="{Binding IsOpen}">
+                                                                    <Path Data="{StaticResource IconPlus}" Fill="{StaticResource AmberBrush}"
+                                                                          Stretch="Uniform" Width="13" Height="13" />
+                                                                </Border>
+                                                            </Panel>
+                                                            <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="6">
+                                                                <WrapPanel>
+                                                                    <Path Classes="icon" Data="{StaticResource IconDrop}" Width="11" Height="13"
+                                                                          Fill="{StaticResource TealBrush}" Margin="0,0,6,0"
+                                                                          IsVisible="{Binding IsHydration}" />
+                                                                    <TextBlock Text="{Binding RoleText}" FontWeight="Bold" Margin="0,0,8,0" />
+                                                                    <TextBlock Text="{Binding StationText}" Classes="muted"
+                                                                               IsVisible="{Binding HasStation}" VerticalAlignment="Center" />
+                                                                </WrapPanel>
+                                                                <WrapPanel>
+                                                                    <TextBlock Text="{Binding AssigneeText}" Classes="muted" Margin="0,0,10,4"
+                                                                               VerticalAlignment="Center" />
+                                                                    <Border Classes="pill" Background="{Binding StatusBg}" Margin="0,0,0,4">
+                                                                        <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusFg}" />
+                                                                    </Border>
+                                                                </WrapPanel>
+                                                                <WrapPanel IsVisible="{Binding HasActions}">
+                                                                    <Button Classes="primary mini" Margin="0,0,8,4"
+                                                                            Content="{Binding PrimaryText}" IsVisible="{Binding HasPrimary}"
+                                                                            Command="{Binding RunPrimaryCommand}" />
+                                                                    <Button Classes="ghost mini" Margin="0,0,0,4"
+                                                                            Content="{Binding SecondaryText}" IsVisible="{Binding HasSecondary}"
+                                                                            Command="{Binding RunSecondaryCommand}" />
+                                                                </WrapPanel>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Rotation order -->
+                    <Border x:Name="RotationPane" Classes="card" VerticalAlignment="Top" Padding="0,16,0,8" ClipToBounds="True">
+                        <StackPanel>
+                            <TextBlock Classes="h2" Text="{DynamicResource L_RotationOrder}" Margin="16,0" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_RotationHint}" TextWrapping="Wrap"
+                                       Margin="16,3,16,12" />
+                            <ItemsControl ItemsSource="{Binding Rotation}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RotationVm">
+                                        <Border Background="{Binding RowBackground}" Padding="16,7">
+                                            <Grid ColumnDefinitions="22,Auto,*,Auto">
+                                                <TextBlock Text="{Binding Position}" Classes="muted" FontSize="12" FontWeight="Bold"
+                                                           VerticalAlignment="Center" />
+                                                <Border Grid.Column="1" Classes="avatar sm" Background="{Binding AvatarBrush}">
+                                                    <TextBlock Text="{Binding Initials}" />
+                                                </Border>
+                                                <StackPanel Grid.Column="2" Margin="10,0,8,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{DynamicResource L_UpNext}" FontSize="11" FontWeight="Bold"
+                                                               Foreground="{StaticResource AmberBrush}" IsVisible="{Binding IsNext}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="3" Text="{Binding ShiftsText}" Classes="muted" FontSize="12"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

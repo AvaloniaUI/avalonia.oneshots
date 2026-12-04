@@ -1,0 +1,102 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ForecastPlanner.ViewModels"
+             xmlns:c="using:ForecastPlanner.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ForecastPlanner.Views.Pages.DayDetailPage"
+             x:DataType="vm:MainViewModel"
+             Background="Transparent"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollViewer>
+        <StackPanel Classes="page">
+
+            <c:AcrylicSurface Classes="enter">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Classes="sub" Text="{Binding LocationTitle}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="h1" Text="{Binding DetailTitle}" TextWrapping="Wrap" />
+                        <TextBlock Classes="sub" Text="{Binding DetailSummary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <c:WeatherIcon Grid.Column="1" Classes="hero"
+                                   Condition="{Binding SelectedDay.Condition}" />
+                </Grid>
+            </c:AcrylicSurface>
+
+            <ItemsControl ItemsSource="{Binding DetailMetrics}" ItemTemplate="{StaticResource MetricTile}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <c:CardGrid Classes="tiles" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <c:AcrylicSurface Classes="enter d1">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="title" Text="Through the day" />
+                    <charts:ComboChart Height="260"
+                                       ShowSecondaryAxis="True"
+                                       ShowLegend="True" LegendPosition="Top"
+                                       IsAnimationEnabled="{Binding !ReduceMotion}"
+                                       TrackballMode="Vertical"
+                                       PlotAreaBackground="Transparent"
+                                       LabelForeground="{DynamicResource ChartLabel}">
+                        <charts:ComboChart.HorizontalAxis>
+                            <charts:CategoryAxis LabelFitMode="Hide" ShowGridLines="False"
+                                                 LabelForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.HorizontalAxis>
+                        <charts:ComboChart.VerticalAxis>
+                            <charts:NumericalAxis Title="{Binding TempAxisTitle}"
+                                                  GridLineBrush="{DynamicResource ChartGrid}"
+                                                  LabelForeground="{DynamicResource ChartLabel}"
+                                                  TitleForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.VerticalAxis>
+                        <charts:ComboChart.SecondaryVerticalAxis>
+                            <charts:NumericalAxis Title="Rain %" Minimum="0" Maximum="100" MajorStep="25"
+                                                  ShowGridLines="False"
+                                                  LabelForeground="{DynamicResource ChartLabel}"
+                                                  TitleForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.SecondaryVerticalAxis>
+                        <charts:BarSeries Title="Chance of rain" ItemsSource="{Binding DetailTrend}"
+                                          ValuePath="Rain" CategoryPath="Label"
+                                          YAxisPosition="Secondary"
+                                          Fill="{DynamicResource RainBars}" BarCornerRadius="3" />
+                        <charts:SplineSeries Title="Temperature" ItemsSource="{Binding DetailTrend}"
+                                             ValuePath="Temp" CategoryPath="Label"
+                                             Stroke="{DynamicResource TempSeries}" StrokeThickness="3" />
+                    </charts:ComboChart>
+                </StackPanel>
+            </c:AcrylicSurface>
+
+            <c:SplitPanel>
+                <c:AcrylicSurface Classes="enter d2">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="title" Text="Every three hours" />
+                        <ItemsControl ItemsSource="{Binding DetailHours}" ItemTemplate="{StaticResource HourRow}" />
+                    </StackPanel>
+                </c:AcrylicSurface>
+
+                <c:AcrylicSurface Classes="enter d3">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <c:LineIcon Classes="accent" Data="{x:Static c:Icons.Checklist}"
+                                        VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="title" Text="Planned for this day"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding DetailTasks}" IsVisible="{Binding DetailHasTasks}"
+                                      ItemTemplate="{StaticResource TaskSummary}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="12" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <TextBlock Classes="sub" IsVisible="{Binding !DetailHasTasks}" TextWrapping="Wrap"
+                                   Text="Nothing is planned for this day. Add something in the planner." />
+                    </StackPanel>
+                </c:AcrylicSurface>
+            </c:SplitPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

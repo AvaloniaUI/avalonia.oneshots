@@ -1,0 +1,311 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FlightDispatch.ViewModels"
+             xmlns:m="using:FlightDispatch.Models"
+             xmlns:c="using:FlightDispatch.Controls"
+             x:Class="FlightDispatch.Views.ActionDrawer"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border#DrawerPanel">
+            <Setter Property="Width" Value="520" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="CornerRadius" Value="28,0,0,28" />
+        </Style>
+        <Style Selector="Grid#DrawerHead">
+            <Setter Property="Margin" Value="32,28,22,0" />
+        </Style>
+        <Style Selector="StackPanel#DrawerBody">
+            <Setter Property="Margin" Value="32,22,32,16" />
+        </Style>
+        <Style Selector="Border#DrawerFoot">
+            <Setter Property="Padding" Value="32,16,32,22" />
+        </Style>
+
+        <!--
+            A view narrower than the drawer: it fills the width instead. The closed offset has to
+            grow with it, and the open state is restated because these styles sit closer to the
+            drawer than the ones in Theme.axaml and would otherwise outrank it.
+        -->
+        <ContainerQuery Name="overlay" Query="max-width:520">
+            <Style Selector="Border#DrawerPanel">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter Property="RenderTransform" Value="translateX(640px)" />
+            </Style>
+            <Style Selector="Border#DrawerPanel.open">
+                <Setter Property="RenderTransform" Value="translateX(0px)" />
+            </Style>
+            <Style Selector="Grid#DrawerHead">
+                <Setter Property="Margin" Value="20,22,12,0" />
+            </Style>
+            <Style Selector="StackPanel#DrawerBody">
+                <Setter Property="Margin" Value="20,18,20,14" />
+            </Style>
+            <Style Selector="Border#DrawerFoot">
+                <Setter Property="Padding" Value="20,14,20,18" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Panel ClipToBounds="True" Container.Name="overlay" Container.Sizing="Width">
+
+        <Border Name="Scrim"
+                Classes="scrim"
+                Classes.open="{Binding Drawer.IsOpen}"
+                PointerPressed="OnScrimPressed" />
+
+        <!--
+            The panel is wider than it looks: the extra strip on the right sits off-screen, so
+            when the spring carries the drawer past its stop there is no gap at the edge.
+        -->
+        <Border Name="DrawerPanel"
+                Classes="drawer"
+                Classes.open="{Binding Drawer.IsOpen}"
+                Margin="0,0,-60,0"
+                Padding="0,0,60,0"
+                Background="{StaticResource CardBrush}"
+                BoxShadow="-24 0 60 -12 #73201A12">
+            <Grid RowDefinitions="Auto,*"
+                  DataContext="{Binding Drawer}"
+                  x:DataType="vm:ActionDrawerViewModel">
+
+                <Grid Name="DrawerHead" ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="5">
+                        <TextBlock Classes="label"
+                                   Foreground="{StaticResource AccentInkBrush}"
+                                   Text="DISPATCH ACTION" />
+                        <TextBlock Classes="serif" FontSize="40" Text="{Binding Flight.FlightNumber}" />
+                        <TextBlock Classes="mono"
+                                   FontSize="12.5"
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource MutedBrush}">
+                            <Run Foreground="{StaticResource InkBrush}" Text="{Binding Flight.Route}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding Flight.Tail}" />
+                            <Run Text=" · Gate" />
+                            <Run Text="{Binding Flight.Gate}" />
+                            <Run Text=" · STD" />
+                            <Run Text="{Binding Flight.ScheduledText}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <Button Name="CloseButton"
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            Theme="{StaticResource IconButton}"
+                            Command="{Binding CloseCommand}">
+                        <Path Width="12"
+                              Height="12"
+                              Stroke="{StaticResource BodyBrush}"
+                              StrokeThickness="1.7"
+                              StrokeLineCap="Round"
+                              Data="M1 1 L11 11 M11 1 L1 11" />
+                    </Button>
+                </Grid>
+
+                <!-- Editing -->
+                <c:SwapHost Grid.Row="1" Classes="swap" IsVisible="{Binding IsEditing}">
+                <Grid RowDefinitions="*,Auto">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Name="DrawerBody" Spacing="22">
+
+                            <!-- Hold / release -->
+                            <Border Padding="18,14"
+                                    CornerRadius="16"
+                                    Background="{StaticResource WashBrush}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Classes="label" Text="HOLD / RELEASE" />
+                                        <TextBlock FontSize="15"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource InkBrush}"
+                                                   Text="{Binding HoldCaption}" />
+                                        <TextBlock Classes="sub"
+                                                   FontSize="12"
+                                                   TextWrapping="Wrap"
+                                                   Text="{Binding HoldDetail}" />
+                                    </StackPanel>
+                                    <ToggleButton Name="HoldToggle"
+                                                  Grid.Column="1"
+                                                  VerticalAlignment="Center"
+                                                  Theme="{StaticResource HoldSwitch}"
+                                                  IsChecked="{Binding IsHold}" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Delay stepper -->
+                            <StackPanel Spacing="12">
+                                <TextBlock Classes="label" Text="DELAY, MINUTES" />
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Button Name="DecreaseButton"
+                                            Theme="{StaticResource StepButton}"
+                                            Command="{Binding DecreaseCommand}"
+                                            Content="−" />
+                                    <StackPanel Grid.Column="1"
+                                                HorizontalAlignment="Center"
+                                                Orientation="Horizontal"
+                                                Spacing="8">
+                                        <c:AnimatedNumber Classes="serif"
+                                                          VerticalAlignment="Bottom"
+                                                          FontSize="60"
+                                                          LineHeight="62"
+                                                          Duration="0:0:0.35"
+                                                          Value="{Binding DelayMinutes}" />
+                                        <TextBlock Classes="sub"
+                                                   Margin="0,0,0,12"
+                                                   VerticalAlignment="Bottom"
+                                                   FontSize="14"
+                                                   Text="min" />
+                                    </StackPanel>
+                                    <Button Name="IncreaseButton"
+                                            Grid.Column="2"
+                                            Theme="{StaticResource StepButton}"
+                                            Command="{Binding IncreaseCommand}"
+                                            Content="+" />
+                                </Grid>
+                                <ItemsControl Name="QuickSelect" ItemsSource="{Binding QuickOptions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DelayOption">
+                                            <Button Margin="3,0"
+                                                    HorizontalAlignment="Stretch"
+                                                    Theme="{StaticResource GhostButton}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:ActionDrawerViewModel)DataContext).SetDelayCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <TextBlock Classes="mono" Text="{Binding Label}" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- Reason -->
+                            <StackPanel Spacing="12">
+                                <TextBlock Classes="label" Text="REASON" />
+                                <c:ChipList Name="ReasonSelector"
+                                         Theme="{StaticResource BareList}"
+                                         ItemContainerTheme="{StaticResource ReasonItem}"
+                                         ItemsSource="{Binding Reasons}"
+                                         SelectedItem="{Binding SelectedReason}"
+                                         SelectionMode="Single,AlwaysSelected">
+                                    <c:ChipList.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </c:ChipList.ItemsPanel>
+                                </c:ChipList>
+                            </StackPanel>
+
+                            <!-- Live impact summary -->
+                            <Border Padding="18,16"
+                                    CornerRadius="16"
+                                    BorderBrush="{StaticResource LineBrush}"
+                                    BorderThickness="1">
+                                <StackPanel Spacing="12">
+                                    <TextBlock Classes="label" Text="IMPACT" />
+                                    <TextBlock Classes="serif"
+                                               FontSize="21"
+                                               TextWrapping="Wrap"
+                                               Text="{Binding ImpactHeadline}" />
+                                    <ItemsControl Name="ImpactRows" ItemsSource="{Binding Impact}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="9" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="m:ImpactRow">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                    <Ellipse Classes="dot"
+                                                             Classes.ok="{Binding IsClear}"
+                                                             Classes.late="{Binding IsRisk}" />
+                                                    <TextBlock Grid.Column="1"
+                                                               Classes="sub"
+                                                               TextWrapping="Wrap"
+                                                               Text="{Binding Label}" />
+                                                    <TextBlock Grid.Column="2"
+                                                               Classes="mono"
+                                                               FontSize="12.5"
+                                                               Foreground="{StaticResource InkBrush}"
+                                                               Text="{Binding Value}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Name="DrawerFoot"
+                            Grid.Row="1"
+                            BorderBrush="{StaticResource LineBrush}"
+                            BorderThickness="0,1,0,0">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Button Padding="18,12"
+                                    Theme="{StaticResource GhostButton}"
+                                    Command="{Binding CloseCommand}"
+                                    Content="Cancel" />
+                            <Button Name="ConfirmButton"
+                                    Grid.Column="1"
+                                    Padding="18,12"
+                                    HorizontalAlignment="Stretch"
+                                    FontSize="13.5"
+                                    Theme="{StaticResource AccentButton}"
+                                    IsEnabled="{Binding HasChanges}"
+                                    Command="{Binding ConfirmCommand}"
+                                    Content="{Binding ConfirmLabel}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+                </c:SwapHost>
+
+                <!-- Confirmation: closes itself -->
+                <c:SwapHost Grid.Row="1" Classes="swap confirm" IsVisible="{Binding IsConfirmed}">
+                <StackPanel Margin="44,0,44,60" VerticalAlignment="Center" Spacing="14">
+                    <c:SwapHost Classes="pop" HorizontalAlignment="Center" RenderTransformOrigin="50%,50%">
+                    <Border Width="84"
+                            Height="84"
+                            CornerRadius="42"
+                            Background="{StaticResource OnTimeWashBrush}">
+                        <Path Width="34"
+                              Height="34"
+                              Stroke="{StaticResource OnTimeBrush}"
+                              StrokeThickness="3.2"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              Data="M5 18 L13.5 26 L29 8" />
+                    </Border>
+                    </c:SwapHost>
+                    <TextBlock Classes="serif"
+                               HorizontalAlignment="Center"
+                               FontSize="30"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Text="{Binding ConfirmationTitle}" />
+                    <TextBlock Classes="sub"
+                               MaxWidth="330"
+                               HorizontalAlignment="Center"
+                               FontSize="13.5"
+                               LineHeight="20"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Text="{Binding ConfirmationDetail}" />
+                    <c:MeterBar Classes="drain"
+                                Width="150"
+                                Height="3"
+                                Margin="0,10,0,0"
+                                HorizontalAlignment="Center"
+                                Fill="{StaticResource MutedBrush}"
+                                Track="{StaticResource TrackBrush}" />
+                    <TextBlock Classes="label" HorizontalAlignment="Center" Text="CLOSING" />
+                </StackPanel>
+                </c:SwapHost>
+            </Grid>
+        </Border>
+    </Panel>
+</UserControl>

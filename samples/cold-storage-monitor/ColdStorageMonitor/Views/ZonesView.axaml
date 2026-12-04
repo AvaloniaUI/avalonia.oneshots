@@ -1,0 +1,400 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ColdStorageMonitor.ViewModels"
+             xmlns:p="using:ColdStorageMonitor.Presentation"
+             x:Class="ColdStorageMonitor.Views.ZonesView"
+             x:DataType="vm:ZonesViewModel">
+
+    <Grid x:Name="ZonesRoot" ColumnDefinitions="*,Auto"
+          Container.Name="zones" Container.Sizing="Width">
+        <Grid.Styles>
+            <!-- Narrow first: the zone detail is an overlay that covers the list while it is open. -->
+            <Style Selector="Border#Detail">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="IsVisible" Value="False" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+            <Style Selector="Border#Detail.open">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="CartesianChart.trend">
+                <Setter Property="Height" Value="230" />
+            </Style>
+
+            <!-- Wide: list on the left, detail docked on the right and always visible. -->
+            <ContainerQuery Name="zones" Query="min-width:980">
+                <Style Selector="Border#Detail">
+                    <Setter Property="Grid.Column" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                    <Setter Property="IsVisible" Value="True" />
+                    <Setter Property="Width" Value="470" />
+                    <Setter Property="Margin" Value="0,12,12,12" />
+                    <Setter Property="CornerRadius" Value="6" />
+                    <Setter Property="BorderThickness" Value="1" />
+                </Style>
+                <Style Selector="Button#CloseDetail">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="CartesianChart.trend">
+                    <Setter Property="Height" Value="270" />
+                </Style>
+            </ContainerQuery>
+            <ContainerQuery Name="zones" Query="min-width:1500">
+                <Style Selector="Border#Detail">
+                    <Setter Property="Width" Value="600" />
+                </Style>
+            </ContainerQuery>
+        </Grid.Styles>
+
+        <!-- Zone list -->
+        <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="ZoneList" Margin="12" Spacing="12"
+                        Container.Name="zonelist" Container.Sizing="Width">
+                <StackPanel.Styles>
+                    <!-- One column on a phone; each step up adds a column. Later steps win. -->
+                    <Style Selector="UniformGrid.zone-grid">
+                        <Setter Property="Columns" Value="1" />
+                    </Style>
+                    <ContainerQuery Name="zonelist" Query="min-width:520">
+                        <Style Selector="UniformGrid.zone-grid">
+                            <Setter Property="Columns" Value="2" />
+                        </Style>
+                    </ContainerQuery>
+                    <ContainerQuery Name="zonelist" Query="min-width:840">
+                        <Style Selector="UniformGrid.zone-grid">
+                            <Setter Property="Columns" Value="3" />
+                        </Style>
+                    </ContainerQuery>
+                    <ContainerQuery Name="zonelist" Query="min-width:1200">
+                        <Style Selector="UniformGrid.zone-grid">
+                            <Setter Property="Columns" Value="4" />
+                        </Style>
+                    </ContainerQuery>
+                </StackPanel.Styles>
+
+                <!-- Filters -->
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <TextBox Classes="search" Width="210" PlaceholderText="Search zone name or ID"
+                             Text="{Binding SearchText}" />
+                    <ItemsControl ItemsSource="{Binding KindFilters}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FilterOption">
+                                <Button Classes="chip" Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding SelectCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{Binding Label}" />
+                                        <TextBlock Text="{Binding Count}" Foreground="{StaticResource TextLow}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ToggleButton Classes="chip" Content="Excursions only" IsChecked="{Binding ExcursionsOnly}" />
+                    <TextBlock Classes="dim" VerticalAlignment="Center" Text="{Binding ResultText}" />
+                </WrapPanel>
+
+                <!-- Cards -->
+                <ItemsControl ItemsSource="{Binding Visible}" Margin="-4">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Classes="zone-grid" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ZoneViewModel">
+                            <Button Classes="card" Classes.selected="{Binding IsSelected}" Margin="4"
+                                    BorderBrush="{Binding Priority, Converter={x:Static p:PriorityConverters.CardBorder}}"
+                                    Command="{Binding $parent[ItemsControl].((vm:ZonesViewModel)DataContext).SelectZoneCommand}"
+                                    CommandParameter="{Binding}">
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                        <TextBlock Classes="tag" Text="{Binding Id}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="eyebrow" Text="{Binding KindText}"
+                                                   VerticalAlignment="Center" />
+                                        <Border Grid.Column="2" Classes="badge"
+                                                Background="{Binding Priority, Converter={x:Static p:PriorityConverters.Soft}}">
+                                            <TextBlock Text="{Binding StatusText}"
+                                                       Foreground="{Binding Priority, Converter={x:Static p:PriorityConverters.Solid}}" />
+                                        </Border>
+                                    </Grid>
+
+                                    <TextBlock Grid.Row="1" Classes="title" Text="{Binding Name}"
+                                               TextTrimming="CharacterEllipsis" />
+
+                                    <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Classes="num" FontSize="30" FontWeight="Light"
+                                                       Text="{Binding TemperatureText}" />
+                                            <TextBlock Classes="sub" Text="°C" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+                                        </StackPanel>
+                                        <SparklineChart Grid.Column="1" Height="36" MinWidth="60"
+                                                        SparklineType="Line" ShowMinMax="False" StrokeThickness="1.6"
+                                                        IsAnimationEnabled="False" IsTooltipEnabled="False"
+                                                        IsHitTestVisible="False"
+                                                        ItemsSource="{Binding Spark}"
+                                                        LineBrush="{Binding Priority, Converter={x:Static p:PriorityConverters.Meter}}" />
+                                    </Grid>
+
+                                    <StackPanel Grid.Row="3" Spacing="2">
+                                        <TextBlock Classes="dim num" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding SetpointText}" /><Run Text="  ·  " /><Run Text="{Binding RangeText}" />
+                                        </TextBlock>
+                                        <TextBlock Classes="dim num" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding PlantText}" /><Run Text="  ·  " /><Run Text="{Binding TrendText}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Classes="panel" IsVisible="{Binding HasNoResults}">
+                    <StackPanel Spacing="8" HorizontalAlignment="Center" Margin="0,18">
+                        <TextBlock Classes="title" Text="No zones match these filters" HorizontalAlignment="Center" />
+                        <Button Classes="action" Content="Clear filters" Command="{Binding ClearFiltersCommand}"
+                                HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Rack occupancy -->
+                <Border Classes="panel">
+                    <StackPanel Spacing="8">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="eyebrow" Text="RACK OCCUPANCY BY ZONE" />
+                            <TextBlock Classes="sub" Text="{Binding SiteOccupancyText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <WrapPanel ItemSpacing="12" LineSpacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Rectangle Width="9" Height="9" Fill="{StaticResource Accent}" VerticalAlignment="Center" />
+                                <TextBlock Classes="dim" Text="Under 80 %" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Rectangle Width="9" Height="9" Fill="#EAC54F" VerticalAlignment="Center" />
+                                <TextBlock Classes="dim" Text="80 %+" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Rectangle Width="9" Height="9" Fill="{StaticResource Amber}" VerticalAlignment="Center" />
+                                <TextBlock Classes="dim" Text="92 %+" />
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <CartesianChart Height="210" IsAnimationEnabled="False"
+                                        LabelForeground="{StaticResource TextMid}"
+                                        AxisBrush="{StaticResource LineStrong}"
+                                        GridLineBrush="{StaticResource ChartGrid}">
+                            <CartesianChart.HorizontalAxis>
+                                <CategoryAxis ShowGridLines="False" LabelFontSize="11" />
+                            </CartesianChart.HorizontalAxis>
+                            <CartesianChart.VerticalAxis>
+                                <NumericalAxis Minimum="0" Maximum="100" MajorStep="25" LabelFontSize="11" />
+                            </CartesianChart.VerticalAxis>
+                            <CartesianChart.Series>
+                                <BarSeries Title="Occupancy"
+                                           ItemsSource="{Binding Occupancy}"
+                                           CategoryPath="Label"
+                                           ValuePath="Value"
+                                           PointBrushPath="Brush"
+                                           Fill="{StaticResource Accent}"
+                                           ShowLabels="True"
+                                           LabelFormat="{}{0:N0}%" />
+                            </CartesianChart.Series>
+                        </CartesianChart>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Zone detail -->
+        <Border x:Name="Detail" Classes.open="{Binding IsDetailOpen}"
+                Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="14" Spacing="12">
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="tag" Text="{Binding SelectedZone.Id}" VerticalAlignment="Center" />
+                                <TextBlock Classes="eyebrow" Text="{Binding SelectedZone.KindText}" VerticalAlignment="Center" />
+                                <Border Classes="badge"
+                                        Background="{Binding SelectedZone.Priority, Converter={x:Static p:PriorityConverters.Soft}}">
+                                    <TextBlock Text="{Binding SelectedZone.StatusText}"
+                                               Foreground="{Binding SelectedZone.Priority, Converter={x:Static p:PriorityConverters.Solid}}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding SelectedZone.Name}" FontSize="19" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <Button x:Name="CloseDetail" Grid.Column="1" Classes="action" Content="Back to zones"
+                                Command="{Binding CloseDetailCommand}" VerticalAlignment="Top" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Classes="num" FontSize="44" FontWeight="Light"
+                                       Text="{Binding SelectedZone.TemperatureText}" />
+                            <TextBlock Classes="sub" FontSize="16" Text="°C" VerticalAlignment="Bottom" Margin="0,0,0,9" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                            <TextBlock Classes="num" FontSize="12.5" TextWrapping="Wrap"
+                                       Foreground="{Binding SelectedZone.Priority, Converter={x:Static p:PriorityConverters.Solid}}"
+                                       Text="{Binding SelectedZone.ExcursionText}" />
+                            <TextBlock Classes="sub num" TextWrapping="Wrap" Text="{Binding SelectedZone.TrendText}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Temperature trace -->
+                    <Border Classes="tile" Padding="8,10,10,6">
+                        <StackPanel Spacing="6">
+                            <WrapPanel ItemSpacing="14" LineSpacing="4" Margin="6,0,0,0">
+                                <TextBlock Classes="eyebrow" Text="AIR TEMPERATURE, LAST 4 MIN" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Rectangle Width="14" Height="2" Fill="{StaticResource Accent}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="dim" Text="Reading" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Rectangle Width="14" Height="2" Fill="{StaticResource Red}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="dim" Text="Limits" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Rectangle Width="14" Height="2" Fill="{StaticResource TextLow}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="dim" Text="Setpoint" />
+                                </StackPanel>
+                            </WrapPanel>
+
+                            <CartesianChart x:Name="TrendChart" Classes="trend" IsAnimationEnabled="False"
+                                            LabelForeground="{StaticResource TextMid}"
+                                            AxisBrush="{StaticResource LineStrong}"
+                                            GridLineBrush="{StaticResource ChartGrid}">
+                                <CartesianChart.HorizontalAxis>
+                                    <DateTimeAxis DateFormat="HH:mm:ss" MajorStep="1" MajorStepUnit="Minute"
+                                                  LabelFontSize="11" />
+                                </CartesianChart.HorizontalAxis>
+                                <CartesianChart.VerticalAxis>
+                                    <NumericalAxis LabelFontSize="11" LabelFormat="0.0"
+                                                   Minimum="{Binding SelectedZone.AxisMinimum}"
+                                                   Maximum="{Binding SelectedZone.AxisMaximum}" />
+                                </CartesianChart.VerticalAxis>
+                                <CartesianChart.Series>
+                                    <LineSeries Title="Air temperature"
+                                                ItemsSource="{Binding SelectedZone.History}"
+                                                CategoryPath="Time"
+                                                ValuePath="Value"
+                                                Stroke="{StaticResource Accent}"
+                                                StrokeThickness="2" />
+                                </CartesianChart.Series>
+                                <CartesianChart.Annotations>
+                                    <BandAnnotation FromValue="{Binding SelectedZone.LowLimit}"
+                                                    ToValue="{Binding SelectedZone.HighLimit}"
+                                                    Fill="{StaticResource GreenSoft}" />
+                                    <LineAnnotation Value="{Binding SelectedZone.HighLimit}"
+                                                    Stroke="{StaticResource Red}" StrokeThickness="1.2"
+                                                    Foreground="{StaticResource Red}" FontSize="10.5"
+                                                    Label="{Binding SelectedZone.HighLimitText}">
+                                        <LineAnnotation.DashStyle>
+                                            <DashStyle Dashes="5,4" />
+                                        </LineAnnotation.DashStyle>
+                                    </LineAnnotation>
+                                    <LineAnnotation Value="{Binding SelectedZone.LowLimit}"
+                                                    Stroke="{StaticResource Red}" StrokeThickness="1.2"
+                                                    Foreground="{StaticResource Red}" FontSize="10.5"
+                                                    Label="{Binding SelectedZone.LowLimitText}">
+                                        <LineAnnotation.DashStyle>
+                                            <DashStyle Dashes="5,4" />
+                                        </LineAnnotation.DashStyle>
+                                    </LineAnnotation>
+                                    <LineAnnotation Value="{Binding SelectedZone.Setpoint}"
+                                                    Stroke="{StaticResource TextLow}" StrokeThickness="1">
+                                        <LineAnnotation.DashStyle>
+                                            <DashStyle Dashes="2,4" />
+                                        </LineAnnotation.DashStyle>
+                                    </LineAnnotation>
+                                </CartesianChart.Annotations>
+                            </CartesianChart>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Window statistics -->
+                    <UniformGrid Columns="3" Margin="-4">
+                        <Border Classes="tile" Margin="4">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="eyebrow" Text="MIN" />
+                                <TextBlock Classes="metric" Text="{Binding SelectedZone.MinText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="tile" Margin="4">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="eyebrow" Text="AVERAGE" />
+                                <TextBlock Classes="metric" Text="{Binding SelectedZone.AverageText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="tile" Margin="4">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="eyebrow" Text="MAX" />
+                                <TextBlock Classes="metric" Text="{Binding SelectedZone.MaxText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="tile" Margin="4">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="eyebrow" Text="HUMIDITY" />
+                                <TextBlock Classes="metric" Text="{Binding SelectedZone.HumidityText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="tile" Margin="4">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="eyebrow" Text="PLANT" />
+                                <TextBlock Classes="metric" Text="{Binding SelectedZone.PlantText}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="tile" Margin="4">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="eyebrow" Text="DOORS" />
+                                <TextBlock Classes="metric" Text="{Binding SelectedZone.DoorText}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <TextBlock Classes="dim num" TextWrapping="Wrap">
+                        <Run Text="{Binding SelectedZone.SetpointText}" /><Run Text="  ·  Permitted " /><Run Text="{Binding SelectedZone.RangeText}" /><Run Text="  ·  Cooled by " /><Run Text="{Binding SelectedZone.CompressorId}" />
+                    </TextBlock>
+
+                    <!-- Racks in this zone -->
+                    <Border Classes="tile">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Classes="eyebrow" Text="RACK OCCUPANCY" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="sub num" Text="{Binding SelectedZone.OccupancyText}" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding SelectedZone.Aisles}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="7" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AisleViewModel">
+                                        <Grid ColumnDefinitions="34,*,62" ColumnSpacing="8">
+                                            <TextBlock Classes="sub" Text="{Binding Name}" VerticalAlignment="Center" />
+                                            <ProgressBar Grid.Column="1" Classes="meter" Minimum="0" Maximum="100"
+                                                         Value="{Binding Percent}" VerticalAlignment="Center"
+                                                         Foreground="{Binding Level, Converter={x:Static p:PriorityConverters.Meter}}" />
+                                            <TextBlock Grid.Column="2" Classes="dim num" Text="{Binding Text}"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

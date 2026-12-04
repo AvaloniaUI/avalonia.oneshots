@@ -1,0 +1,172 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ColdStorageMonitor.ViewModels"
+             xmlns:views="using:ColdStorageMonitor.Views"
+             x:Class="ColdStorageMonitor.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{StaticResource Bg0}"
+             Foreground="{StaticResource TextHi}"
+             FontSize="13">
+
+    <Grid x:Name="Shell" RowDefinitions="Auto,*"
+          Container.Name="shell" Container.Sizing="Width">
+        <Grid.Styles>
+            <!-- Narrow first: the KPI strip sits on its own row and the clock moves under the title. -->
+            <Style Selector="UniformGrid#Kpis">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Margin" Value="0,10,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+            </Style>
+            <Style Selector="TextBlock#HeaderClock">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Border#Header">
+                <Setter Property="Padding" Value="12,10" />
+            </Style>
+            <!-- On a phone the live pill is just its dot, so the title and the Pause button both fit. -->
+            <Style Selector="TextBlock#LiveLabel">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock#BrandTitle">
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="LetterSpacing" Value="0.5" />
+            </Style>
+
+            <ContainerQuery Name="shell" Query="min-width:420">
+                <Style Selector="TextBlock#LiveLabel">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="TextBlock#BrandTitle">
+                    <Setter Property="FontSize" Value="13" />
+                    <Setter Property="LetterSpacing" Value="1.1" />
+                </Style>
+            </ContainerQuery>
+
+            <ContainerQuery Name="shell" Query="min-width:1040">
+                <Style Selector="UniformGrid#Kpis">
+                    <Setter Property="Grid.Row" Value="0" />
+                    <Setter Property="Grid.Column" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                    <Setter Property="Margin" Value="28,0,20,0" />
+                    <Setter Property="HorizontalAlignment" Value="Right" />
+                    <Setter Property="Width" Value="460" />
+                </Style>
+                <Style Selector="TextBlock#HeaderClock">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="TextBlock#BrandClock">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="Border#Header">
+                    <Setter Property="Padding" Value="18,10" />
+                </Style>
+            </ContainerQuery>
+        </Grid.Styles>
+
+        <!-- Header -->
+        <Border x:Name="Header" Grid.Row="0"
+                Background="{StaticResource Bg1}"
+                BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+
+                <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalAlignment="Center">
+                    <Border Width="30" Height="30" CornerRadius="5"
+                            Background="{StaticResource AccentSoft}"
+                            BorderBrush="{StaticResource Accent}" BorderThickness="1">
+                        <Path Stroke="{StaticResource Accent}" StrokeThickness="1.8" StrokeLineCap="Round"
+                              Width="18" Height="18" Stretch="Uniform"
+                              Data="M12,2 L12,22 M3.3,7 L20.7,17 M3.3,17 L20.7,7 M9.5,3.5 L12,6 L14.5,3.5 M9.5,20.5 L12,18 L14.5,20.5" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock x:Name="BrandTitle" Text="COLD STORAGE MONITOR" FontWeight="Bold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="dim" Text="{Binding SiteName}" />
+                            <TextBlock x:Name="BrandClock" Classes="dim num" Text="{Binding ClockText}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <UniformGrid x:Name="Kpis" Columns="4">
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="eyebrow" Text="IN RANGE" />
+                        <TextBlock Classes="kpi" FontSize="17" Text="{Binding Zones.InRangeText}" />
+                    </StackPanel>
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="eyebrow" Text="ALERTS" />
+                        <TextBlock Classes="kpi" FontSize="17" Text="{Binding Alerts.ActiveCount}" />
+                    </StackPanel>
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="eyebrow" Text="P1 CRITICAL" />
+                        <TextBlock Classes="kpi" FontSize="17" Foreground="{StaticResource Red}"
+                                   Text="{Binding Alerts.CriticalCount}" />
+                    </StackPanel>
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="eyebrow" Text="POWER KW" />
+                        <TextBlock Classes="kpi" FontSize="17" Text="{Binding Equipment.TotalPowerText}" />
+                    </StackPanel>
+                </UniformGrid>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                            Margin="10,0,0,0">
+                    <TextBlock x:Name="HeaderClock" Classes="num" FontSize="15" FontWeight="Medium"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextMid}"
+                               Text="{Binding ClockText}" />
+                    <Border Classes="badge" Classes.live="{Binding IsLive}" x:Name="LivePill">
+                        <Border.Styles>
+                            <Style Selector="Border#LivePill">
+                                <Setter Property="Background" Value="{StaticResource AmberSoft}" />
+                            </Style>
+                            <Style Selector="Border#LivePill TextBlock">
+                                <Setter Property="Foreground" Value="{StaticResource Amber}" />
+                            </Style>
+                            <Style Selector="Border#LivePill Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource Amber}" />
+                            </Style>
+                            <Style Selector="Border#LivePill.live">
+                                <Setter Property="Background" Value="{StaticResource GreenSoft}" />
+                            </Style>
+                            <Style Selector="Border#LivePill.live TextBlock">
+                                <Setter Property="Foreground" Value="{StaticResource Green}" />
+                            </Style>
+                            <Style Selector="Border#LivePill.live Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource Green}" />
+                            </Style>
+                        </Border.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="7" Height="7" VerticalAlignment="Center" />
+                            <TextBlock x:Name="LiveLabel" Text="{Binding LiveText}" FontSize="10.5" FontWeight="Bold"
+                                       LetterSpacing="0.7" />
+                        </StackPanel>
+                    </Border>
+                    <Button Classes="action" Content="{Binding ToggleText}" Command="{Binding ToggleLiveCommand}"
+                            MinWidth="68" HorizontalContentAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Tabs -->
+        <TabControl Grid.Row="1" Classes="shell" SelectedIndex="{Binding SelectedTabIndex}">
+            <TabItem Header="Zones">
+                <views:ZonesView DataContext="{Binding Zones}" />
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <TextBlock Text="Alerts" VerticalAlignment="Center" />
+                        <Border Classes="badge" Background="{StaticResource Red}" Padding="6,1"
+                                IsVisible="{Binding Alerts.HasUnacknowledged}">
+                            <TextBlock Text="{Binding Alerts.UnacknowledgedCount}" Foreground="#0A0E13" />
+                        </Border>
+                    </StackPanel>
+                </TabItem.Header>
+                <views:AlertsView DataContext="{Binding Alerts}" />
+            </TabItem>
+            <TabItem Header="Equipment">
+                <views:EquipmentView DataContext="{Binding Equipment}" />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

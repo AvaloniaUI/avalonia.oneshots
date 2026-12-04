@@ -1,0 +1,413 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ExoplanetExplorer.ViewModels"
+             xmlns:ctl="using:ExoplanetExplorer.Controls"
+             xmlns:conv="using:ExoplanetExplorer.Converters"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="ExoplanetExplorer.Views.MainView"
+             x:DataType="vm:MainViewModel">
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Left" Command="{Binding PreviousPlanetCommand}" />
+        <KeyBinding Gesture="Right" Command="{Binding NextPlanetCommand}" />
+        <KeyBinding Gesture="Escape" Command="{Binding ShowSystemCommand}" />
+        <KeyBinding Gesture="OemPlus" Command="{Binding ZoomInCommand}" />
+        <KeyBinding Gesture="Add" Command="{Binding ZoomInCommand}" />
+        <KeyBinding Gesture="OemMinus" Command="{Binding ZoomOutCommand}" />
+        <KeyBinding Gesture="Subtract" Command="{Binding ZoomOutCommand}" />
+    </UserControl.KeyBindings>
+
+    <UserControl.Resources>
+        <!-- A borderless button for the overlay controls. It never takes focus, so the
+             arrow keys and Escape always reach the scene. -->
+        <ControlTheme x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#DCE7F5" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="#24FFFFFF" />
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Background" Value="#3AFFFFFF" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.glass">
+            <Setter Property="Background" Value="#E00A1122" />
+            <Setter Property="BorderBrush" Value="#26FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+        </Style>
+
+        <Style Selector="Button.icon">
+            <Setter Property="Theme" Value="{StaticResource GhostButton}" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+        </Style>
+        <Style Selector="Button.icon Path">
+            <Setter Property="Stroke" Value="#DCE7F5" />
+            <Setter Property="StrokeThickness" Value="1.8" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+        </Style>
+
+        <Style Selector="TextBlock.eyebrow">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.6" />
+            <Setter Property="Foreground" Value="#7FD6FF" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F4F8FF" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#9AAAC4" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#6F80A0" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Hover badge -->
+        <Style Selector="Border.badge">
+            <Setter Property="Background" Value="#F00C1428" />
+            <Setter Property="BorderBrush" Value="#40FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="10,6,12,6" />
+            <Setter Property="BoxShadow" Value="0 6 18 0 #80000000" />
+        </Style>
+
+        <!-- Inspector drawer: slides up and fades in when a world is selected -->
+        <Style Selector="Border.drawer">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="RenderTransform" Value="translateY(32px)" />
+            <Setter Property="BoxShadow" Value="0 -8 40 0 #66000000" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.28" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.38" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.drawer.open">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+            <Setter Property="RenderTransform" Value="translateY(0px)" />
+        </Style>
+
+        <Style Selector="TextBlock.planet-name">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F4F8FF" />
+        </Style>
+
+        <Style Selector="UniformGrid.stats">
+            <Setter Property="Columns" Value="6" />
+        </Style>
+        <Style Selector="Border.stat">
+            <Setter Property="Background" Value="#12FFFFFF" />
+            <Setter Property="BorderBrush" Value="#14FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="4" />
+        </Style>
+        <Style Selector="TextBlock.stat-label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="0.4" />
+            <Setter Property="Foreground" Value="#8FA1BD" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.stat-value">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F4F8FF" />
+        </Style>
+        <Style Selector="TextBlock.stat-unit">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#9AAAC4" />
+            <Setter Property="Margin" Value="5,0,0,3" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+        </Style>
+        <Style Selector="TextBlock.stat-caption">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="#7C8DAA" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LineHeight" Value="21" />
+            <Setter Property="Foreground" Value="#C7D4E8" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- Quick-jump dots -->
+        <Style Selector="Button.dot">
+            <Setter Property="Theme" Value="{StaticResource GhostButton}" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="17" />
+        </Style>
+        <Style Selector="Button.dot Ellipse">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="Stroke" Value="#00FFFFFF" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Width" Duration="0:0:0.18" />
+                    <DoubleTransition Property="Height" Duration="0:0:0.18" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.dot.hovered Ellipse">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+        </Style>
+        <Style Selector="Button.dot.selected Ellipse">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Stroke" Value="#FFFFFFFF" />
+        </Style>
+
+        <!-- Breakpoints, driven by the width of the view rather than the device type -->
+        <ContainerQuery Name="root" Query="min-width:900">
+            <Style Selector="TextBlock.hint">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:900">
+            <Style Selector="UniformGrid.stats">
+                <Setter Property="Columns" Value="3" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:560">
+            <Style Selector="UniformGrid.stats">
+                <Setter Property="Columns" Value="2" />
+            </Style>
+            <Style Selector="TextBlock.eyebrow">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.title">
+                <Setter Property="FontSize" Value="24" />
+            </Style>
+            <Style Selector="TextBlock#ZoomLabel">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Grid#TopBar">
+                <Setter Property="Margin" Value="14,12,10,0" />
+            </Style>
+            <Style Selector="Grid#BottomArea">
+                <Setter Property="Margin" Value="8,0,8,8" />
+            </Style>
+            <Style Selector="StackPanel#DrawerContent">
+                <Setter Property="Margin" Value="12,12,12,12" />
+            </Style>
+            <Style Selector="TextBlock.stat-value">
+                <Setter Property="FontSize" Value="19" />
+            </Style>
+            <Style Selector="Border.stat">
+                <Setter Property="Padding" Value="10,8" />
+                <Setter Property="Margin" Value="3" />
+            </Style>
+            <Style Selector="TextBlock.note">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="LineHeight" Value="19" />
+            </Style>
+            <Style Selector="Button.dot">
+                <Setter Property="Width" Value="31" />
+                <Setter Property="Height" Value="31" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid x:Name="Root" Container.Name="root" Container.Sizing="Width" Background="#03050C">
+
+        <ctl:OrbitScene x:Name="Scene"
+                        FocusAdorner="{x:Null}"
+                        Planets="{Binding Planets}"
+                        SelectedPlanet="{Binding SelectedPlanet}"
+                        HoveredPlanet="{Binding HoveredPlanet}"
+                        Zoom="{Binding Zoom}"
+                        HomeRequest="{Binding HomeRequest}"
+                        FocusInset="{Binding #Drawer.Bounds.Height}" />
+
+        <!-- Keeps the title readable when the star or a world drifts behind it -->
+        <Border Height="170" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#D903050C" />
+                    <GradientStop Offset="0.55" Color="#7003050C" />
+                    <GradientStop Offset="1" Color="#0003050C" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Title and zoom controls -->
+        <Grid x:Name="TopBar" ColumnDefinitions="*,Auto" VerticalAlignment="Top" Margin="22,18,16,0">
+            <StackPanel IsHitTestVisible="False" Spacing="2" Margin="0,0,12,0">
+                <TextBlock Classes="eyebrow" Text="EXOPLANET SYSTEM EXPLORER" />
+                <TextBlock Classes="title" Text="{Binding SystemName}" />
+                <TextBlock Classes="muted" Text="{Binding SystemSummary}" TextWrapping="Wrap" MaxWidth="460"
+                           HorizontalAlignment="Left" />
+                <TextBlock Classes="hint" Margin="0,4,0,0"
+                           Text="Click a world to inspect it. Arrow keys step between worlds, Esc returns to the full system." />
+            </StackPanel>
+
+            <Border Grid.Column="1" Classes="glass" Padding="4" VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Classes="icon" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom out">
+                        <Path Data="M2,7 L12,7" />
+                    </Button>
+                    <TextBlock x:Name="ZoomLabel" Text="{Binding ZoomText}" Width="50" TextAlignment="Center"
+                               VerticalAlignment="Center" FontSize="13" FontWeight="Medium" Foreground="#DCE7F5" />
+                    <Button Classes="icon" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom in">
+                        <Path Data="M2,7 L12,7 M7,2 L7,12" />
+                    </Button>
+                    <Rectangle Width="1" Fill="#26FFFFFF" Margin="3,8" />
+                    <Button Classes="icon" Command="{Binding ShowSystemCommand}" ToolTip.Tip="Full system (Esc)">
+                        <Path Data="M2,5 L2,2 L5,2 M9,2 L12,2 L12,5 M12,9 L12,12 L9,12 M5,12 L2,12 L2,9" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Floating name badge that follows the pointer -->
+        <Canvas IsHitTestVisible="False">
+            <Border Classes="badge"
+                    Canvas.Left="{Binding #Scene.BadgePosition.X}"
+                    Canvas.Top="{Binding #Scene.BadgePosition.Y}"
+                    IsVisible="{Binding HoveredPlanet, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Ellipse Width="10" Height="10" VerticalAlignment="Center"
+                             Fill="{Binding HoveredPlanet.Color, Converter={x:Static conv:ArgbToBrushConverter.Instance}}" />
+                    <TextBlock Text="{Binding HoveredPlanet.Name}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="#F4F8FF" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding HoveredPlanet.Classification}" FontSize="12"
+                               Foreground="#9AAAC4" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Canvas>
+
+        <!-- Bottom: the inspector drawer above the quick-jump dots. The drawer may use at most
+             the lower part of the view and scrolls inside itself if it needs more. -->
+        <Grid RowDefinitions="2*,5*">
+            <Grid x:Name="BottomArea" Grid.Row="1" RowDefinitions="*,Auto" Margin="12,0,12,12">
+
+                <Border x:Name="Drawer" Grid.Row="0" Classes="glass drawer"
+                        Classes.open="{Binding IsInspectorOpen}"
+                        VerticalAlignment="Bottom" MaxWidth="1120" Margin="0,0,0,10">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="DrawerContent" Margin="18,16,18,16" Spacing="12">
+
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Ellipse Width="16" Height="16" Margin="4,7,12,0" VerticalAlignment="Top"
+                                         Fill="{Binding InspectedPlanet.Color, Converter={x:Static conv:ArgbToBrushConverter.Instance}}" />
+                                <StackPanel Grid.Column="1" Spacing="1">
+                                    <TextBlock Classes="planet-name" Text="{Binding InspectedPlanet.Name}" />
+                                    <TextBlock Classes="muted" Text="{Binding InspectedPlanet.Tagline}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top">
+                                    <Button Classes="icon" Command="{Binding PreviousPlanetCommand}" ToolTip.Tip="Previous world (Left arrow)">
+                                        <Path Data="M9,2 L4,7 L9,12" />
+                                    </Button>
+                                    <Button Classes="icon" Command="{Binding NextPlanetCommand}" ToolTip.Tip="Next world (Right arrow)">
+                                        <Path Data="M5,2 L10,7 L5,12" />
+                                    </Button>
+                                    <Button Classes="icon" Command="{Binding ShowSystemCommand}" ToolTip.Tip="Close (Esc)">
+                                        <Path Data="M3,3 L11,11 M11,3 L3,11" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding InspectedPlanet.Stats}" Margin="-4,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Classes="stats" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StatCard">
+                                        <Border Classes="stat">
+                                            <StackPanel Spacing="3">
+                                                <TextBlock Classes="stat-label" Text="{Binding Label}" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Classes="stat-value" Text="{Binding Value}" />
+                                                    <TextBlock Classes="stat-unit" Text="{Binding Unit}" />
+                                                </StackPanel>
+                                                <TextBlock Classes="stat-caption" Text="{Binding Caption}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="note" Text="{Binding InspectedPlanet.Note}" MaxWidth="820"
+                                       HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Border Grid.Row="1" Classes="glass" CornerRadius="24" Padding="6,5" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Classes="dot" Command="{Binding ShowSystemCommand}" ToolTip.Tip="Full system">
+                            <Ellipse Classes="sun" Fill="#FFD27A" />
+                        </Button>
+                        <Rectangle Width="1" Fill="#26FFFFFF" Margin="4,8" />
+                        <ItemsControl ItemsSource="{Binding Planets}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PlanetViewModel">
+                                    <Button Classes="dot"
+                                            Classes.selected="{Binding IsSelected}"
+                                            Classes.hovered="{Binding IsHovered}"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectPlanetCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{Binding Name}">
+                                        <Ellipse Fill="{Binding Color, Converter={x:Static conv:ArgbToBrushConverter.Instance}}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,106 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ForecastPlanner.ViewModels"
+             xmlns:c="using:ForecastPlanner.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ForecastPlanner.Views.Pages.HourlyPage"
+             x:DataType="vm:MainViewModel"
+             Background="Transparent"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollViewer>
+        <StackPanel Classes="page">
+
+            <c:AcrylicSurface Classes="enter">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="title" Text="Temperature and feels like" />
+                    <TextBlock Classes="sub" Text="The next 24 hours, hour by hour." />
+                    <charts:CartesianChart Height="260"
+                                           ShowLegend="True" LegendPosition="Top"
+                                           IsAnimationEnabled="{Binding !ReduceMotion}"
+                                           TrackballMode="Vertical"
+                                       PlotAreaBackground="Transparent"
+                                           LabelForeground="{DynamicResource ChartLabel}">
+                        <charts:CartesianChart.HorizontalAxis>
+                            <charts:CategoryAxis LabelFitMode="Hide" ShowGridLines="False"
+                                                 LabelForeground="{DynamicResource ChartLabel}" />
+                        </charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis>
+                            <charts:NumericalAxis Title="{Binding TempAxisTitle}"
+                                                  GridLineBrush="{DynamicResource ChartGrid}"
+                                                  LabelForeground="{DynamicResource ChartLabel}"
+                                                  TitleForeground="{DynamicResource ChartLabel}" />
+                        </charts:CartesianChart.VerticalAxis>
+                        <!-- The area is only the wash under the line, so it stays out of the legend. -->
+                        <charts:SplineAreaSeries ItemsSource="{Binding HourlyTrend}"
+                                                 ValuePath="Temp" CategoryPath="Label"
+                                                 Fill="{DynamicResource TempSeries}" FillOpacity="0.2"
+                                                 Stroke="Transparent" StrokeThickness="0"
+                                                 ShowInLegend="False" IsTooltipEnabled="False" />
+                        <charts:SplineSeries Title="Temperature" ItemsSource="{Binding HourlyTrend}"
+                                             ValuePath="Temp" CategoryPath="Label"
+                                             Stroke="{DynamicResource TempSeries}" StrokeThickness="3" />
+                        <charts:SplineSeries Title="Feels like" ItemsSource="{Binding HourlyTrend}"
+                                             ValuePath="Feels" CategoryPath="Label"
+                                             Stroke="{DynamicResource FeelsSeries}" StrokeThickness="2">
+                            <charts:SplineSeries.StrokeDashStyle>
+                                <DashStyle Dashes="4,3" />
+                            </charts:SplineSeries.StrokeDashStyle>
+                        </charts:SplineSeries>
+                    </charts:CartesianChart>
+                </StackPanel>
+            </c:AcrylicSurface>
+
+            <c:AcrylicSurface Classes="enter d1">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="title" Text="Rain and wind" />
+                    <charts:ComboChart Height="260"
+                                       ShowSecondaryAxis="True"
+                                       ShowLegend="True" LegendPosition="Top"
+                                       IsAnimationEnabled="{Binding !ReduceMotion}"
+                                       TrackballMode="Vertical"
+                                       PlotAreaBackground="Transparent"
+                                       LabelForeground="{DynamicResource ChartLabel}">
+                        <charts:ComboChart.HorizontalAxis>
+                            <charts:CategoryAxis LabelFitMode="Hide" ShowGridLines="False"
+                                                 LabelForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.HorizontalAxis>
+                        <charts:ComboChart.VerticalAxis>
+                            <charts:NumericalAxis Title="{Binding WindAxisTitle}" Minimum="0"
+                                                  GridLineBrush="{DynamicResource ChartGrid}"
+                                                  LabelForeground="{DynamicResource ChartLabel}"
+                                                  TitleForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.VerticalAxis>
+                        <charts:ComboChart.SecondaryVerticalAxis>
+                            <charts:NumericalAxis Title="Rain %" Minimum="0" Maximum="100" MajorStep="25"
+                                                  ShowGridLines="False"
+                                                  LabelForeground="{DynamicResource ChartLabel}"
+                                                  TitleForeground="{DynamicResource ChartLabel}" />
+                        </charts:ComboChart.SecondaryVerticalAxis>
+                        <charts:BarSeries Title="Chance of rain" ItemsSource="{Binding HourlyTrend}"
+                                          ValuePath="Rain" CategoryPath="Label"
+                                          YAxisPosition="Secondary"
+                                          Fill="{DynamicResource RainBars}" BarCornerRadius="3" />
+                        <charts:SplineSeries Title="Wind" ItemsSource="{Binding HourlyTrend}"
+                                             ValuePath="Wind" CategoryPath="Label"
+                                             Stroke="{DynamicResource WindSeries}" StrokeThickness="3" />
+                        <charts:SplineSeries Title="Gusts" ItemsSource="{Binding HourlyTrend}"
+                                             ValuePath="Gust" CategoryPath="Label"
+                                             Stroke="{DynamicResource GustSeries}" StrokeThickness="2">
+                            <charts:SplineSeries.StrokeDashStyle>
+                                <DashStyle Dashes="4,3" />
+                            </charts:SplineSeries.StrokeDashStyle>
+                        </charts:SplineSeries>
+                    </charts:ComboChart>
+                </StackPanel>
+            </c:AcrylicSurface>
+
+            <c:AcrylicSurface Classes="enter d2">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="title" Text="Hour by hour" />
+                    <ItemsControl ItemsSource="{Binding HourlyRows}" ItemTemplate="{StaticResource HourRow}" />
+                </StackPanel>
+            </c:AcrylicSurface>
+
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

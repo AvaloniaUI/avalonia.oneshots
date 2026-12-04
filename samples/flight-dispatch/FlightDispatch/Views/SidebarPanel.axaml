@@ -1,0 +1,251 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FlightDispatch.ViewModels"
+             xmlns:m="using:FlightDispatch.Models"
+             xmlns:c="using:FlightDispatch.Controls"
+             xmlns:charts="https://avaloniaui.net/controls/charts"
+             x:Class="FlightDispatch.Views.SidebarPanel"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border#WatchCard">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Border#BulletinCard">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,22,0,0" />
+        </Style>
+
+        <!--
+            As a sidebar this panel is about 376 px wide. Folded in under the main content on a
+            mid-sized view it gets the full page width, and the two cards sit side by side.
+        -->
+        <ContainerQuery Name="side" Query="min-width:720">
+            <Style Selector="Border#WatchCard">
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+            </Style>
+            <Style Selector="Border#BulletinCard">
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*,*"
+          RowDefinitions="Auto,Auto"
+          ColumnSpacing="22"
+          Container.Name="side"
+          Container.Sizing="Width">
+
+        <!-- Watchlist: rows expand to show route, altitude and actions -->
+        <Border Name="WatchCard"
+                Classes="card"
+                Padding="12,20,12,12"
+                VerticalAlignment="Top"
+                c:Reveal.Order="2">
+            <StackPanel Spacing="10">
+                <Grid Margin="12,0" ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Classes="title" Text="Watchlist" />
+                        <TextBlock Classes="sub" Text="Flights a dispatcher is monitoring" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Classes="pill" VerticalAlignment="Top">
+                        <TextBlock Classes="mono" Text="{Binding VisibleWatchlist.Count}" />
+                    </Border>
+                </Grid>
+
+                <ItemsControl Name="Watchlist" ItemsSource="{Binding VisibleWatchlist}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WatchItemViewModel">
+                            <StackPanel>
+                                <Button Height="54"
+                                        Theme="{StaticResource RowButton}"
+                                        Command="{Binding ToggleCommand}">
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Classes="mono"
+                                                       FontSize="13.5"
+                                                       FontWeight="Medium"
+                                                       Foreground="{StaticResource InkBrush}"
+                                                       Text="{Binding Flight.FlightNumber}" />
+                                            <TextBlock Classes="sub"
+                                                       FontSize="11.5"
+                                                       Text="{Binding Phase}" />
+                                        </StackPanel>
+                                        <charts:SparklineChart Grid.Column="1"
+                                                               Width="72"
+                                                               Height="26"
+                                                               VerticalAlignment="Center"
+                                                               IsHitTestVisible="False"
+                                                               ItemsSource="{Binding Trend}"
+                                                               SparklineType="Area"
+                                                               StrokeThickness="1.5"
+                                                               ShowMinMax="False"
+                                                               LineBrush="{StaticResource BodyBrush}"
+                                                               AreaFill="#1A3F3C37" />
+                                        <Ellipse Grid.Column="2"
+                                                 Classes="dot"
+                                                 Classes.ok="{Binding Flight.IsOnTime}"
+                                                 Classes.late="{Binding Flight.IsDelayed}"
+                                                 Classes.prio="{Binding Flight.IsPriority}"
+                                                 Width="8"
+                                                 Height="8" />
+                                        <Path Grid.Column="3"
+                                              Classes="chevron"
+                                              Classes.open="{Binding IsExpanded}"
+                                              Width="12"
+                                              Height="12"
+                                              VerticalAlignment="Center"
+                                              Stroke="{StaticResource MutedBrush}"
+                                              StrokeThickness="1.6"
+                                              StrokeLineCap="Round"
+                                              StrokeJoin="Round"
+                                              Data="M2 4 L6 8 L10 4" />
+                                    </Grid>
+                                </Button>
+
+                                <Border Classes="fold" Classes.open="{Binding IsExpanded}">
+                                    <Border Margin="12,2,12,10"
+                                            Padding="14,12"
+                                            CornerRadius="12"
+                                            Background="{StaticResource WashBrush}">
+                                        <StackPanel Spacing="10">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Classes="mono"
+                                                           FontSize="14"
+                                                           Foreground="{StaticResource InkBrush}"
+                                                           Text="{Binding Flight.Route}" />
+                                                <Border Grid.Column="1"
+                                                        Classes="pill"
+                                                        Classes.ok="{Binding Flight.IsOnTime}"
+                                                        Classes.late="{Binding Flight.IsDelayed}"
+                                                        Classes.prio="{Binding Flight.IsPriority}">
+                                                    <TextBlock Text="{Binding Flight.StatusText}" />
+                                                </Border>
+                                            </Grid>
+                                            <!-- Uneven on purpose: the two wider labels need the room on a 360 px view. -->
+                                            <Grid ColumnDefinitions="7*,10*,9*">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Classes="label" FontSize="9.5" Text="ALTITUDE" />
+                                                    <TextBlock Classes="mono"
+                                                               Foreground="{StaticResource InkBrush}"
+                                                               Text="{Binding Altitude}" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                    <TextBlock Classes="label" FontSize="9.5" Text="GROUND SPEED" />
+                                                    <TextBlock Classes="mono"
+                                                               Foreground="{StaticResource InkBrush}"
+                                                               Text="{Binding GroundSpeed}" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Spacing="2">
+                                                    <TextBlock Classes="label" FontSize="9.5" Text="TAIL · GATE" />
+                                                    <TextBlock Classes="mono" Foreground="{StaticResource InkBrush}">
+                                                        <Run Text="{Binding Flight.Tail}" />
+                                                        <Run Text="{Binding Flight.Gate}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Grid>
+                                            <TextBlock Classes="sub"
+                                                       FontSize="12"
+                                                       LineHeight="17"
+                                                       TextWrapping="Wrap"
+                                                       Text="{Binding Note}" />
+                                            <TextBlock Classes="label" FontSize="9.5" Text="{Binding TrendCaption}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Button Theme="{StaticResource AccentButton}"
+                                                        Command="{Binding Flight.OpenActionsCommand}"
+                                                        Content="Dispatch action" />
+                                                <Button Theme="{StaticResource GhostButton}"
+                                                        Command="{Binding Flight.SelectCommand}"
+                                                        Content="View timeline" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Classes="sub"
+                           Margin="12,4,12,10"
+                           IsVisible="{Binding HasNoWatchItems}"
+                           Text="No monitored flights match the search." />
+            </StackPanel>
+        </Border>
+
+        <!-- Ops bulletins, filtered by category -->
+        <Border Name="BulletinCard"
+                Classes="card"
+                VerticalAlignment="Top"
+                c:Reveal.Order="5">
+            <StackPanel Spacing="14">
+                <StackPanel Spacing="3">
+                    <TextBlock Classes="title" Text="Ops bulletins" />
+                    <TextBlock Classes="sub" Text="Notices from the tower, the ramp and crew control" />
+                </StackPanel>
+
+                <c:ChipList Name="CategoryFilter"
+                         Theme="{StaticResource BareList}"
+                         ItemContainerTheme="{StaticResource ChipItem}"
+                         ItemsSource="{Binding Categories}"
+                         SelectedItem="{Binding SelectedCategory}"
+                         SelectionMode="Single,AlwaysSelected">
+                    <c:ChipList.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </c:ChipList.ItemsPanel>
+                    <c:ChipList.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BulletinCategoryViewModel">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Name}" />
+                                <TextBlock Classes="mono" Opacity="0.6" Text="{Binding CountText}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </c:ChipList.ItemTemplate>
+                </c:ChipList>
+
+                <ItemsControl Name="BulletinFeed" ItemsSource="{Binding VisibleBulletins}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="14" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:Bulletin">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Ellipse Classes="dot"
+                                         Classes.late="{Binding IsAlert}"
+                                         Classes.prio="{Binding IsPriority}"
+                                         Margin="0,4,0,0"
+                                         VerticalAlignment="Top" />
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="label" FontSize="9.5" Text="{Binding CategoryLabel}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Classes="mono"
+                                                   FontSize="11"
+                                                   Foreground="{StaticResource FaintBrush}"
+                                                   Text="{Binding Time}" />
+                                    </Grid>
+                                    <TextBlock FontWeight="SemiBold"
+                                               Foreground="{StaticResource InkBrush}"
+                                               TextWrapping="Wrap"
+                                               Text="{Binding Title}" />
+                                    <TextBlock Classes="sub"
+                                               FontSize="12"
+                                               LineHeight="17"
+                                               TextWrapping="Wrap"
+                                               Text="{Binding Body}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

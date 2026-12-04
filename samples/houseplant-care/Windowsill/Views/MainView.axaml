@@ -1,0 +1,738 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:System"
+             xmlns:vm="using:Windowsill.ViewModels"
+             xmlns:c="using:Windowsill.Controls"
+             xmlns:ui="using:Windowsill.Views"
+             x:Class="Windowsill.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource BodyFont}"
+             Foreground="{StaticResource OnSurfaceBrush}">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding CloseLocationCommand}" />
+    </UserControl.KeyBindings>
+
+    <!-- The root panel is the container every breakpoint below measures. -->
+    <Panel Container.Name="page"
+           Container.Sizing="Width"
+           Background="{StaticResource BackgroundBrush}">
+
+        <Panel.Styles>
+            <!-- Wide layout (the default) -->
+            <Style Selector="StackPanel.page">
+                <Setter Property="Margin" Value="32,24,32,32" />
+                <Setter Property="Spacing" Value="30" />
+            </Style>
+            <Style Selector="TextBlock.wordmark">
+                <Setter Property="FontSize" Value="30" />
+            </Style>
+            <Style Selector="TextBlock.pillText">
+                <Setter Property="MaxWidth" Value="220" />
+            </Style>
+            <Style Selector="Border.hero">
+                <Setter Property="Padding" Value="32" />
+            </Style>
+            <Style Selector="TextBlock.headline">
+                <Setter Property="FontSize" Value="46" />
+                <Setter Property="LineHeight" Value="52" />
+            </Style>
+            <Style Selector="TransitioningContentControl.headlineHost">
+                <Setter Property="MinHeight" Value="104" />
+            </Style>
+            <Style Selector="StackPanel.heroText">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+            </Style>
+            <Style Selector="StackPanel.heroArt">
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Margin" Value="28,0,0,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style Selector="Panel.artFrame">
+                <Setter Property="Width" Value="260" />
+                <Setter Property="Height" Value="270" />
+            </Style>
+            <Style Selector="StackPanel.summaryList">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Margin" Value="0,0,16,0" />
+            </Style>
+            <Style Selector="StackPanel.summaryNotes">
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Margin" Value="16,0,0,0" />
+            </Style>
+            <Style Selector="UniformGrid.week">
+                <Setter Property="Columns" Value="4" />
+            </Style>
+
+            <!-- Tablet and small laptop -->
+            <ContainerQuery Name="page" Query="max-width:900">
+                <Style Selector="StackPanel.page">
+                    <Setter Property="Margin" Value="24,20,24,28" />
+                    <Setter Property="Spacing" Value="26" />
+                </Style>
+                <Style Selector="Border.hero">
+                    <Setter Property="Padding" Value="24" />
+                </Style>
+                <Style Selector="TextBlock.headline">
+                    <Setter Property="FontSize" Value="38" />
+                    <Setter Property="LineHeight" Value="44" />
+                </Style>
+                <Style Selector="TransitioningContentControl.headlineHost">
+                    <Setter Property="MinHeight" Value="88" />
+                </Style>
+                <Style Selector="Panel.artFrame">
+                    <Setter Property="Width" Value="210" />
+                    <Setter Property="Height" Value="220" />
+                </Style>
+                <Style Selector="StackPanel.heroArt">
+                    <Setter Property="Margin" Value="20,0,0,0" />
+                </Style>
+            </ContainerQuery>
+
+            <!-- Phone: one column -->
+            <ContainerQuery Name="page" Query="max-width:640">
+                <Style Selector="StackPanel.page">
+                    <Setter Property="Margin" Value="16,14,16,24" />
+                    <Setter Property="Spacing" Value="24" />
+                </Style>
+                <Style Selector="TextBlock.wordmark">
+                    <Setter Property="FontSize" Value="24" />
+                </Style>
+                <Style Selector="TextBlock.tagline">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="TextBlock.pillText">
+                    <Setter Property="MaxWidth" Value="104" />
+                </Style>
+                <Style Selector="Border.hero">
+                    <Setter Property="Padding" Value="18" />
+                </Style>
+                <Style Selector="TextBlock.headline">
+                    <Setter Property="FontSize" Value="31" />
+                    <Setter Property="LineHeight" Value="36" />
+                </Style>
+                <Style Selector="TransitioningContentControl.headlineHost">
+                    <Setter Property="MinHeight" Value="72" />
+                </Style>
+                <Style Selector="TextBlock.section">
+                    <Setter Property="FontSize" Value="24" />
+                </Style>
+                <Style Selector="StackPanel.heroArt">
+                    <Setter Property="Grid.Column" Value="0" />
+                    <Setter Property="Grid.Row" Value="0" />
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                    <Setter Property="Margin" Value="0,0,0,16" />
+                </Style>
+                <Style Selector="StackPanel.heroText">
+                    <Setter Property="Grid.Row" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                </Style>
+                <Style Selector="Panel.artFrame">
+                    <Setter Property="Width" Value="190" />
+                    <Setter Property="Height" Value="196" />
+                </Style>
+                <Style Selector="StackPanel.summaryList">
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                    <Setter Property="Margin" Value="0" />
+                </Style>
+                <Style Selector="StackPanel.summaryNotes">
+                    <Setter Property="Grid.Column" Value="0" />
+                    <Setter Property="Grid.Row" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                    <Setter Property="Margin" Value="0,18,0,0" />
+                </Style>
+                <Style Selector="UniformGrid.week">
+                    <Setter Property="Columns" Value="2" />
+                </Style>
+            </ContainerQuery>
+        </Panel.Styles>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Classes="page" MaxWidth="1080">
+
+                <!-- Brand header and location pill -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Border Width="42" Height="42" CornerRadius="14"
+                                Background="{StaticResource PrimaryBrush}">
+                            <Path Data="{x:Static ui:Icons.Leaf}"
+                                  Fill="{StaticResource OnPrimaryBrush}"
+                                  Width="22" Height="22" Stretch="Uniform" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="display wordmark" Text="Windowsill" />
+                            <TextBlock Classes="label tagline" Text="DAILY HOUSEPLANT CARE, READ FROM THE SKY" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Theme="{StaticResource MaterialButton}"
+                            Classes="outlined"
+                            VerticalAlignment="Center"
+                            Padding="12,9,10,9"
+                            Command="{Binding OpenLocationCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Data="{x:Static ui:Icons.Pin}"
+                                  Fill="{StaticResource PrimaryBrush}"
+                                  Width="16" Height="16" Stretch="Uniform" />
+                            <TextBlock Classes="pillText"
+                                       Text="{Binding LocationName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                            <Path Data="{x:Static ui:Icons.ChevronDown}"
+                                  Fill="{StaticResource OnSurfaceVariantBrush}"
+                                  Width="16" Height="16" Stretch="Uniform" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <ProgressBar IsIndeterminate="True"
+                             IsVisible="{Binding IsLoading}"
+                             Height="3" MinHeight="3"
+                             Margin="0,-18,0,-12"
+                             Foreground="{StaticResource PrimaryBrush}"
+                             Background="{StaticResource SurfaceContainerHighBrush}" />
+
+                <Border IsVisible="{Binding HasStatusNote}"
+                        Background="{StaticResource TertiaryContainerBrush}"
+                        CornerRadius="14" Padding="16,12">
+                    <TextBlock Classes="body"
+                               Foreground="{StaticResource OnTertiaryContainerBrush}"
+                               Text="{Binding StatusNote}" />
+                </Border>
+
+                <!-- Shown until the first briefing arrives -->
+                <Border IsVisible="{Binding !HasBriefing}"
+                        Background="{StaticResource SurfaceBrush}"
+                        CornerRadius="28" Padding="32,48"
+                        BoxShadow="{StaticResource Elevation1}">
+                    <StackPanel Spacing="10" HorizontalAlignment="Center">
+                        <c:PottedPlant Width="120" Height="132" Droop="0.2" Moisture="0.7" />
+                        <TextBlock Classes="display" FontSize="26" TextAlignment="Center" TextWrapping="Wrap"
+                                   Text="Finding your windowsill" />
+                        <TextBlock Classes="body" TextAlignment="Center"
+                                   Text="Checking the weather and daylight where you are." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Hero card -->
+                <Border Classes="hero"
+                        IsVisible="{Binding HasBriefing}"
+                        Background="{StaticResource SurfaceBrush}"
+                        CornerRadius="28"
+                        BoxShadow="{StaticResource Elevation2}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+
+                        <StackPanel Classes="heroText" Spacing="14">
+                            <WrapPanel>
+                                <Border CornerRadius="100" Padding="13,5" Margin="0,0,10,6"
+                                        Background="{Binding Tier, Converter={x:Static ui:Looks.TierSolid}}">
+                                    <TextBlock Text="{Binding TierName}"
+                                               Foreground="{StaticResource OnPrimaryBrush}"
+                                               FontSize="13" FontWeight="SemiBold" />
+                                </Border>
+                                <TextBlock Classes="label" Margin="0,0,0,6" VerticalAlignment="Center"
+                                           Text="{Binding SeasonLabel}" />
+                            </WrapPanel>
+
+                            <TransitioningContentControl Classes="headlineHost" Content="{Binding Headline}">
+                                <TransitioningContentControl.PageTransition>
+                                    <CrossFade Duration="0:0:0.7" />
+                                </TransitioningContentControl.PageTransition>
+                                <TransitioningContentControl.ContentTemplate>
+                                    <DataTemplate x:DataType="sys:String">
+                                        <TextBlock Classes="display headline"
+                                                   Text="{Binding}"
+                                                   TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </TransitioningContentControl.ContentTemplate>
+                            </TransitioningContentControl>
+
+                            <TextBlock Classes="body" Text="{Binding WhyLine}" />
+
+                            <WrapPanel>
+                                <Border Classes="assist">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <c:WeatherGlyph Kind="{Binding Sky}" Width="20" Height="20" />
+                                        <TextBlock Text="{Binding SkySummary}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="assist">
+                                    <TextBlock Text="{Binding DaylightSummary}" />
+                                </Border>
+                                <Border Classes="assist">
+                                    <TextBlock Text="{Binding AirSummary}" />
+                                </Border>
+                            </WrapPanel>
+
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="label" Text="INDOOR LIGHT" />
+                                <ItemsControl ItemsSource="{Binding LightOptions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ChoiceViewModel">
+                                            <Button Theme="{StaticResource MaterialButton}"
+                                                    Classes="chip"
+                                                    Classes.selected="{Binding IsSelected}"
+                                                    Margin="0,0,8,8"
+                                                    Content="{Binding Label}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectLightCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="label" Text="LAST WATERED" />
+                                <ItemsControl ItemsSource="{Binding WateredOptions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ChoiceViewModel">
+                                            <Button Theme="{StaticResource MaterialButton}"
+                                                    Classes="chip"
+                                                    Classes.selected="{Binding IsSelected}"
+                                                    Margin="0,0,8,8"
+                                                    Content="{Binding Label}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectWateredCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Classes="heroArt" Spacing="8" HorizontalAlignment="Center">
+                            <Panel Classes="artFrame">
+                                <Ellipse Margin="10,18,10,8"
+                                         Fill="{Binding Tier, Converter={x:Static ui:Looks.TierSoft}}" />
+                                <c:WeatherGlyph Kind="{Binding Sky}"
+                                                Width="56" Height="56"
+                                                HorizontalAlignment="Right" VerticalAlignment="Top" />
+                                <c:PottedPlant Droop="{Binding PlantDroop}"
+                                               Moisture="{Binding PlantMoisture}"
+                                               ShowMist="{Binding ShowMist}" />
+                            </Panel>
+                            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                                <c:DropletMeter Level="{Binding MoistureLevel}" DropHeight="20" VerticalAlignment="Center" />
+                                <TextBlock Classes="hand" FontSize="20" Text="{Binding SoilSummary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Collapsible care summary -->
+                        <Border Grid.Row="2" Grid.ColumnSpan="2"
+                                Margin="0,22,0,0"
+                                CornerRadius="20"
+                                Background="{StaticResource SurfaceContainerBrush}">
+                            <StackPanel>
+                                <Button Theme="{StaticResource MaterialButton}"
+                                        Classes="row"
+                                        CornerRadius="20"
+                                        Padding="18,14"
+                                        Command="{Binding ToggleSummaryCommand}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Classes="display" FontSize="21" Text="Today's care summary" TextWrapping="Wrap" />
+                                            <TextBlock Classes="body" Text="{Binding SummaryCaption}" />
+                                        </StackPanel>
+                                        <Path Grid.Column="1"
+                                              Classes="chevron"
+                                              Classes.open="{Binding IsSummaryOpen}"
+                                              Data="{x:Static ui:Icons.ChevronDown}"
+                                              Fill="{StaticResource OnSurfaceVariantBrush}"
+                                              Width="22" Height="22" Stretch="Uniform"
+                                              VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+
+                                <Grid IsVisible="{Binding IsSummaryOpen}"
+                                      ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                                      Margin="18,6,18,20">
+
+                                    <StackPanel Classes="summaryList" Spacing="12">
+                                        <TextBlock Classes="label" Text="CARE CHECKLIST" />
+                                        <ItemsControl ItemsSource="{Binding Checklist}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ChecklistItemViewModel">
+                                                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                                                        <CheckBox Theme="{StaticResource MaterialCheck}"
+                                                                  IsChecked="{Binding IsDone}">
+                                                            <TextBlock Classes="body"
+                                                                       Classes.done="{Binding IsDone}"
+                                                                       Foreground="{StaticResource OnSurfaceBrush}"
+                                                                       Text="{Binding Text}" />
+                                                        </CheckBox>
+                                                        <Border Grid.Column="1"
+                                                                Margin="10,0,0,0"
+                                                                VerticalAlignment="Top"
+                                                                CornerRadius="6" Padding="8,3"
+                                                                Background="{Binding Necessity, Converter={x:Static ui:Looks.NecessitySoft}}">
+                                                            <TextBlock FontSize="11" FontWeight="SemiBold"
+                                                                       Text="{Binding NecessityLabel}"
+                                                                       Foreground="{Binding Necessity, Converter={x:Static ui:Looks.NecessityInk}}" />
+                                                        </Border>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <StackPanel Classes="summaryNotes" Spacing="12">
+                                        <TextBlock Classes="label" Text="SOIL AND WATERING NOTES" />
+                                        <ItemsControl ItemsSource="{Binding SoilNotes}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="sys:String">
+                                                    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+                                                        <Path Data="{x:Static ui:Icons.Drop}"
+                                                              Fill="{StaticResource PrimaryBrush}"
+                                                              Width="14" Height="14" Stretch="Uniform"
+                                                              Margin="0,3,10,0" VerticalAlignment="Top" />
+                                                        <TextBlock Grid.Column="1" Classes="body" Text="{Binding}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Border Background="{StaticResource TertiaryContainerBrush}"
+                                                CornerRadius="4,14,14,14"
+                                                Padding="14,10"
+                                                HorizontalAlignment="Left"
+                                                RenderTransform="rotate(-1deg)">
+                                            <TextBlock Classes="hand" FontSize="19" TextWrapping="Wrap"
+                                                       Foreground="{StaticResource OnTertiaryContainerBrush}"
+                                                       Text="{Binding HeroTip}" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Upcoming care reminders: hanging plant tags -->
+                <StackPanel IsVisible="{Binding HasBriefing}" Spacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="section" Text="Coming up" />
+                        <TextBlock Classes="body" Text="Care reminders for the days ahead, in the order they fall due." />
+                    </StackPanel>
+
+                    <Panel>
+                        <Border Height="5" CornerRadius="3" VerticalAlignment="Top" Margin="0,6,0,0"
+                                Background="{StaticResource TwineBrush}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Reminders}" Margin="8,0,8,18">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="12" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ReminderViewModel">
+                                        <StackPanel Width="160"
+                                                    Margin="0,8,0,0"
+                                                    VerticalAlignment="Top"
+                                                    RenderTransformOrigin="50%,0%"
+                                                    Classes.swayA="{Binding SwayA}"
+                                                    Classes.swayB="{Binding SwayB}"
+                                                    Classes.swayC="{Binding SwayC}">
+                                            <Rectangle Width="2" Height="22" HorizontalAlignment="Center"
+                                                       Fill="{StaticResource TwineBrush}" />
+                                            <Border Margin="4,0,4,6"
+                                                    Padding="14,10,14,14"
+                                                    CornerRadius="26,26,12,12"
+                                                    Background="{StaticResource SurfaceBrush}"
+                                                    BorderBrush="{StaticResource OutlineVariantBrush}"
+                                                    BorderThickness="1"
+                                                    BoxShadow="{StaticResource Elevation1}">
+                                                <StackPanel Spacing="6">
+                                                    <Ellipse Width="12" Height="12" HorizontalAlignment="Center"
+                                                             Fill="{StaticResource BackgroundBrush}"
+                                                             Stroke="{StaticResource OutlineVariantBrush}"
+                                                             StrokeThickness="1.5" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                                                        <Path Data="{Binding Kind, Converter={x:Static ui:Looks.ReminderIcon}}"
+                                                              Fill="{Binding Kind, Converter={x:Static ui:Looks.ReminderAccent}}"
+                                                              Width="15" Height="15" Stretch="Uniform"
+                                                              VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding When}"
+                                                                   FontSize="11" FontWeight="Bold" LetterSpacing="0.8"
+                                                                   VerticalAlignment="Center"
+                                                                   Foreground="{Binding Kind, Converter={x:Static ui:Looks.ReminderAccent}}" />
+                                                    </StackPanel>
+                                                    <TextBlock Classes="display" FontSize="20" TextWrapping="Wrap"
+                                                               Text="{Binding Title}" />
+                                                    <TextBlock Classes="hand" FontSize="17" TextWrapping="Wrap"
+                                                               Text="{Binding Note}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Panel>
+                </StackPanel>
+
+                <!-- Seasonal alert banner -->
+                <Border Classes="alert"
+                        Classes.swing="{Binding IsAlertSwing}"
+                        IsVisible="{Binding HasBriefing}"
+                        CornerRadius="20" Padding="18,16">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Classes="alertIcon"
+                                Classes.swing="{Binding IsAlertSwing}"
+                                Width="44" Height="44" CornerRadius="22"
+                                VerticalAlignment="Top">
+                            <Path Data="{x:Static ui:Icons.Thermometer}"
+                                  Fill="{StaticResource OnPrimaryBrush}"
+                                  Width="22" Height="22" Stretch="Uniform" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="3">
+                            <TextBlock Classes="label" Text="SEASONAL ALERT" />
+                            <TextBlock Classes="display" FontSize="23" TextWrapping="Wrap"
+                                       Text="{Binding AlertTitle}" />
+                            <TextBlock Classes="body"
+                                       Foreground="{StaticResource OnSurfaceBrush}"
+                                       Text="{Binding AlertBody}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Seven flippable day cards, plus a tip tile -->
+                <StackPanel IsVisible="{Binding HasBriefing}" Spacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="section" Text="The week ahead" />
+                        <TextBlock Classes="body" Text="Tap a card to turn it over for that day's note." />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding WeekTiles}" Margin="-6">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Classes="week" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.DataTemplates>
+                            <DataTemplate DataType="vm:DayCardViewModel">
+                                <c:FlipCard Margin="6" MinHeight="198" IsFlipped="{Binding IsFlipped}">
+                                    <c:FlipCard.Front>
+                                        <Border Classes="day"
+                                                Classes.today="{Binding IsToday}"
+                                                CornerRadius="18" Padding="16"
+                                                BorderThickness="1.5"
+                                                Background="{StaticResource SurfaceBrush}"
+                                                BoxShadow="{StaticResource Elevation1}">
+                                            <Grid RowDefinitions="Auto,*,Auto">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <StackPanel Spacing="1">
+                                                        <TextBlock Classes="display" FontSize="23" Text="{Binding DayName}" />
+                                                        <TextBlock Classes="label" Text="{Binding DateLabel}" />
+                                                    </StackPanel>
+                                                    <c:WeatherGlyph Grid.Column="1" Kind="{Binding Sky}"
+                                                                    Width="40" Height="40" VerticalAlignment="Top" />
+                                                </Grid>
+                                                <StackPanel Grid.Row="1" Spacing="10" Margin="0,12" VerticalAlignment="Center">
+                                                    <Border HorizontalAlignment="Left"
+                                                            CornerRadius="100" Padding="11,4"
+                                                            Background="{Binding Tier, Converter={x:Static ui:Looks.TierSoft}}">
+                                                        <TextBlock FontSize="13" FontWeight="SemiBold"
+                                                                   Text="{Binding TierName}"
+                                                                   Foreground="{Binding Tier, Converter={x:Static ui:Looks.TierInk}}" />
+                                                    </Border>
+                                                    <c:DropletMeter Level="{Binding MoistureLevel}"
+                                                                    DropHeight="18" HorizontalAlignment="Left" />
+                                                </StackPanel>
+                                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                                                    <TextBlock FontSize="13" VerticalAlignment="Center"
+                                                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                                                               Text="{Binding Temperatures}" />
+                                                    <Path Grid.Column="1"
+                                                          Data="{x:Static ui:Icons.Flip}"
+                                                          Fill="{StaticResource OutlineBrush}"
+                                                          Width="15" Height="15" Stretch="Uniform" />
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </c:FlipCard.Front>
+                                    <c:FlipCard.Back>
+                                        <Border CornerRadius="18" Padding="16"
+                                                Background="{Binding Tier, Converter={x:Static ui:Looks.TierSoft}}"
+                                                BoxShadow="{StaticResource Elevation1}">
+                                            <Grid RowDefinitions="Auto,*,Auto">
+                                                <TextBlock Classes="display" FontSize="22"
+                                                           Text="{Binding TierName}"
+                                                           Foreground="{Binding Tier, Converter={x:Static ui:Looks.TierInk}}" />
+                                                <TextBlock Grid.Row="1" Classes="hand" FontSize="21"
+                                                           TextWrapping="Wrap" VerticalAlignment="Center"
+                                                           Margin="0,8"
+                                                           Text="{Binding Note}"
+                                                           Foreground="{Binding Tier, Converter={x:Static ui:Looks.TierInk}}" />
+                                                <TextBlock Grid.Row="2" FontSize="12" LineHeight="17" TextWrapping="Wrap"
+                                                           Text="{Binding LightLine}"
+                                                           Foreground="{Binding Tier, Converter={x:Static ui:Looks.TierInk}}" />
+                                            </Grid>
+                                        </Border>
+                                    </c:FlipCard.Back>
+                                </c:FlipCard>
+                            </DataTemplate>
+                            <DataTemplate DataType="vm:TipTileViewModel">
+                                <Border Margin="6" MinHeight="198"
+                                        CornerRadius="6,18,18,18" Padding="16"
+                                        Background="{StaticResource TertiaryContainerBrush}"
+                                        RenderTransform="rotate(-1.2deg)">
+                                    <Grid RowDefinitions="Auto,*">
+                                        <TextBlock Classes="label"
+                                                   Foreground="{StaticResource OnTertiaryContainerBrush}"
+                                                   Text="TIP OF THE WEEK" />
+                                        <TextBlock Grid.Row="1" Classes="hand" FontSize="22"
+                                                   TextWrapping="Wrap" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource OnTertiaryContainerBrush}"
+                                                   Text="{Binding Tip}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.DataTemplates>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Compact footer -->
+                <Border BorderBrush="{StaticResource OutlineVariantBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="0,16,0,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                            <TextBlock Classes="display" FontSize="17" Text="Windowsill" />
+                            <TextBlock Classes="body" FontSize="12.5" LineHeight="18"
+                                       Text="Weather and daylight from Open-Meteo. Headlines and tips are dealt fresh on every visit." />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Theme="{StaticResource MaterialButton}"
+                                Classes="tonal"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                Command="{Binding ShuffleCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Data="{x:Static ui:Icons.Shuffle}"
+                                      Fill="{StaticResource OnSecondaryContainerBrush}"
+                                      Width="16" Height="16" Stretch="Uniform" />
+                                <TextBlock Text="Shuffle" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- City search: an in-view overlay, not a window -->
+        <Panel x:Name="LocationOverlay" IsVisible="{Binding IsLocationOpen}">
+            <Button Theme="{StaticResource MaterialButton}"
+                    Classes="scrim"
+                    Focusable="False"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Command="{Binding CloseLocationCommand}" />
+
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <Border MaxWidth="440"
+                        Margin="16,72,16,16"
+                        VerticalAlignment="Top"
+                        Padding="22"
+                        CornerRadius="28"
+                        Background="{StaticResource SurfaceBrush}"
+                        BoxShadow="{StaticResource Elevation3}">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="display" FontSize="25" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Text="Where do your plants live?" />
+                            <Button Grid.Column="1"
+                                    Theme="{StaticResource MaterialButton}"
+                                    Classes="icon"
+                                    VerticalAlignment="Top"
+                                    Command="{Binding CloseLocationCommand}">
+                                <Path Data="{x:Static ui:Icons.Close}"
+                                      Fill="{StaticResource OnSurfaceVariantBrush}"
+                                      Width="16" Height="16" Stretch="Uniform" />
+                            </Button>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Data="{x:Static ui:Icons.Pin}"
+                                  Fill="{StaticResource PrimaryBrush}"
+                                  Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" />
+                            <TextBlock Classes="body" VerticalAlignment="Center">
+                                <Run Text="{Binding LocationName}" FontWeight="SemiBold" />
+                                <Run Text=" " />
+                                <Run Text="{Binding LocationDetail}" />
+                            </TextBlock>
+                        </StackPanel>
+
+                        <TextBox x:Name="SearchBox"
+                                 Classes="search"
+                                 Text="{Binding Query}"
+                                 PlaceholderText="Search for a city"
+                                 FontSize="15"
+                                 Padding="14,11"
+                                 CornerRadius="12" />
+
+                        <ProgressBar IsIndeterminate="True"
+                                     IsVisible="{Binding IsSearching}"
+                                     Height="3" MinHeight="3"
+                                     Foreground="{StaticResource PrimaryBrush}"
+                                     Background="{StaticResource SurfaceContainerHighBrush}" />
+
+                        <TextBlock Classes="body"
+                                   IsVisible="{Binding HasSearchHint}"
+                                   Text="{Binding SearchHint}" />
+
+                        <ScrollViewer MaxHeight="236" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Matches}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PlaceChoiceViewModel">
+                                        <Button Theme="{StaticResource MaterialButton}"
+                                                Classes="row"
+                                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).PickPlaceCommand}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" FontSize="12.5"
+                                                           Foreground="{StaticResource OnSurfaceVariantBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Button Theme="{StaticResource MaterialButton}"
+                                Classes="tonal"
+                                HorizontalAlignment="Left"
+                                Command="{Binding UseMyLocationCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Data="{x:Static ui:Icons.Locate}"
+                                      Fill="{StaticResource OnSecondaryContainerBrush}"
+                                      Width="16" Height="16" Stretch="Uniform" />
+                                <TextBlock Text="Use my location" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Panel>
+    </Panel>
+</UserControl>

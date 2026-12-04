@@ -1,0 +1,196 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Material 3 colour roles, built around a terracotta seed on a cream surface. -->
+    <Color x:Key="PrimaryColor">#9C4A2F</Color>
+    <Color x:Key="OnPrimaryColor">#FFFFFF</Color>
+    <Color x:Key="PrimaryContainerColor">#FFDBCF</Color>
+    <Color x:Key="OnPrimaryContainerColor">#3A0B00</Color>
+    <Color x:Key="SecondaryColor">#55764A</Color>
+    <Color x:Key="SecondaryContainerColor">#DDE8CF</Color>
+    <Color x:Key="OnSecondaryContainerColor">#1E3315</Color>
+    <Color x:Key="TertiaryContainerColor">#FBE3B4</Color>
+    <Color x:Key="OnTertiaryContainerColor">#4A3000</Color>
+    <Color x:Key="BackgroundColor">#FBF3E7</Color>
+    <Color x:Key="SurfaceColor">#FFFAF2</Color>
+    <Color x:Key="SurfaceContainerColor">#F6EADA</Color>
+    <Color x:Key="SurfaceContainerHighColor">#EFDFCB</Color>
+    <Color x:Key="OnSurfaceColor">#231917</Color>
+    <Color x:Key="OnSurfaceVariantColor">#53433E</Color>
+    <Color x:Key="OutlineColor">#85736B</Color>
+    <Color x:Key="OutlineVariantColor">#D8C2B8</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
+    <SolidColorBrush x:Key="OnPrimaryBrush" Color="{StaticResource OnPrimaryColor}" />
+    <SolidColorBrush x:Key="PrimaryContainerBrush" Color="{StaticResource PrimaryContainerColor}" />
+    <SolidColorBrush x:Key="OnPrimaryContainerBrush" Color="{StaticResource OnPrimaryContainerColor}" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource SecondaryColor}" />
+    <SolidColorBrush x:Key="SecondaryContainerBrush" Color="{StaticResource SecondaryContainerColor}" />
+    <SolidColorBrush x:Key="OnSecondaryContainerBrush" Color="{StaticResource OnSecondaryContainerColor}" />
+    <SolidColorBrush x:Key="TertiaryContainerBrush" Color="{StaticResource TertiaryContainerColor}" />
+    <SolidColorBrush x:Key="OnTertiaryContainerBrush" Color="{StaticResource OnTertiaryContainerColor}" />
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="SurfaceContainerBrush" Color="{StaticResource SurfaceContainerColor}" />
+    <SolidColorBrush x:Key="SurfaceContainerHighBrush" Color="{StaticResource SurfaceContainerHighColor}" />
+    <SolidColorBrush x:Key="OnSurfaceBrush" Color="{StaticResource OnSurfaceColor}" />
+    <SolidColorBrush x:Key="OnSurfaceVariantBrush" Color="{StaticResource OnSurfaceVariantColor}" />
+    <SolidColorBrush x:Key="OutlineBrush" Color="{StaticResource OutlineColor}" />
+    <SolidColorBrush x:Key="OutlineVariantBrush" Color="{StaticResource OutlineVariantColor}" />
+    <SolidColorBrush x:Key="ScrimBrush" Color="#231917" Opacity="0.45" />
+    <SolidColorBrush x:Key="TwineBrush" Color="#A07C5B" />
+
+    <!-- Type: a serif for display, Inter for body, a handwritten face for tips. -->
+    <FontFamily x:Key="DisplayFont">avares://Windowsill/Assets/Fonts#DM Serif Display</FontFamily>
+    <FontFamily x:Key="HandFont">avares://Windowsill/Assets/Fonts#Patrick Hand</FontFamily>
+    <FontFamily x:Key="BodyFont">fonts:Inter#Inter</FontFamily>
+
+    <!-- Elevation, as warm-tinted shadows. -->
+    <BoxShadows x:Key="Elevation1">0 1 2 0 #1F5C3A2A, 0 3 10 0 #145C3A2A</BoxShadows>
+    <BoxShadows x:Key="Elevation2">0 2 6 0 #1F5C3A2A, 0 10 28 0 #1A5C3A2A</BoxShadows>
+    <BoxShadows x:Key="Elevation3">0 4 10 0 #295C3A2A, 0 18 44 0 #295C3A2A</BoxShadows>
+
+    <!-- Material button: one template with a state layer, variants chosen by class. -->
+    <ControlTheme x:Key="MaterialButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="100" />
+        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                    <Border x:Name="StateLayer"
+                            Background="{TemplateBinding Foreground}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0">
+                        <Border.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                            </Transitions>
+                        </Border.Transitions>
+                    </Border>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#StateLayer">
+            <Setter Property="Opacity" Value="0.08" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#StateLayer">
+            <Setter Property="Opacity" Value="0.16" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+
+        <Style Selector="^.filled">
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource OnPrimaryBrush}" />
+        </Style>
+        <Style Selector="^.tonal">
+            <Setter Property="Background" Value="{StaticResource SecondaryContainerBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource OnSecondaryContainerBrush}" />
+        </Style>
+        <Style Selector="^.outlined">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource OutlineVariantBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+        </Style>
+        <Style Selector="^.chip">
+            <Setter Property="BorderBrush" Value="{StaticResource OutlineBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="^.chip.selected">
+            <Setter Property="Background" Value="{StaticResource SecondaryContainerBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SecondaryContainerBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource OnSecondaryContainerBrush}" />
+        </Style>
+        <Style Selector="^.row">
+            <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^.icon">
+            <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+            <Setter Property="Padding" Value="8" />
+        </Style>
+        <Style Selector="^.scrim">
+            <Setter Property="Background" Value="{StaticResource ScrimBrush}" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^.scrim /template/ Border#StateLayer">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Material checkbox. -->
+    <ControlTheme x:Key="MaterialCheck" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" Background="{TemplateBinding Background}">
+                    <Border x:Name="Box"
+                            Width="20" Height="20"
+                            Margin="0,1,0,0"
+                            VerticalAlignment="Top"
+                            CornerRadius="5"
+                            BorderThickness="2"
+                            BorderBrush="{StaticResource OutlineBrush}">
+                        <Path x:Name="Tick"
+                              Width="16" Height="16"
+                              Data="M3,8.5 L6.5,12 L13,4.5"
+                              Stroke="{StaticResource OnPrimaryBrush}"
+                              StrokeThickness="2.2"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              Opacity="0" />
+                    </Border>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Grid.Column="1"
+                                      Margin="10,0,0,0"
+                                      VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#Box">
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+        </Style>
+        <Style Selector="^:checked /template/ Border#Box">
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+        </Style>
+        <Style Selector="^:checked /template/ Path#Tick">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
