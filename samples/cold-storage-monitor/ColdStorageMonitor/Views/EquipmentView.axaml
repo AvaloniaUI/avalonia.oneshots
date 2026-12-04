@@ -1,0 +1,291 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ColdStorageMonitor.ViewModels"
+             xmlns:p="using:ColdStorageMonitor.Presentation"
+             x:Class="ColdStorageMonitor.Views.EquipmentView"
+             x:DataType="vm:EquipmentViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="EquipmentRoot" Margin="12" Spacing="12"
+                    Container.Name="equipment" Container.Sizing="Width">
+            <StackPanel.Styles>
+                <Style Selector="UniformGrid.kpi-grid">
+                    <Setter Property="Columns" Value="2" />
+                </Style>
+                <Style Selector="UniformGrid.cmp-grid">
+                    <Setter Property="Columns" Value="1" />
+                </Style>
+                <Style Selector="UniformGrid.door-grid">
+                    <Setter Property="Columns" Value="2" />
+                </Style>
+                <Style Selector="CartesianChart.power">
+                    <Setter Property="Height" Value="230" />
+                </Style>
+                <ContainerQuery Name="equipment" Query="min-width:620">
+                    <Style Selector="UniformGrid.kpi-grid">
+                        <Setter Property="Columns" Value="4" />
+                    </Style>
+                    <Style Selector="UniformGrid.cmp-grid">
+                        <Setter Property="Columns" Value="2" />
+                    </Style>
+                    <Style Selector="UniformGrid.door-grid">
+                        <Setter Property="Columns" Value="3" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="equipment" Query="min-width:980">
+                    <Style Selector="UniformGrid.cmp-grid">
+                        <Setter Property="Columns" Value="3" />
+                    </Style>
+                    <Style Selector="UniformGrid.door-grid">
+                        <Setter Property="Columns" Value="6" />
+                    </Style>
+                    <Style Selector="CartesianChart.power">
+                        <Setter Property="Height" Value="280" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="equipment" Query="min-width:1500">
+                    <Style Selector="UniformGrid.cmp-grid">
+                        <Setter Property="Columns" Value="5" />
+                    </Style>
+                </ContainerQuery>
+            </StackPanel.Styles>
+
+            <!-- Plant summary -->
+            <UniformGrid Classes="kpi-grid" Margin="-4">
+                <Border Classes="panel" Margin="4">
+                    <StackPanel Spacing="3">
+                        <TextBlock Classes="eyebrow" Text="SITE POWER" />
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Classes="kpi" Text="{Binding TotalPowerText}" />
+                            <TextBlock Classes="sub" Text="kW" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                        </StackPanel>
+                        <TextBlock Classes="dim num" Text="{Binding PeakPowerText}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="panel" Margin="4">
+                    <StackPanel Spacing="3">
+                        <TextBlock Classes="eyebrow" Text="COMPRESSORS ON" />
+                        <TextBlock Classes="kpi" Text="{Binding RunningText}" />
+                        <TextBlock Classes="dim" Text="Idle units hold at setpoint" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="panel" Margin="4">
+                    <StackPanel Spacing="3">
+                        <TextBlock Classes="eyebrow" Text="FLEET HEALTH" />
+                        <TextBlock Classes="kpi" Text="{Binding FleetHealthText}" />
+                        <TextBlock Classes="dim" Text="Mean health score" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="panel" Margin="4">
+                    <StackPanel Spacing="3">
+                        <TextBlock Classes="eyebrow" Text="DOCK DOORS OPEN" />
+                        <TextBlock Classes="kpi" Text="{Binding DoorsOpenText}" />
+                        <TextBlock Classes="dim" Text="Flagged after 45 s open" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Power draw -->
+            <Border Classes="panel">
+                <StackPanel Spacing="8">
+                    <WrapPanel ItemSpacing="14" LineSpacing="4">
+                        <TextBlock Classes="eyebrow" Text="POWER DRAW, LAST 4 MIN (kW)" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Rectangle Width="10" Height="10" Fill="{StaticResource AmberSoft}"
+                                       Stroke="{StaticResource Amber}" StrokeThickness="1" VerticalAlignment="Center" />
+                            <TextBlock Classes="dim" Text="Site total" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Rectangle Width="14" Height="2" Fill="{StaticResource Accent}" VerticalAlignment="Center" />
+                            <TextBlock Classes="dim" Text="{Binding SelectedCompressor.Id}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Rectangle Width="14" Height="2" Fill="{StaticResource Red}" VerticalAlignment="Center" />
+                            <TextBlock Classes="dim" Text="{Binding DemandLimitText}" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <CartesianChart x:Name="PowerChart" Classes="power" IsAnimationEnabled="False"
+                                    LabelForeground="{StaticResource TextMid}"
+                                    AxisBrush="{StaticResource LineStrong}"
+                                    GridLineBrush="{StaticResource ChartGrid}">
+                        <CartesianChart.HorizontalAxis>
+                            <DateTimeAxis DateFormat="HH:mm:ss" MajorStep="1" MajorStepUnit="Minute" LabelFontSize="11" />
+                        </CartesianChart.HorizontalAxis>
+                        <CartesianChart.VerticalAxis>
+                            <NumericalAxis Minimum="0" Maximum="{Binding PowerAxisMaximum}" LabelFontSize="11" />
+                        </CartesianChart.VerticalAxis>
+                        <CartesianChart.Series>
+                            <AreaSeries Title="Site total"
+                                        ItemsSource="{Binding PowerHistory}"
+                                        CategoryPath="Time"
+                                        ValuePath="Value"
+                                        Stroke="{StaticResource Amber}"
+                                        StrokeThickness="1.6"
+                                        Fill="{StaticResource AmberSoft}" />
+                            <LineSeries Title="Selected compressor"
+                                        ItemsSource="{Binding SelectedCompressor.PowerHistory}"
+                                        CategoryPath="Time"
+                                        ValuePath="Value"
+                                        Stroke="{StaticResource Accent}"
+                                        StrokeThickness="2" />
+                        </CartesianChart.Series>
+                        <CartesianChart.Annotations>
+                            <LineAnnotation Value="{Binding DemandLimitKw}"
+                                            Stroke="{StaticResource Red}" StrokeThickness="1.2"
+                                            Foreground="{StaticResource Red}" FontSize="10.5"
+                                            Label="{Binding DemandLimitText}">
+                                <LineAnnotation.DashStyle>
+                                    <DashStyle Dashes="5,4" />
+                                </LineAnnotation.DashStyle>
+                            </LineAnnotation>
+                        </CartesianChart.Annotations>
+                    </CartesianChart>
+                </StackPanel>
+            </Border>
+
+            <!-- Compressors -->
+            <StackPanel Spacing="8">
+                <TextBlock Classes="eyebrow" Text="COMPRESSORS  ·  SELECT ONE TO PLOT ITS POWER DRAW" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Compressors}" Margin="-4">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Classes="cmp-grid" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CompressorViewModel">
+                            <Button Classes="card" Classes.selected="{Binding IsSelected}" Margin="4"
+                                    BorderBrush="{Binding Priority, Converter={x:Static p:PriorityConverters.CardBorder}}"
+                                    Command="{Binding $parent[ItemsControl].((vm:EquipmentViewModel)DataContext).SelectCompressorCommand}"
+                                    CommandParameter="{Binding}">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Classes="tag" Text="{Binding Id}" />
+                                            <TextBlock Classes="dim" Text="{Binding Model}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Classes="badge" VerticalAlignment="Top">
+                                            <Border.Background>
+                                                <MultiBinding Converter="{x:Static p:EquipmentConverters.CompressorFill}">
+                                                    <Binding Path="Status" />
+                                                    <Binding Path="Priority" />
+                                                </MultiBinding>
+                                            </Border.Background>
+                                            <TextBlock Text="{Binding StatusText}">
+                                                <TextBlock.Foreground>
+                                                    <MultiBinding Converter="{x:Static p:EquipmentConverters.CompressorText}">
+                                                        <Binding Path="Status" />
+                                                        <Binding Path="Priority" />
+                                                    </MultiBinding>
+                                                </TextBlock.Foreground>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                        <TextBlock Classes="dim" Text="Health" VerticalAlignment="Center" />
+                                        <ProgressBar Grid.Column="1" Classes="meter" Minimum="0" Maximum="100"
+                                                     Value="{Binding Health}" VerticalAlignment="Center"
+                                                     Foreground="{Binding Priority, Converter={x:Static p:PriorityConverters.Meter}}" />
+                                        <TextBlock Grid.Column="2" Classes="sub num" Text="{Binding HealthText}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <SparklineChart Height="34" SparklineType="Area" ShowMinMax="False" StrokeThickness="1.4"
+                                                    IsAnimationEnabled="False" IsTooltipEnabled="False"
+                                                    IsHitTestVisible="False"
+                                                    ItemsSource="{Binding PowerSpark}"
+                                                    LineBrush="{StaticResource Amber}"
+                                                    AreaFill="{StaticResource AmberSoft}" />
+
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,6,6">
+                                            <TextBlock Classes="dim" Text="Load" />
+                                            <TextBlock Classes="metric" Text="{Binding LoadText}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,6">
+                                            <TextBlock Classes="dim" Text="Power" />
+                                            <TextBlock Classes="metric" Text="{Binding PowerText}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,6,6">
+                                            <TextBlock Classes="dim" Text="Suction" />
+                                            <TextBlock Classes="metric" Text="{Binding SuctionText}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,6">
+                                            <TextBlock Classes="dim" Text="Discharge" />
+                                            <TextBlock Classes="metric" Text="{Binding DischargeText}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,6,6">
+                                            <TextBlock Classes="dim" Text="Discharge temp" />
+                                            <TextBlock Classes="metric" Text="{Binding DischargeTempText}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,6">
+                                            <TextBlock Classes="dim" Text="Oil pressure" />
+                                            <TextBlock Classes="metric" Text="{Binding OilText}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,6,0">
+                                            <TextBlock Classes="dim" Text="Vibration" />
+                                            <TextBlock Classes="metric" Text="{Binding VibrationText}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Classes="dim" Text="Run hours" />
+                                            <TextBlock Classes="metric" Text="{Binding RunHoursText}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+
+                                    <TextBlock Classes="dim num" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding ServesText}" /><Run Text="  ·  " /><Run Text="{Binding RatedText}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Dock doors -->
+            <StackPanel Spacing="8">
+                <TextBlock Classes="eyebrow" Text="DOCK DOORS" />
+                <ItemsControl ItemsSource="{Binding Doors}" Margin="-4">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Classes="door-grid" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DockDoorViewModel">
+                            <Border Classes="panel" Margin="4" Padding="12,10"
+                                    BorderBrush="{Binding Priority, Converter={x:Static p:PriorityConverters.CardBorder}}">
+                                <StackPanel Spacing="5">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <TextBlock Classes="tag" Text="{Binding Id}" VerticalAlignment="Center" />
+                                        <Border Grid.Column="1" Classes="badge">
+                                            <Border.Background>
+                                                <MultiBinding Converter="{x:Static p:EquipmentConverters.DoorFill}">
+                                                    <Binding Path="IsOpen" />
+                                                    <Binding Path="Priority" />
+                                                </MultiBinding>
+                                            </Border.Background>
+                                            <TextBlock Text="{Binding StateText}">
+                                                <TextBlock.Foreground>
+                                                    <MultiBinding Converter="{x:Static p:EquipmentConverters.DoorText}">
+                                                        <Binding Path="IsOpen" />
+                                                        <Binding Path="Priority" />
+                                                    </MultiBinding>
+                                                </TextBlock.Foreground>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock Classes="sub num" Text="{Binding OpenText}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="dim num" Text="{Binding TrailerText}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="dim" Text="{Binding LaneText}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

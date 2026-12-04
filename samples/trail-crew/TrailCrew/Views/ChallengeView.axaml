@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TrailCrew.ViewModels"
+             x:Class="TrailCrew.Views.ChallengeView"
+             x:DataType="vm:ChallengeViewModel">
+
+    <Panel Container.Name="challenge" Container.Sizing="Width">
+        <Panel.Styles>
+            <Style Selector="UniformGrid.stats">
+                <Setter Property="Columns" Value="2" />
+            </Style>
+            <!-- Stacked by default: both panes span the two columns -->
+            <Style Selector="Border#LeaderPane">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Border#PassportPane">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Margin" Value="0,16,0,0" />
+            </Style>
+            <ContainerQuery Name="challenge" Query="min-width:640">
+                <Style Selector="UniformGrid.stats">
+                    <Setter Property="Columns" Value="4" />
+                </Style>
+                <Style Selector="TextBlock.total">
+                    <Setter Property="FontSize" Value="64" />
+                </Style>
+            </ContainerQuery>
+            <ContainerQuery Name="challenge" Query="min-width:880">
+                <Style Selector="Border#LeaderPane">
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                </Style>
+                <Style Selector="Border#PassportPane">
+                    <Setter Property="Grid.Row" Value="0" />
+                    <Setter Property="Grid.Column" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                    <Setter Property="Margin" Value="16,0,0,0" />
+                </Style>
+                <Style Selector="StackPanel.page">
+                    <Setter Property="Margin" Value="28,26,28,32" />
+                </Style>
+            </ContainerQuery>
+        </Panel.Styles>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Classes="page">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="h1" Text="{DynamicResource L_ChTitle}" />
+                    <TextBlock Classes="muted" Text="{DynamicResource L_ChSubtitle}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Club progress -->
+                <Border CornerRadius="20" Padding="20" BorderBrush="#4000E6C3" BorderThickness="1" ClipToBounds="True">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Color="#0E3F3A" Offset="0" />
+                            <GradientStop Color="#111821" Offset="0.6" />
+                            <GradientStop Color="#33260C" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel Spacing="10">
+                        <WrapPanel>
+                            <TextBlock Classes="eyebrow" Foreground="{StaticResource TealBrush}" Text="{DynamicResource L_ClubTotal}"
+                                       Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <Border Classes="pill" Background="{StaticResource AmberSoftBrush}">
+                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource AmberBrush}" />
+                            </Border>
+                        </WrapPanel>
+                        <WrapPanel>
+                            <TextBlock Classes="total" Text="{Binding ClubKmText}" FontSize="48" FontWeight="Black"
+                                       LetterSpacing="-1.5" Margin="0,0,10,0" />
+                            <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding GoalText}" Classes="muted" FontSize="15" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <ProgressBar Classes="meter" Height="12" MinHeight="12" CornerRadius="6" VerticalAlignment="Center"
+                                         Value="{Binding ClubValue}" Maximum="{Binding GoalValue}" />
+                            <TextBlock Grid.Column="1" Text="{Binding PercentText}" FontWeight="Bold" FontSize="15"
+                                       Foreground="{StaticResource TealBrush}" Margin="12,0,0,0" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <UniformGrid Classes="stats" Margin="0,0,-10,-10">
+                    <Border Classes="card" Margin="0,0,10,10" Padding="14,12">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_YourDistance}" />
+                            <TextBlock Classes="num" Foreground="{StaticResource TealBrush}" Text="{Binding MyKmText}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" Margin="0,0,10,10" Padding="14,12">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_YourRank}" />
+                            <TextBlock Classes="num" Text="{Binding MyRankText}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" Margin="0,0,10,10" Padding="14,12">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_TrailsLogged}" />
+                            <TextBlock Classes="num" Text="{Binding TrailsText}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" Margin="0,0,10,10" Padding="14,12">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_DaysLeft}" />
+                            <TextBlock Classes="num" Foreground="{StaticResource AmberBrush}" Text="{Binding DaysLeftText}" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+
+                    <!-- Leaderboard -->
+                    <Border x:Name="LeaderPane" Classes="card" VerticalAlignment="Top" Padding="0,16,0,8" ClipToBounds="True">
+                        <StackPanel>
+                            <TextBlock Classes="h2" Text="{DynamicResource L_Leaderboard}" Margin="16,0,16,10" />
+                            <ItemsControl ItemsSource="{Binding Leaders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LeaderVm">
+                                        <Border Background="{Binding RowBackground}" Padding="16,8">
+                                            <Grid ColumnDefinitions="24,Auto,*,Auto">
+                                                <TextBlock Text="{Binding Rank}" FontWeight="ExtraBold" FontSize="13"
+                                                           Foreground="{Binding RankBrush}" VerticalAlignment="Center" />
+                                                <Border Grid.Column="1" Classes="avatar" Background="{Binding AvatarBrush}">
+                                                    <TextBlock Text="{Binding Initials}" />
+                                                </Border>
+                                                <StackPanel Grid.Column="2" Margin="12,0,12,0" Spacing="6" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <ProgressBar Classes="meter" Height="5" MinHeight="5" Foreground="{Binding BarBrush}"
+                                                                 Value="{Binding Km}" Maximum="{Binding Top}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="3" Text="{Binding KmText}" FontWeight="Bold" FontSize="13"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Trail passport -->
+                    <Border x:Name="PassportPane" Classes="card" VerticalAlignment="Top" Padding="16,16,16,6">
+                        <StackPanel>
+                            <TextBlock Classes="h2" Text="{DynamicResource L_Passport}" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_PassportHint}" TextWrapping="Wrap"
+                                       Margin="0,3,0,10" />
+                            <ItemsControl ItemsSource="{Binding Trails}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TrailVm">
+                                        <Border BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,1,0,0" Padding="0,11">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Spacing="5">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" />
+                                                    <WrapPanel>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,12,3">
+                                                            <Path Classes="icon" Data="{StaticResource IconRun}" Width="12" Height="12" />
+                                                            <TextBlock Classes="muted" FontSize="12.5" Text="{Binding DistanceText}" />
+                                                        </StackPanel>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,12,3">
+                                                            <Path Classes="icon" Data="{StaticResource IconClimb}" Width="12" Height="12" />
+                                                            <TextBlock Classes="muted" FontSize="12.5" Text="{Binding ElevationText}" />
+                                                        </StackPanel>
+                                                        <Border Classes="pill" Background="{Binding DifficultyBg}" Padding="8,2" Margin="0,0,0,3">
+                                                            <TextBlock Text="{Binding DifficultyText}" Foreground="{Binding DifficultyFg}" />
+                                                        </Border>
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Classes="rsvp go" Classes.sel="{Binding IsLogged}" MinWidth="104"
+                                                        Padding="12,8" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                        HorizontalAlignment="Right" Command="{Binding ToggleCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <Path Classes="icon" Data="{StaticResource IconCheck}" Width="12" Height="12"
+                                                              IsVisible="{Binding IsLogged}" />
+                                                        <TextBlock Text="{Binding ButtonText}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

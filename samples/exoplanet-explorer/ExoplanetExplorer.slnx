@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ExoplanetExplorer.Browser/ExoplanetExplorer.Browser.csproj" />
+  <Project Path="ExoplanetExplorer.Desktop/ExoplanetExplorer.Desktop.csproj" />
+  <Project Path="ExoplanetExplorer/ExoplanetExplorer.csproj" />
+</Solution>

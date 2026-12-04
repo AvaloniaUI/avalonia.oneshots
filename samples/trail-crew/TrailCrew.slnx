@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TrailCrew.Browser/TrailCrew.Browser.csproj" />
+  <Project Path="TrailCrew.Desktop/TrailCrew.Desktop.csproj" />
+  <Project Path="TrailCrew/TrailCrew.csproj" />
+</Solution>

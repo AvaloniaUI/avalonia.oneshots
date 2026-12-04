@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:ColdStorageMonitor.Views"
+        x:Class="ColdStorageMonitor.Views.MainWindow"
+        Icon="/Assets/avalonia-logo.ico"
+        Width="1440" Height="900"
+        Background="{StaticResource Bg0}"
+        Title="Cold Storage Monitor · Northgate DC">
+    <views:MainView />
+</Window>

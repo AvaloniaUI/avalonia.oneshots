@@ -1,0 +1,48 @@
+/* HTML styles for the splash screen */
+html, body, #out {
+    height: 100%;
+    background: #08090a;
+}
+
+.avalonia-splash {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background: #08090a;
+    color: #7e868d;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    pointer-events: none;
+}
+
+.splash-box {
+    text-align: center;
+    letter-spacing: 0.14em;
+    font-size: 11px;
+}
+
+.splash-mark {
+    color: #eef1f3;
+    font-size: 15px;
+    letter-spacing: 0.3em;
+}
+
+.splash-line {
+    width: 180px;
+    height: 1px;
+    margin: 14px auto;
+    background: #00d8ff;
+}
+
+.splash-note {
+    margin-top: 8px;
+    color: #ffb000;
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

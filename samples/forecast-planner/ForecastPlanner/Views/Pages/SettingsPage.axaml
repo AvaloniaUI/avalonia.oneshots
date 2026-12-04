@@ -1,0 +1,77 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ForecastPlanner.ViewModels"
+             xmlns:c="using:ForecastPlanner.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ForecastPlanner.Views.Pages.SettingsPage"
+             x:DataType="vm:MainViewModel"
+             Background="Transparent"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollViewer>
+        <StackPanel Classes="page" MaxWidth="760">
+
+            <c:AcrylicSurface Classes="enter">
+                <StackPanel Spacing="14">
+                    <TextBlock Classes="title" Text="Units" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Fahrenheit" />
+                            <TextBlock Classes="caption" Text="Show temperatures in °F instead of °C."
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseFahrenheit}"
+                                      OnContent="" OffContent="" MinWidth="0" Width="44"
+                                      AutomationProperties.Name="Fahrenheit" />
+                    </Grid>
+                    <Border Classes="divider" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="24-hour clock" />
+                            <TextBlock Classes="caption" Text="Turn off for am and pm." TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Use24Hour}"
+                                      OnContent="" OffContent="" MinWidth="0" Width="44"
+                                      AutomationProperties.Name="24-hour clock" />
+                    </Grid>
+                    <Border Classes="divider" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Wind speed" />
+                        <ComboBox ItemsSource="{Binding WindUnitChoices}" SelectedIndex="{Binding WindUnitIndex}"
+                                  MinWidth="220" AutomationProperties.Name="Wind speed unit" />
+                    </StackPanel>
+                </StackPanel>
+            </c:AcrylicSurface>
+
+            <c:AcrylicSurface Classes="enter d1">
+                <StackPanel Spacing="14">
+                    <TextBlock Classes="title" Text="Appearance" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Theme" />
+                        <ComboBox ItemsSource="{Binding ThemeChoices}" SelectedIndex="{Binding ThemeIndex}"
+                                  MinWidth="220" AutomationProperties.Name="Theme" />
+                    </StackPanel>
+                    <Border Classes="divider" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Reduce motion" />
+                            <TextBlock Classes="caption" TextWrapping="Wrap"
+                                       Text="Holds the weather icons still and turns off page, card and chart animation." />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReduceMotion}"
+                                      OnContent="" OffContent="" MinWidth="0" Width="44"
+                                      AutomationProperties.Name="Reduce motion" />
+                    </Grid>
+                </StackPanel>
+            </c:AcrylicSurface>
+
+            <c:AcrylicSurface Classes="enter d2">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="title" Text="About this forecast" />
+                    <TextBlock Classes="sub" TextWrapping="Wrap"
+                               Text="Fairweather is a sample app. Its forecast is simulated on your device from each city's climate, the season and the time of day, so it works offline and needs no account. Do not plan real travel around it." />
+                </StackPanel>
+            </c:AcrylicSurface>
+
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

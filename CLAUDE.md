@@ -48,7 +48,7 @@ dotnet new avalonia.xplat -n <AppName> -o samples/<sample-name> -rvl
 
 - Use **Avalonia 12.2.1**, or the latest stable release if nuget.org has a newer one (pass `-av <version>`). Never a prerelease. All `Avalonia.*` core packages in a sample share one version.
 - Keep the template defaults: Central Package Management, CommunityToolkit.Mvvm, compiled bindings. **Do not pass `-cpm false`** and do not add a `Directory.Build.props` inside a sample. Either one hides the root `Directory.Build.props` and the licence key with it.
-- Delete the `.Android` and `.iOS` projects, their `.slnx` entries and their `PackageVersion` lines, unless the prompt asks for mobile.
+- Delete the `.Android` and `.iOS` projects, their `.slnx` entries and their `PackageVersion` lines, **even when the prompt names Android, iOS or mobile**. This repo ships the browser build, with the desktop head for tooling. No sample builds a mobile head, and a missing mobile workload is never a blocker. When a prompt names a mobile target, cover it with the phone-sized layout of the browser build (section 8) and say in the sample README's `Notes` that no mobile head was built.
 - Delete the template's own `.gitignore`; the root one covers the repo.
 
 ## 5. Required MCP servers

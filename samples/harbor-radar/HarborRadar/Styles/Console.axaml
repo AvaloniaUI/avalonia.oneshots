@@ -1,0 +1,153 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Text -->
+    <Style Selector="TextBlock.cap">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="LetterSpacing" Value="0.9" />
+        <Setter Property="Foreground" Value="{DynamicResource PhMid}" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.num">
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.readout">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.unit">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="LetterSpacing" Value="0.8" />
+        <Setter Property="Foreground" Value="{DynamicResource PhMid}" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Margin" Value="3,0,0,3" />
+    </Style>
+
+    <!-- Buttons: an outline that fills when it is the active choice -->
+    <Style Selector="Button.console">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource PhBright}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PhDim}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="MinWidth" Value="36" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="Transparent"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      Content="{TemplateBinding Content}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="Center"
+                                      VerticalContentAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.console:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PhGhost}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PhMid}" />
+    </Style>
+    <Style Selector="Button.console:pressed">
+        <Setter Property="Background" Value="{DynamicResource PhFaint}" />
+    </Style>
+    <Style Selector="Button.console:disabled">
+        <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="Button.console.on">
+        <Setter Property="Background" Value="{DynamicResource PhBright}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PhBright}" />
+        <Setter Property="Foreground" Value="{DynamicResource ScreenBg}" />
+    </Style>
+    <Style Selector="Button.console.bare">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- Badges -->
+    <Style Selector="Border.badge">
+        <Setter Property="BorderBrush" Value="{DynamicResource PhDim}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="7,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge > TextBlock">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource PhBright}" />
+    </Style>
+    <Style Selector="Border.badge.sos">
+        <Setter Property="Background" Value="{DynamicResource PhBright}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PhBright}" />
+    </Style>
+    <Style Selector="Border.badge.sos > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource ScreenBg}" />
+    </Style>
+
+    <!-- Anything in distress flashes -->
+    <Style Selector=":is(Control).flash">
+        <Style.Animations>
+            <Animation Duration="0:0:0.9" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="55%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="60%">
+                    <Setter Property="Opacity" Value="0.25" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0.25" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- Contact list -->
+    <Style Selector="ListBox.contacts">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBox.contacts ListBoxItem">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{DynamicResource PhGhost}"
+                        BorderThickness="0,0,0,1">
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="Transparent"
+                                      Foreground="{DynamicResource PhBright}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ListBox.contacts ListBoxItem:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PhGhost}" />
+    </Style>
+    <Style Selector="ListBox.contacts ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource PhFaint}" />
+    </Style>
+</Styles>

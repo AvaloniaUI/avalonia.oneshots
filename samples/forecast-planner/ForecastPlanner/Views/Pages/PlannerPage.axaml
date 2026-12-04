@@ -1,0 +1,191 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ForecastPlanner.ViewModels"
+             xmlns:c="using:ForecastPlanner.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ForecastPlanner.Views.Pages.PlannerPage"
+             x:DataType="vm:MainViewModel"
+             Background="Transparent"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollViewer>
+        <StackPanel Classes="page">
+
+            <c:AcrylicSurface Classes="enter" Padding="12,12,12,4">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding PlanDays}" Margin="0,0,0,10">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PlanDay">
+                                <Button Theme="{StaticResource BareButton}" Classes="chip"
+                                        Classes.selected="{Binding IsSelected}" MinWidth="104"
+                                        Command="{Binding SelectCommand}" CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Classes="strong" Text="{Binding ShortName}" />
+                                            <TextBlock FontSize="12" Opacity="0.8" Text="{Binding Progress}" />
+                                        </StackPanel>
+                                        <c:WeatherIcon Grid.Column="1" Width="30" Height="30" Animate="False"
+                                                       Condition="{Binding Condition}" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </c:AcrylicSurface>
+
+            <c:SplitPanel>
+                <c:AcrylicSurface Classes="enter d1">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="h1" Text="{Binding SelectedPlanDay.Name}" />
+                                <TextBlock Classes="sub" Text="{Binding SelectedPlanDay.DateLabel}" />
+                                <TextBlock Classes="sub" TextWrapping="Wrap">
+                                    <Run Text="{Binding SelectedPlanDay.ConditionText}" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding SelectedPlanDay.High}" />
+                                    <Run Text=" / " />
+                                    <Run Text="{Binding SelectedPlanDay.Low}" />
+                                    <Run Text=" · rain " />
+                                    <Run Text="{Binding SelectedPlanDay.Rain}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <c:WeatherIcon Grid.Column="1" Width="64" Height="64" VerticalAlignment="Top"
+                                           Condition="{Binding SelectedPlanDay.Condition}" />
+                        </Grid>
+
+                        <Border Classes="inset">
+                            <StackPanel Spacing="8">
+                                <TextBox Text="{Binding NewTaskTitle}" PlaceholderText="Add something to do"
+                                         AutomationProperties.Name="New task" />
+                                <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                                    <ComboBox ItemsSource="{Binding HourChoices}"
+                                              SelectedIndex="{Binding NewTaskHourIndex}"
+                                              HorizontalAlignment="Stretch" MaxDropDownHeight="260"
+                                              AutomationProperties.Name="Time" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding KindChoices}"
+                                              SelectedIndex="{Binding NewTaskKindIndex}"
+                                              HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="Kind of task" />
+                                    <Button Grid.Column="2" Theme="{StaticResource BareButton}" Classes="accent"
+                                            Command="{Binding AddTaskCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <c:LineIcon Width="15" Height="15" StrokeThickness="2.2"
+                                                        VerticalAlignment="Center"
+                                                        Data="{x:Static c:Icons.Plus}" />
+                                            <TextBlock Text="Add" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding SelectedPlanDay.Tasks}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PlanTask">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto"
+                                          ColumnSpacing="8" Margin="0,6">
+                                        <ToggleButton Theme="{StaticResource CheckCircle}"
+                                                      IsChecked="{Binding IsDone}" VerticalAlignment="Top"
+                                                      AutomationProperties.Name="Done" />
+                                        <c:WeatherIcon Grid.Column="1" Width="32" Height="32" Animate="False"
+                                                       VerticalAlignment="Top" Margin="0,2,0,0"
+                                                       Condition="{Binding Condition}" IsNight="{Binding IsNight}" />
+                                        <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Classes="strong" Classes.done="{Binding IsDone}"
+                                                       Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="caption" TextWrapping="Wrap">
+                                                <Run Text="{Binding TimeLabel}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding KindLabel}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding TempLabel}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Button Grid.Column="3" Theme="{StaticResource BareButton}" Classes="icon"
+                                                VerticalAlignment="Top"
+                                                Command="{Binding RemoveCommand}" CommandParameter="{Binding}"
+                                                ToolTip.Tip="Remove" AutomationProperties.Name="Remove task">
+                                            <c:LineIcon Classes="soft" Width="17" Height="17"
+                                                        Data="{x:Static c:Icons.Trash}" />
+                                        </Button>
+                                        <WrapPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2"
+                                                   Margin="0,6,0,0">
+                                            <Border Classes="badge" Margin="0,0,8,4" HorizontalAlignment="Left"
+                                                    Classes.good="{Binding IsGood}" Classes.fair="{Binding IsFair}"
+                                                    Classes.poor="{Binding IsPoor}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <Panel Classes="dot live"
+                                                           Classes.good="{Binding IsGood}"
+                                                           Classes.fair="{Binding IsFair}"
+                                                           Classes.poor="{Binding IsPoor}">
+                                                        <Ellipse Classes="ring" />
+                                                        <Ellipse />
+                                                    </Panel>
+                                                    <TextBlock Text="{Binding StatusText}" />
+                                                </StackPanel>
+                                            </Border>
+                                            <TextBlock Classes="sub" Text="{Binding Advice}" TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" Margin="0,0,0,4" />
+                                        </WrapPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Classes="sub" IsVisible="{Binding SelectedPlanDay.IsEmpty}" TextWrapping="Wrap"
+                                   Text="Nothing planned yet. Add a task above and it is checked against the forecast for its hour." />
+                    </StackPanel>
+                </c:AcrylicSurface>
+
+                <c:AcrylicSurface Classes="enter d2">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <c:LineIcon Classes="accent" Data="{x:Static c:Icons.Sparkle}"
+                                        VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="title" Text="Best times to be outside"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding BestWindows}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="12" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WindowItem">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                        <c:WeatherIcon Width="32" Height="32" Animate="False"
+                                                       VerticalAlignment="Center"
+                                                       Condition="{Binding Condition}" IsNight="{Binding IsNight}" />
+                                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Classes="strong" Text="{Binding Range}" />
+                                            <TextBlock Classes="caption" Text="{Binding Detail}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Classes="badge"
+                                                Classes.good="{Binding IsGood}" Classes.fair="{Binding IsFair}"
+                                                Classes.poor="{Binding IsPoor}">
+                                            <TextBlock Text="{Binding RatingText}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </c:AcrylicSurface>
+            </c:SplitPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

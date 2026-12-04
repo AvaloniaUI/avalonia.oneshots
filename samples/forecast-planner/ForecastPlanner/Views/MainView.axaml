@@ -1,0 +1,277 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ForecastPlanner.ViewModels"
+             xmlns:m="using:ForecastPlanner.Models"
+             xmlns:c="using:ForecastPlanner.Controls"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="ForecastPlanner.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <!-- The app draws its own bar, so the drawer page's built-in one is switched off. -->
+        <Style Selector="DrawerPage#Drawer /template/ Border#PART_TopBar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="DrawerPage#Drawer /template/ ToggleButton#PART_CompactPaneToggle">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Base (narrow) layout. The container queries below widen it. -->
+        <Style Selector="AutoCompleteBox.search">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="6" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style Selector="TextBlock.statusText">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).wideOnly">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="c|WeatherIcon.hero">
+            <Setter Property="Width" Value="96" />
+            <Setter Property="Height" Value="96" />
+        </Style>
+
+        <!-- Below the drawer breakpoint the pane floats over the page, so it needs a denser tint to stay readable. -->
+        <ContainerQuery Name="root" Query="max-width:899">
+            <Style Selector="c|AcrylicSurface.pane">
+                <Setter Property="Background" Value="{DynamicResource PaneOverlayTint}" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="root" Query="min-width:560">
+            <Style Selector=":is(Control).wideOnly">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="c|CardGrid.cards">
+                <Setter Property="Columns" Value="2" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="root" Query="min-width:720">
+            <Style Selector="AutoCompleteBox.search">
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.Column" Value="2" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Margin" Value="0,0,6,0" />
+                <Setter Property="Width" Value="250" />
+            </Style>
+            <Style Selector="TextBlock.statusText">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="StackPanel.page">
+                <Setter Property="Margin" Value="20,16,20,28" />
+            </Style>
+            <Style Selector="c|CardGrid.tiles">
+                <Setter Property="Columns" Value="3" />
+            </Style>
+            <Style Selector="c|AcrylicSurface.bar">
+                <Setter Property="Margin" Value="20,16,20,0" />
+            </Style>
+            <Style Selector="c|WeatherIcon.hero">
+                <Setter Property="Width" Value="128" />
+                <Setter Property="Height" Value="128" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="root" Query="min-width:1100">
+            <Style Selector="c|CardGrid.cards">
+                <Setter Property="Columns" Value="3" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="root" Query="min-width:1240">
+            <Style Selector="c|SplitPanel">
+                <Setter Property="IsStacked" Value="False" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Panel x:Name="Root" Container.Name="root" Container.Sizing="Width"
+           Classes.motion="{Binding !ReduceMotion}"
+           TextElement.Foreground="{DynamicResource TextPrimary}">
+
+        <c:SkyBackdrop Condition="{Binding CurrentCondition}" IsNight="{Binding IsNight}" />
+
+        <DrawerPage x:Name="Drawer"
+                    Background="Transparent"
+                    DrawerBackground="Transparent"
+                    BackdropBrush="{DynamicResource BackdropBrush}"
+                    DrawerLength="272"
+                    DrawerBreakpointLength="900"
+                    DrawerLayoutBehavior="Split"
+                    IsOpen="True">
+
+            <DrawerPage.Drawer>
+                <c:AcrylicSurface Classes="pane">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="18,20,18,14">
+                            <c:WeatherIcon Width="36" Height="36"
+                                           Condition="{Binding CurrentCondition}" IsNight="{Binding IsNight}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Classes="title" Text="Fairweather" />
+                                <TextBlock Classes="caption" Text="Forecast and daily planner" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl ItemsSource="{Binding NavItems}" Margin="10,4">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:NavItem">
+                                        <StackPanel Spacing="2" Margin="0,0,0,2">
+                                            <Button Theme="{StaticResource BareButton}" Classes="nav"
+                                                    Classes.selected="{Binding IsSelected}"
+                                                    Classes.within="{Binding HasSelectedChild}"
+                                                    Command="{Binding Command}" CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,10,0">
+                                                    <Border Classes="mark" />
+                                                    <c:LineIcon Classes="navIcon" Margin="14,0,12,0"
+                                                                VerticalAlignment="Center" Data="{Binding Icon}" />
+                                                    <TextBlock Grid.Column="1" Classes="navText" Text="{Binding Title}"
+                                                               VerticalAlignment="Center" />
+                                                    <c:LineIcon Grid.Column="2" Classes="chevron soft"
+                                                                Classes.open="{Binding IsExpanded}"
+                                                                Width="16" Height="16" VerticalAlignment="Center"
+                                                                IsVisible="{Binding IsGroup}"
+                                                                Data="{x:Static c:Icons.ChevronDown}" />
+                                                </Grid>
+                                            </Button>
+                                            <ItemsControl Classes="subnav" ItemsSource="{Binding Children}"
+                                                          IsVisible="{Binding IsExpanded}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:NavItem">
+                                                        <Button Theme="{StaticResource BareButton}" Classes="nav"
+                                                                Margin="0,0,0,2"
+                                                                Classes.selected="{Binding IsSelected}"
+                                                                Command="{Binding Command}" CommandParameter="{Binding}">
+                                                            <Grid ColumnDefinitions="Auto,*">
+                                                                <Border Classes="mark" />
+                                                                <c:LineIcon Classes="navIcon" Margin="34,0,12,0"
+                                                                            Width="18" Height="18"
+                                                                            VerticalAlignment="Center"
+                                                                            Data="{Binding Icon}" />
+                                                                <TextBlock Grid.Column="1" Classes="navText"
+                                                                           Text="{Binding Title}"
+                                                                           VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Border Grid.Row="2" Classes="inset" Margin="12,8,12,14">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="strong" Text="{Binding LocationTitle}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="caption" Text="{Binding ConditionText}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding CurrentTemp}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </c:AcrylicSurface>
+            </DrawerPage.Drawer>
+
+            <DrawerPage.Content>
+                <!-- The drawer page presents its content through a template, which would make the content its
+                     own data context; the binding puts the view model back. -->
+                <ContentPage Background="Transparent" DataContext="{Binding #Root.DataContext}">
+                <Grid RowDefinitions="Auto,*">
+                    <c:AcrylicSurface Classes="bar" Margin="12,12,12,0">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+                            <Panel>
+                                <Button Theme="{StaticResource BareButton}" Classes="icon" Click="OnMenuClick"
+                                        IsVisible="{Binding !IsDetailOpen}"
+                                        ToolTip.Tip="Navigation" AutomationProperties.Name="Navigation">
+                                    <c:LineIcon Data="{x:Static c:Icons.Menu}" />
+                                </Button>
+                                <Button Theme="{StaticResource BareButton}" Classes="icon" Click="OnBackClick"
+                                        IsVisible="{Binding IsDetailOpen}"
+                                        ToolTip.Tip="Back" AutomationProperties.Name="Back">
+                                    <c:LineIcon Data="{x:Static c:Icons.Back}" />
+                                </Button>
+                            </Panel>
+
+                            <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
+                                <TextBlock Classes="title" Text="{Binding BarTitle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding LocationTitle}" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding LocationSubtitle}" />
+                                </TextBlock>
+                            </StackPanel>
+
+                            <AutoCompleteBox x:Name="Search" Classes="search"
+                                             ItemsSource="{Binding AllCities}"
+                                             PlaceholderText="Search for a city"
+                                             FilterMode="Custom"
+                                             MinimumPrefixLength="1"
+                                             MaxDropDownHeight="320"
+                                             VerticalAlignment="Center"
+                                             AutomationProperties.Name="Search for a city">
+                                <AutoCompleteBox.InnerLeftContent>
+                                    <c:LineIcon Classes="soft" Width="16" Height="16" Margin="10,0,0,0"
+                                                Data="{x:Static c:Icons.Search}" />
+                                </AutoCompleteBox.InnerLeftContent>
+                                <AutoCompleteBox.ItemTemplate>
+                                    <DataTemplate x:DataType="m:City">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3">
+                                            <c:LineIcon Classes="accent" Width="16" Height="16"
+                                                        VerticalAlignment="Center" Data="{x:Static c:Icons.Pin}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Classes="caption" Text="{Binding Subtitle}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </AutoCompleteBox.ItemTemplate>
+                            </AutoCompleteBox>
+
+                            <Border Grid.Column="3" Classes="badge" Margin="4,0" ToolTip.Tip="{Binding StatusText}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Panel Classes="dot live good" Classes.busy="{Binding IsRefreshing}">
+                                        <Ellipse Classes="ring" />
+                                        <Ellipse />
+                                    </Panel>
+                                    <TextBlock Classes="statusText" Text="{Binding StatusText}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Button Grid.Column="4" Theme="{StaticResource BareButton}" Classes="icon"
+                                    Command="{Binding RefreshCommand}"
+                                    ToolTip.Tip="Refresh" AutomationProperties.Name="Refresh">
+                                <c:LineIcon Classes.spin="{Binding IsRefreshing}" Data="{x:Static c:Icons.Refresh}" />
+                            </Button>
+
+                            <Button Grid.Column="5" Theme="{StaticResource BareButton}" Classes="icon"
+                                    Command="{Binding ToggleThemeCommand}"
+                                    ToolTip.Tip="Switch theme" AutomationProperties.Name="Switch theme">
+                                <Panel>
+                                    <c:LineIcon Data="{x:Static c:Icons.Moon}" IsVisible="{Binding !IsDarkActive}" />
+                                    <c:LineIcon Data="{x:Static c:Icons.Sun}" IsVisible="{Binding IsDarkActive}" />
+                                </Panel>
+                            </Button>
+                        </Grid>
+                    </c:AcrylicSurface>
+
+                    <NavigationPage x:Name="Nav" Grid.Row="1" Background="Transparent" />
+                </Grid>
+                </ContentPage>
+            </DrawerPage.Content>
+        </DrawerPage>
+    </Panel>
+</UserControl>

@@ -1,0 +1,85 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ForecastPlanner.ViewModels"
+             xmlns:c="using:ForecastPlanner.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ForecastPlanner.Views.Pages.PlacesPage"
+             x:DataType="vm:MainViewModel"
+             Background="Transparent"
+             NavigationPage.HasNavigationBar="False">
+    <ScrollViewer>
+        <StackPanel Classes="page">
+
+            <c:AcrylicSurface Classes="enter">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="title" Text="Saved places" />
+                    <TextBlock Classes="sub" TextWrapping="Wrap"
+                               Text="Find a city with the search box in the bar, then keep it here. Pick a place to switch the whole app to it." />
+                    <Button Theme="{StaticResource BareButton}" Classes="pill"
+                            Command="{Binding SaveCurrentPlaceCommand}"
+                            IsEnabled="{Binding !IsCurrentSaved}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:LineIcon Width="15" Height="15" StrokeThickness="2"
+                                        Data="{x:Static c:Icons.Star}" />
+                            <TextBlock Text="{Binding SavePlaceLabel}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </c:AcrylicSurface>
+
+            <ItemsControl ItemsSource="{Binding Places}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <c:CardGrid Classes="cards" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlaceItem">
+                        <Panel>
+                            <Button Theme="{StaticResource BareButton}" Classes="card"
+                                    Command="{Binding SelectCommand}" CommandParameter="{Binding}">
+                                <c:AcrylicSurface Classes="tile enter d1">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Classes="title" Text="{Binding City.Name}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="caption" Text="{Binding City.Subtitle}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <c:WeatherIcon Grid.Column="1" Width="46" Height="46" Animate="False"
+                                                           Condition="{Binding Condition}"
+                                                           IsNight="{Binding IsNight}" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding Temp}" FontSize="34" FontWeight="Light" />
+                                        <TextBlock Classes="sub" Text="{Binding Summary}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="caption" Text="{Binding HighLow}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" Height="24">
+                                            <c:LineIcon Classes="soft" Width="14" Height="14"
+                                                        VerticalAlignment="Center"
+                                                        Data="{x:Static c:Icons.Clock}" />
+                                            <TextBlock Classes="caption" Text="{Binding LocalTime}"
+                                                       VerticalAlignment="Center" />
+                                            <Border Classes="badge good" IsVisible="{Binding IsCurrent}">
+                                                <TextBlock Text="Showing now" />
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </c:AcrylicSurface>
+                            </Button>
+                            <Button Theme="{StaticResource BareButton}" Classes="icon"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,8"
+                                    Command="{Binding RemoveCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="Remove" AutomationProperties.Name="Remove place">
+                                <c:LineIcon Classes="soft" Width="17" Height="17"
+                                            Data="{x:Static c:Icons.Trash}" />
+                            </Button>
+                        </Panel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

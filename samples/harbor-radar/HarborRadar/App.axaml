@@ -1,0 +1,23 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HarborRadar.App"
+             RequestedThemeVariant="Dark">
+
+    <!-- The green phosphor, so the first frame has colours. PhosphorTheme replaces these at run time. -->
+    <Application.Resources>
+        <Color x:Key="PhosphorColor">#4CFF7A</Color>
+        <Color x:Key="ScreenColor">#030B06</Color>
+        <SolidColorBrush x:Key="PhBright" Color="#4CFF7A" />
+        <SolidColorBrush x:Key="PhMid" Color="#A84CFF7A" />
+        <SolidColorBrush x:Key="PhDim" Color="#614CFF7A" />
+        <SolidColorBrush x:Key="PhFaint" Color="#2B4CFF7A" />
+        <SolidColorBrush x:Key="PhGhost" Color="#144CFF7A" />
+        <SolidColorBrush x:Key="ScreenBg" Color="#030B06" />
+        <SolidColorBrush x:Key="PanelBg" Color="#07150C" />
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://HarborRadar/Styles/Console.axaml" />
+    </Application.Styles>
+</Application>

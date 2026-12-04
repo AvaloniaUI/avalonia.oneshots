@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="HarborRadar.Browser/HarborRadar.Browser.csproj" />
+  <Project Path="HarborRadar.Desktop/HarborRadar.Desktop.csproj" />
+  <Project Path="HarborRadar/HarborRadar.csproj" />
+</Solution>

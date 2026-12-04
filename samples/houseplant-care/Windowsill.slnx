@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Windowsill.Browser/Windowsill.Browser.csproj" />
+  <Project Path="Windowsill.Desktop/Windowsill.Desktop.csproj" />
+  <Project Path="Windowsill/Windowsill.csproj" />
+</Solution>

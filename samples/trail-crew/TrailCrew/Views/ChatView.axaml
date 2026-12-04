@@ -1,0 +1,164 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TrailCrew.ViewModels"
+             x:Class="TrailCrew.Views.ChatView"
+             x:DataType="vm:ChatViewModel">
+
+    <!-- Narrow: channels are a strip of chips above the messages. Wide: a channel column on the left. -->
+    <Panel Container.Name="chat" Container.Sizing="Width">
+        <Panel.Styles>
+            <Style Selector="Border#ChannelsPane">
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                <Setter Property="Padding" Value="14,10" />
+            </Style>
+            <Style Selector="Border#MessagesPane">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Border#ComposerPane">
+                <Setter Property="Grid.Row" Value="2" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="StackPanel.channels">
+                <Setter Property="Orientation" Value="Horizontal" />
+            </Style>
+            <Style Selector="TextBlock.wideOnly">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+
+            <ContainerQuery Name="chat" Query="min-width:720">
+                <Style Selector="Border#ChannelsPane">
+                    <Setter Property="Grid.RowSpan" Value="3" />
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                    <Setter Property="Width" Value="240" />
+                    <Setter Property="BorderThickness" Value="0,0,1,0" />
+                    <Setter Property="Padding" Value="18,26,18,18" />
+                </Style>
+                <Style Selector="Border#MessagesPane">
+                    <Setter Property="Grid.Column" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                </Style>
+                <Style Selector="Border#ComposerPane">
+                    <Setter Property="Grid.Column" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                </Style>
+                <Style Selector="StackPanel.channels">
+                    <Setter Property="Orientation" Value="Vertical" />
+                </Style>
+                <Style Selector="TextBlock.wideOnly">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </ContainerQuery>
+        </Panel.Styles>
+
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,*,Auto">
+
+            <Border x:Name="ChannelsPane" BorderBrush="{StaticResource StrokeBrush}">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="h1 wideOnly" FontSize="24" Text="{DynamicResource L_ChatTitle}" />
+                    <TextBlock Classes="eyebrow wideOnly" Text="{DynamicResource L_Channels}" Margin="0,8,0,0" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Channels}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Classes="channels" Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChannelVm">
+                                    <Button Classes="chip" Classes.active="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            <Border Grid.Column="1" Classes="badge" Margin="8,0,0,0" IsVisible="{Binding HasUnread}">
+                                                <TextBlock Text="{Binding Unread}" />
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="MessagesPane">
+                <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Messages}" Margin="16,14,16,6">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MessageVm">
+                                <Panel Margin="0,6">
+                                    <!-- Activity note from the cloud -->
+                                    <Border IsVisible="{Binding IsSystem}" HorizontalAlignment="Center"
+                                            Background="{StaticResource Surface2Brush}" CornerRadius="12" Padding="12,5">
+                                        <TextBlock Text="{Binding Text}" Classes="muted" FontSize="12" TextWrapping="Wrap"
+                                                   TextAlignment="Center" />
+                                    </Border>
+
+                                    <!-- Another member -->
+                                    <Grid IsVisible="{Binding IsOther}" ColumnDefinitions="Auto,*" HorizontalAlignment="Left" MaxWidth="600">
+                                        <Border Classes="avatar" Background="{Binding AvatarBrush}" VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding Initials}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="4">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding AuthorName}" FontWeight="Bold" FontSize="12.5" />
+                                                <TextBlock Text="{Binding TimeText}" FontSize="11.5" Foreground="{StaticResource DimBrush}"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource StrokeBrush}"
+                                                    BorderThickness="1" CornerRadius="4,14,14,14" Padding="12,9" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="20" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Me -->
+                                    <StackPanel IsVisible="{Binding IsMine}" HorizontalAlignment="Right" MaxWidth="600" Spacing="4"
+                                                Margin="44,0,0,0">
+                                        <Border Background="{StaticResource TealBrush}" CornerRadius="14,4,14,14" Padding="12,9"
+                                                HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="20"
+                                                       Foreground="{StaticResource InkBrush}" FontWeight="Medium" />
+                                        </Border>
+                                        <TextBlock Text="{Binding StateText}" FontSize="11.5" Foreground="{StaticResource DimBrush}"
+                                                   HorizontalAlignment="Right" />
+                                    </StackPanel>
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+            <Border x:Name="ComposerPane" Padding="16,6,16,14">
+                <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding IsTyping}">
+                        <Ellipse Classes="pulse" Width="7" Height="7" Fill="{StaticResource TealBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding TypingText}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Text="{Binding Draft}" PlaceholderText="{DynamicResource L_MessageHint}"
+                                 CornerRadius="12" Padding="14,10" MinHeight="42" VerticalContentAlignment="Center">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding SendCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                        <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" MinHeight="42" CornerRadius="12"
+                                Command="{Binding SendCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Classes="icon" Data="{StaticResource IconSend}" />
+                                <TextBlock Text="{DynamicResource L_Send}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Panel>
+</UserControl>

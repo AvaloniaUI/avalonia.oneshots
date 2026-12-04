@@ -1,0 +1,499 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SpatialGallery.ViewModels"
+             xmlns:c="using:SpatialGallery.Controls"
+             x:Class="SpatialGallery.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Foreground="{StaticResource TextPrimary}"
+             FontSize="13">
+
+    <!--
+        One view. The gallery canvas fills it and everything else floats over it as glass.
+        The base styles are the narrow (phone) layout; the min-width query turns the bottom
+        sheet into a side panel and hides the top bar.
+    -->
+    <Panel x:Name="Root"
+           Background="#06070B"
+           Container.Name="root"
+           Container.Sizing="Width">
+        <Panel.Styles>
+            <Style Selector="TextBlock.eyebrow">
+                <Setter Property="FontSize" Value="10.5" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="LetterSpacing" Value="1.3" />
+                <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+            </Style>
+
+            <Style Selector="Border.field">
+                <Setter Property="Background" Value="#17FFFFFF" />
+                <Setter Property="BorderBrush" Value="#26FFFFFF" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="MinHeight" Value="40" />
+            </Style>
+
+            <Style Selector="Border.tag">
+                <Setter Property="Background" Value="#1AFFFFFF" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="9,4" />
+                <Setter Property="Margin" Value="0,0,6,6" />
+            </Style>
+            <Style Selector="Border.tag TextBlock">
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+
+            <Style Selector="Border.pill">
+                <Setter Property="Background" Value="#A608090F" />
+                <Setter Property="BorderBrush" Value="#26FFFFFF" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+            </Style>
+
+            <!-- The search box borrows the field's surface, so its own chrome is switched off. -->
+            <Style Selector="TextBox.bare">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="0,0,6,0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                <Setter Property="CaretBrush" Value="{StaticResource TextPrimary}" />
+                <Setter Property="PlaceholderForeground" Value="{StaticResource TextMuted}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+            <Style Selector="TextBox.bare:pointerover /template/ Border#PART_BorderElement">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+            <Style Selector="TextBox.bare:focus /template/ Border#PART_BorderElement">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+
+            <!-- Narrow layout (base) -->
+            <Style Selector="c|GalleryCanvas">
+                <Setter Property="ViewPadding" Value="0,68,0,244" />
+            </Style>
+            <Style Selector="c|GlassCard.topbar">
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Margin" Value="10" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="Padding" Value="12,8" />
+            </Style>
+            <Style Selector="c|GlassCard.panel">
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+                <Setter Property="Margin" Value="10" />
+                <Setter Property="MaxHeight" Value="470" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="c|GlassCard.panel.open">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="c|GlassCard.detail">
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+                <Setter Property="Margin" Value="10" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+            <Style Selector="Border.stats">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Margin" Value="0,74,12,0" />
+            </Style>
+            <Style Selector="Border.caption">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+                <Setter Property="Margin" Value="12,0,12,18" />
+            </Style>
+            <Style Selector="StackPanel.empty">
+                <Setter Property="Margin" Value="24,0" />
+            </Style>
+            <Style Selector=":is(Control).wideOnly">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+
+            <!-- Wide layout -->
+            <ContainerQuery Name="root" Query="min-width:760">
+                <Style Selector="c|GalleryCanvas">
+                    <Setter Property="ViewPadding" Value="368,0,0,0" />
+                    <Setter Property="DetailCorner" Value="384,290" />
+                </Style>
+                <Style Selector="c|GlassCard.topbar">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="c|GlassCard.panel">
+                    <Setter Property="Width" Value="328" />
+                    <Setter Property="HorizontalAlignment" Value="Left" />
+                    <Setter Property="VerticalAlignment" Value="Top" />
+                    <Setter Property="Margin" Value="20" />
+                    <Setter Property="MaxHeight" Value="100000" />
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="c|GlassCard.detail">
+                    <Setter Property="Width" Value="344" />
+                    <Setter Property="HorizontalAlignment" Value="Right" />
+                    <Setter Property="Margin" Value="20" />
+                </Style>
+                <Style Selector="Border.stats">
+                    <Setter Property="Margin" Value="20" />
+                </Style>
+                <Style Selector="Border.caption">
+                    <Setter Property="Margin" Value="368,0,20,26" />
+                </Style>
+                <Style Selector="StackPanel.empty">
+                    <Setter Property="Margin" Value="368,0,20,0" />
+                </Style>
+                <Style Selector=":is(Control).wideOnly">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector=":is(Control).sheetOnly">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+            </ContainerQuery>
+        </Panel.Styles>
+
+        <!-- The space itself -->
+        <c:GalleryCanvas x:Name="Gallery"
+                         Session="{Binding Session}" />
+
+        <!-- Shown when the filters leave nothing to look at -->
+        <StackPanel Classes="empty"
+                    IsVisible="{Binding !HasMatches}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10">
+            <TextBlock Text="Nothing out here"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="No photo matches that search and collection."
+                       Foreground="{StaticResource TextSecondary}"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       MaxWidth="280" />
+            <Button Theme="{StaticResource GlassButton}"
+                    Classes="primary"
+                    Content="Clear filters"
+                    Command="{Binding ClearFiltersCommand}"
+                    HorizontalAlignment="Center"
+                    Margin="0,6,0,0" />
+        </StackPanel>
+
+        <!-- Frame rate, loaded chunks and cached images -->
+        <Border Classes="pill stats">
+            <TextBlock Text="{Binding Stats}"
+                       FontSize="11.5"
+                       Foreground="{StaticResource TextSecondary}" />
+        </Border>
+
+        <!-- Name of the photo under the pointer -->
+        <Border Classes="pill caption"
+                IsVisible="{Binding ShowCaption}">
+            <TextBlock Text="{Binding HoverCaption}"
+                       FontSize="12.5"
+                       TextTrimming="CharacterEllipsis" />
+        </Border>
+
+        <!-- Top bar: narrow layout only -->
+        <c:GlassCard Classes="topbar">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Panel Width="24" Height="24" VerticalAlignment="Center">
+                    <Border Width="13" Height="16" CornerRadius="3" Background="#55FFFFFF"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" />
+                    <Border Width="13" Height="16" CornerRadius="3" Background="#99FFFFFF"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5,4,0,0" />
+                    <Border Width="13" Height="16" CornerRadius="3" Background="#FFFFFF"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,8,0,0" />
+                </Panel>
+                <StackPanel Grid.Column="1" Margin="11,0,8,0" VerticalAlignment="Center">
+                    <TextBlock Text="Deepfield" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding MatchSummary}"
+                               FontSize="11"
+                               Foreground="{StaticResource TextMuted}"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="2"
+                        Theme="{StaticResource GlassButton}"
+                        Classes="icon"
+                        Classes.active="{Binding IsSheetOpen}"
+                        Command="{Binding ToggleSheetCommand}"
+                        ToolTip.Tip="Search and filters">
+                    <PathIcon Data="{StaticResource IconFilters}" Width="16" Height="16" />
+                </Button>
+                <Button Grid.Column="3"
+                        Theme="{StaticResource GlassButton}"
+                        Classes="icon"
+                        Margin="6,0,0,0"
+                        Command="{Binding ResetViewCommand}"
+                        ToolTip.Tip="Reset view">
+                    <PathIcon Data="{StaticResource IconReset}" Width="16" Height="16" />
+                </Button>
+            </Grid>
+        </c:GlassCard>
+
+        <!-- Search, collections, clusters, reset: side panel when wide, bottom sheet when narrow -->
+        <c:GlassCard Classes="panel"
+                     Classes.open="{Binding IsSheetOpen}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="18" Spacing="16">
+
+                    <StackPanel Classes="wideOnly" Orientation="Horizontal" Spacing="12">
+                        <Panel Width="28" Height="28" VerticalAlignment="Center">
+                            <Border Width="15" Height="19" CornerRadius="3.5" Background="#55FFFFFF"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top" />
+                            <Border Width="15" Height="19" CornerRadius="3.5" Background="#99FFFFFF"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,4,0,0" />
+                            <Border Width="15" Height="19" CornerRadius="3.5" Background="#FFFFFF"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,8,0,0" />
+                        </Panel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Deepfield" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="Infinite spatial moodboard"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextMuted}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Classes="sheetOnly" ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Search and filters"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Theme="{StaticResource GlassButton}"
+                                Classes="icon quiet"
+                                Command="{Binding ToggleSheetCommand}"
+                                ToolTip.Tip="Close">
+                            <PathIcon Data="{StaticResource IconClose}" Width="13" Height="13" />
+                        </Button>
+                    </Grid>
+
+                    <Border Classes="field">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <PathIcon Data="{StaticResource IconSearch}"
+                                      Width="15" Height="15"
+                                      Margin="12,0,9,0"
+                                      Foreground="{StaticResource TextMuted}" />
+                            <TextBox x:Name="SearchBox"
+                                     Grid.Column="1"
+                                     Classes="bare"
+                                     Text="{Binding SearchText}"
+                                     PlaceholderText="Photographer, colour or mood" />
+                            <Button Grid.Column="2"
+                                    Theme="{StaticResource GlassButton}"
+                                    Classes="icon quiet"
+                                    Margin="0,0,2,0"
+                                    IsVisible="{Binding HasSearchText}"
+                                    Command="{Binding ClearSearchCommand}"
+                                    ToolTip.Tip="Clear search">
+                                <PathIcon Data="{StaticResource IconClose}" Width="11" Height="11" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="eyebrow" Text="COLLECTIONS" />
+                        <ItemsControl ItemsSource="{Binding Collections}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CollectionChipViewModel">
+                                    <Button Theme="{StaticResource GlassButton}"
+                                            Classes="chip"
+                                            Classes.active="{Binding IsActive}"
+                                            Margin="0,0,6,6"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectCollectionCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{Binding Blurb}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Ellipse Width="8" Height="8"
+                                                     Fill="{Binding Accent}"
+                                                     VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" />
+                                            <TextBlock Text="{Binding Count}" Opacity="0.55" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding MatchSummary}"
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMuted}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="eyebrow" Text="NEARBY CLUSTERS" Margin="0,0,0,2" />
+                        <ItemsControl ItemsSource="{Binding Clusters}"
+                                      IsVisible="{Binding HasClusters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ClusterItemViewModel">
+                                    <Button Theme="{StaticResource GlassButton}"
+                                            Classes="row"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).FlyToClusterCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Ellipse Width="10" Height="10"
+                                                     Margin="2,0,12,0"
+                                                     Fill="{Binding Accent}"
+                                                     VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Spacing="1">
+                                                <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                                                <TextBlock Text="{Binding Subtitle}"
+                                                           FontSize="11.5"
+                                                           Foreground="{StaticResource TextMuted}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Distance}"
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource TextSecondary}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="No cluster nearby holds a match."
+                                   IsVisible="{Binding !HasClusters}"
+                                   Foreground="{StaticResource TextMuted}" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,8,*">
+                        <Button Theme="{StaticResource GlassButton}"
+                                Classes="primary"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding ResetViewCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconReset}" Width="14" Height="14" />
+                                <TextBlock Text="Reset view" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2"
+                                Theme="{StaticResource GlassButton}"
+                                Classes.active="{Binding IsDrifting}"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding ToggleDriftCommand}"
+                                ToolTip.Tip="Cruise slowly forward">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconDrift}" Width="13" Height="13" />
+                                <TextBlock Text="Drift" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Classes="wideOnly"
+                               TextWrapping="Wrap"
+                               FontSize="11.5"
+                               LineHeight="17"
+                               Foreground="{StaticResource TextMuted}"
+                               Text="Drag to pan, scroll or pinch to fly, click a photo to frame it. Arrow keys pan, W and S fly, R resets." />
+                </StackPanel>
+            </ScrollViewer>
+        </c:GlassCard>
+
+        <!-- The framed photo -->
+        <c:GlassCard Classes="detail"
+                     IsVisible="{Binding HasDetail}">
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="eyebrow" Text="PHOTO BY" />
+                        <TextBlock Text="{Binding Detail.Author}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail.Position}"
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMuted}" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Theme="{StaticResource GlassButton}"
+                            Classes="icon quiet"
+                            VerticalAlignment="Top"
+                            Command="{Binding CloseDetailCommand}"
+                            ToolTip.Tip="Close">
+                        <PathIcon Data="{StaticResource IconClose}" Width="13" Height="13" />
+                    </Button>
+                </Grid>
+
+                <WrapPanel Margin="0,0,0,-6">
+                    <Border Classes="tag">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="8" Height="8"
+                                     Fill="{Binding Detail.Accent}"
+                                     VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Detail.CollectionName}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="tag">
+                        <TextBlock Text="{Binding Detail.IdText}" />
+                    </Border>
+                    <Border Classes="tag">
+                        <TextBlock Text="{Binding Detail.SizeText}" />
+                    </Border>
+                    <Border Classes="tag">
+                        <TextBlock Text="{Binding Detail.Orientation}" />
+                    </Border>
+                </WrapPanel>
+
+                <ItemsControl ItemsSource="{Binding Detail.Swatches}"
+                              Margin="0,0,-6,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SwatchViewModel">
+                            <StackPanel Spacing="5" Margin="0,0,6,0">
+                                <Border Height="28"
+                                        CornerRadius="8"
+                                        Background="{Binding Fill}"
+                                        BorderBrush="#33FFFFFF"
+                                        BorderThickness="1" />
+                                <TextBlock Text="{Binding Hex}"
+                                           FontSize="10.5"
+                                           Foreground="{StaticResource TextMuted}"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid ColumnDefinitions="Auto,6,Auto,8,*">
+                    <Button Theme="{StaticResource GlassButton}"
+                            Classes="icon"
+                            Command="{Binding PreviousPhotoCommand}"
+                            ToolTip.Tip="Previous in this cluster">
+                        <PathIcon Data="{StaticResource IconBack}" Width="15" Height="15" />
+                    </Button>
+                    <Button Grid.Column="2"
+                            Theme="{StaticResource GlassButton}"
+                            Classes="icon"
+                            Command="{Binding NextPhotoCommand}"
+                            ToolTip.Tip="Next in this cluster">
+                        <PathIcon Data="{StaticResource IconForward}" Width="15" Height="15" />
+                    </Button>
+                    <Button Grid.Column="4"
+                            Theme="{StaticResource GlassButton}"
+                            Classes="primary"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding OpenOriginalCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconOpen}" Width="13" Height="13" />
+                            <TextBlock Text="Open on Unsplash" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </c:GlassCard>
+    </Panel>
+</UserControl>

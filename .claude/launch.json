@@ -4,7 +4,63 @@
     {
       "name": "flight-dispatch-browser",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "samples/flight-dispatch/FlightDispatch.Browser"],
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "samples/flight-dispatch/FlightDispatch.Browser"
+      ],
+      "port": 5235
+    },
+    {
+      "name": "exoplanet-explorer-browser",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "samples/exoplanet-explorer/ExoplanetExplorer.Browser"
+      ],
+      "port": 5235
+    },
+    {
+      "name": "trail-crew-browser",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "samples/trail-crew/TrailCrew.Browser"
+      ],
+      "port": 5235
+    },
+    {
+      "name": "spatial-gallery-browser",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "samples/spatial-gallery/SpatialGallery.Browser",
+        "--launch-profile",
+        "SpatialGallery.Browser"
+      ],
+      "port": 5266
+    },
+    {
+      "name": "radiology-workstation-browser",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "samples/radiology-workstation/RadiologyWorkstation.Browser"
+      ],
+      "port": 5291
+    },
+    {
+      "name": "forecast-planner-browser",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "samples/forecast-planner/ForecastPlanner.Browser"
+      ],
       "port": 5235
     }
   ]

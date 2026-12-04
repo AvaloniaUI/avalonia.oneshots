@@ -1,0 +1,813 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RadiologyWorkstation.ViewModels"
+             xmlns:c="using:RadiologyWorkstation.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="RadiologyWorkstation.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource CondensedFont}"
+             FontSize="13"
+             Foreground="{StaticResource TextBrush}"
+             Background="{StaticResource AppBg}">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+        <Style Selector="TextBlock.lbl">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="0.6" />
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+        </Style>
+        <Style Selector="TextBlock.head">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.2" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.dim">
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+        </Style>
+        <Style Selector="TextBlock.cyan">
+            <Setter Property="Foreground" Value="{StaticResource CyanBrush}" />
+        </Style>
+
+        <Style Selector="Border.bar">
+            <Setter Property="Background" Value="{StaticResource BarBg}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{StaticResource PanelBg}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+        </Style>
+        <Style Selector="Border.panel-head">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Background" Value="{StaticResource BarBg}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="0,1,0,1" />
+            <Setter Property="Padding" Value="10,0,0,0" />
+        </Style>
+        <Style Selector="Border.sep">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Margin" Value="5,6" />
+            <Setter Property="Background" Value="{StaticResource DividerBrightBrush}" />
+        </Style>
+        <Style Selector="Border.chip">
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrightBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.chip > TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        </Style>
+        <Style Selector="Border.field">
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+            <Setter Property="Padding" Value="10,0" />
+        </Style>
+        <Style Selector="Border.field TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.grip">
+            <Setter Property="Width" Value="5" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="SizeWestEast" />
+        </Style>
+        <Style Selector="Border.grip:pointerover">
+            <Setter Property="Background" Value="{StaticResource DividerBrightBrush}" />
+        </Style>
+        <Style Selector="Border.thumb">
+            <Setter Property="Width" Value="58" />
+            <Setter Property="Height" Value="58" />
+            <Setter Property="Background" Value="Black" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrightBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Button.selected Border.thumb">
+            <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}" />
+        </Style>
+        <Style Selector="TextBlock.ann-label">
+            <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+        </Style>
+        <Style Selector="Grid.done TextBlock.ann-label">
+            <Setter Property="Foreground" Value="{StaticResource GreenBrush}" />
+        </Style>
+        <Style Selector="Grid.selected TextBlock.ann-label">
+            <Setter Property="Foreground" Value="{StaticResource CyanBrush}" />
+        </Style>
+        <Style Selector="Grid.ann-row">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Grid.ann-row.selected">
+            <Setter Property="Background" Value="{StaticResource CyanWashBrush}" />
+        </Style>
+        <Style Selector="Button#FpsCycle">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock#DemoShort">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="7,4" />
+        </Style>
+        <Style Selector="ToolTip">
+            <Setter Property="Background" Value="{StaticResource BarBg}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrightBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        </Style>
+        <Style Selector="ProgressBar">
+            <Setter Property="MinHeight" Value="2" />
+            <Setter Property="Height" Value="2" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource CyanBrush}" />
+            <Setter Property="Background" Value="{StaticResource DividerBrush}" />
+        </Style>
+
+        <!-- Header fields drop out one group at a time as the window narrows. -->
+        <ContainerQuery Name="root" Query="max-width:1580">
+            <Style Selector="Border.h5">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:1400">
+            <Style Selector="Border.h4">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:1170">
+            <Style Selector="Border.h3">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Below 900 the side panels stop taking columns and slide over the workspace instead. -->
+        <ContainerQuery Name="root" Query="max-width:899">
+            <Style Selector="Border#LeftPanel">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="MaxWidth" Value="320" />
+                <Setter Property="ZIndex" Value="20" />
+            </Style>
+            <Style Selector="Border#RightPanel">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="MaxWidth" Value="320" />
+                <Setter Property="ZIndex" Value="20" />
+            </Style>
+            <Style Selector="Grid#Workspace">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+            </Style>
+            <Style Selector="Border.grip">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock#Hint">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="StackPanel#ToolbarPresets">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="StackPanel#FpsGroup">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Button#FpsCycle">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Button.cine-wide">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:830">
+            <Style Selector="Border.h2">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:640">
+            <Style Selector="TextBlock.hl">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock#DemoLong">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock#DemoShort">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Border.field">
+                <Setter Property="Padding" Value="8,0" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:520">
+            <Style Selector="Border.tsep">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Button#MaxButton">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid x:Name="Root" Container.Name="root" Container.Sizing="Width" RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- ============ patient header ============ -->
+        <Border Grid.Row="0" Classes="bar" Height="30" IsVisible="{Binding IsChromeVisible}">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" ClipToBounds="True">
+                    <Border Classes="h2" Padding="12,0" Background="{StaticResource WellBg}">
+                        <TextBlock Text="GRAPHITE RV" FontSize="13" FontWeight="SemiBold" LetterSpacing="1.6"
+                                   Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Classes="field">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl hl" Text="PATIENT" />
+                            <TextBlock Classes="mono" Text="{Binding PatientName}" Foreground="{StaticResource TextBrightBrush}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field h2">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl" Text="ID" />
+                            <TextBlock Classes="mono" Text="{Binding PatientId}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field h3">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl" Text="DOB" />
+                            <TextBlock Classes="mono" Text="{Binding PatientBirth}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field h3">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl" Text="AGE" />
+                            <TextBlock Classes="mono" Text="{Binding PatientAgeSex}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field h2">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl" Text="STUDY" />
+                            <TextBlock Classes="mono" Text="{Binding CurrentStudy.Date}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field h3">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl" Text="ACC" />
+                            <TextBlock Classes="mono" Text="{Binding CurrentStudy.Accession}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl hl" Text="MOD" />
+                            <TextBlock Classes="mono" Text="CT" Foreground="{StaticResource TextBrightBrush}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field h4">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl" Text="EXAM" />
+                            <TextBlock Classes="mono" Text="{Binding CurrentStudy.Description}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field h5">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="lbl" Text="REF" />
+                            <TextBlock Classes="mono" Text="{Binding Referrer}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="field" Padding="0" />
+                </StackPanel>
+                <Border Grid.Column="1" Margin="6,5,8,5" Padding="8,0" BorderThickness="1"
+                        BorderBrush="{StaticResource AmberBrush}"
+                        ToolTip.Tip="Synthetic patient and image data. Demonstration only, not a medical device.">
+                    <Panel VerticalAlignment="Center">
+                        <TextBlock x:Name="DemoLong" Text="DEMONSTRATION &#183; NOT FOR CLINICAL USE" FontSize="11" FontWeight="SemiBold"
+                                   LetterSpacing="0.8" Foreground="{StaticResource AmberBrush}" />
+                        <TextBlock x:Name="DemoShort" Text="DEMO &#183; NOT FOR CLINICAL USE" FontSize="11" FontWeight="SemiBold"
+                                   LetterSpacing="0.5" Foreground="{StaticResource AmberBrush}" />
+                    </Panel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ============ tool bar ============ -->
+        <Border Grid.Row="1" Classes="bar" IsVisible="{Binding IsChromeVisible}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Theme="{StaticResource ToolButton}" Classes.active="{Binding IsLeftPanelOpen}"
+                            Command="{Binding ToggleLeftPanelCommand}" ToolTip.Tip="Study browser  ( [ )">
+                        <c:Icon Data="{StaticResource IconPanelLeft}" />
+                    </Button>
+                    <Border Classes="sep" />
+                </StackPanel>
+
+                <WrapPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetToolCommand}" CommandParameter="Select"
+                            Classes.active="{Binding ActiveTool, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Select}"
+                            ToolTip.Tip="Select and crosshair  (V)">
+                        <c:Icon Data="{StaticResource IconSelect}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetToolCommand}" CommandParameter="Pan"
+                            Classes.active="{Binding ActiveTool, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Pan}"
+                            ToolTip.Tip="Pan  (P, or middle drag)">
+                        <c:Icon Data="{StaticResource IconPan}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetToolCommand}" CommandParameter="Zoom"
+                            Classes.active="{Binding ActiveTool, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Zoom}"
+                            ToolTip.Tip="Zoom  (Z, or Ctrl + wheel)">
+                        <c:Icon Data="{StaticResource IconZoom}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetToolCommand}" CommandParameter="WindowLevel"
+                            Classes.active="{Binding ActiveTool, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=WindowLevel}"
+                            ToolTip.Tip="Window / level  (W, or right drag)">
+                        <c:Icon Data="{StaticResource IconWindow}" />
+                    </Button>
+                    <Border Classes="sep tsep" />
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetToolCommand}" CommandParameter="Distance"
+                            Classes.active="{Binding ActiveTool, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Distance}"
+                            ToolTip.Tip="Distance  (D)">
+                        <c:Icon Data="{StaticResource IconDistance}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetToolCommand}" CommandParameter="Angle"
+                            Classes.active="{Binding ActiveTool, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Angle}"
+                            ToolTip.Tip="Angle  (A)">
+                        <c:Icon Data="{StaticResource IconAngle}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetToolCommand}" CommandParameter="Ellipse"
+                            Classes.active="{Binding ActiveTool, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Ellipse}"
+                            ToolTip.Tip="Elliptical ROI  (E)">
+                        <c:Icon Data="{StaticResource IconEllipse}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetToolCommand}" CommandParameter="Text"
+                            Classes.active="{Binding ActiveTool, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Text}"
+                            ToolTip.Tip="Text annotation  (T)">
+                        <c:Icon Data="{StaticResource IconText}" />
+                    </Button>
+                    <Border Classes="sep tsep" />
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding ToggleInvertCommand}"
+                            Classes.active="{Binding ActiveInvert}" ToolTip.Tip="Invert greyscale  (I)">
+                        <c:Icon Data="{StaticResource IconInvert}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding ToggleCrosshairCommand}"
+                            Classes.active="{Binding ShowCrosshair}" ToolTip.Tip="Linked crosshairs  (C)">
+                        <c:Icon Data="{StaticResource IconCrosshair}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding ResetViewCommand}"
+                            ToolTip.Tip="Reset zoom, pan and window  (R)">
+                        <c:Icon Data="{StaticResource IconReset}" />
+                    </Button>
+                    <StackPanel x:Name="ToolbarPresets" Orientation="Horizontal">
+                        <Border Classes="sep" />
+                        <Button Theme="{StaticResource TextToolButton}" Content="SOFT" Command="{Binding ApplyPresetCommand}" CommandParameter="Soft"
+                                Classes.active="{Binding ActivePresetKey, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Soft}"
+                                ToolTip.Tip="Soft tissue  W 400 / L 40  (S)" />
+                        <Button Theme="{StaticResource TextToolButton}" Content="LUNG" Command="{Binding ApplyPresetCommand}" CommandParameter="Lung"
+                                Classes.active="{Binding ActivePresetKey, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Lung}"
+                                ToolTip.Tip="Lung  W 1500 / L -600  (L)" />
+                        <Button Theme="{StaticResource TextToolButton}" Content="BONE" Command="{Binding ApplyPresetCommand}" CommandParameter="Bone"
+                                Classes.active="{Binding ActivePresetKey, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Bone}"
+                                ToolTip.Tip="Bone  W 2000 / L 400  (B)" />
+                        <Button Theme="{StaticResource TextToolButton}" Content="BRAIN" Command="{Binding ApplyPresetCommand}" CommandParameter="Brain"
+                                Classes.active="{Binding ActivePresetKey, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Brain}"
+                                ToolTip.Tip="Brain  W 80 / L 40  (N)" />
+                    </StackPanel>
+                    <Border Classes="sep tsep" />
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetLayoutCommand}" CommandParameter="Single"
+                            Classes.active="{Binding Layout, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Single}"
+                            ToolTip.Tip="Single viewport  (1)">
+                        <c:Icon Data="{StaticResource IconLayout1}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetLayoutCommand}" CommandParameter="Dual"
+                            Classes.active="{Binding Layout, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Dual}"
+                            ToolTip.Tip="Two viewports  (2)">
+                        <c:Icon Data="{StaticResource IconLayout2}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding SetLayoutCommand}" CommandParameter="Quad"
+                            Classes.active="{Binding Layout, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Quad}"
+                            ToolTip.Tip="Four viewports  (4)">
+                        <c:Icon Data="{StaticResource IconLayout4}" />
+                    </Button>
+                    <Button x:Name="MaxButton" Theme="{StaticResource ToolButton}" Command="{Binding ToggleMaximizeActiveCommand}"
+                            Classes.active="{Binding IsMaximized}" ToolTip.Tip="Maximise active viewport  (M, or double-click)">
+                        <c:Icon Data="{StaticResource IconMaximize}" />
+                    </Button>
+                </WrapPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Border Classes="sep" />
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding ToggleReadingModeCommand}"
+                            ToolTip.Tip="Reading mode: hide everything but the images  (F)">
+                        <c:Icon Data="{StaticResource IconReading}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding ToggleHelpCommand}"
+                            Classes.active="{Binding IsHelpOpen}" ToolTip.Tip="Keyboard and mouse shortcuts  (H)">
+                        <c:Icon Data="{StaticResource IconKeys}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Classes.active="{Binding IsRightPanelOpen}"
+                            Command="{Binding ToggleRightPanelCommand}" ToolTip.Tip="Properties, histogram, annotations  ( ] )">
+                        <c:Icon Data="{StaticResource IconPanelRight}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============ browser | workspace | properties ============ -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+
+            <!-- study browser -->
+            <Border x:Name="LeftPanel" Grid.Column="0" Classes="panel" BorderThickness="0,0,1,0"
+                    Width="{Binding LeftPanelWidth}" IsVisible="{Binding IsLeftPanelVisible}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Grid RowDefinitions="Auto,Auto,*">
+                        <Border Classes="panel-head" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="head" Text="STUDY BROWSER" />
+                                <Button Grid.Column="1" Theme="{StaticResource ToolButton}" Height="26"
+                                        Command="{Binding ToggleLeftPanelCommand}" ToolTip.Tip="Collapse  ( [ )">
+                                    <c:Icon Data="{StaticResource IconClose}" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Row="1" Margin="10,8,10,8" Spacing="2">
+                            <TextBlock Classes="mono" Text="{Binding PatientName}" Foreground="{StaticResource TextBrightBrush}" />
+                            <TextBlock Classes="mono dim" Text="{Binding PatientId}" />
+                            <TextBlock Classes="lbl" Text="2 STUDIES &#183; SYNTHETIC ARCHIVE" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Studies}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StudyNode">
+                                        <StackPanel>
+                                            <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Background="{StaticResource BarBg}">
+                                                <Button Theme="{StaticResource RowButton}" Classes.selected="{Binding IsCurrent}"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ToggleStudyCommand}"
+                                                        CommandParameter="{Binding}" ToolTip.Tip="Expand or collapse the study">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                                                        <Panel Width="16" Height="16" VerticalAlignment="Top">
+                                                            <c:Icon Data="{StaticResource IconChevronRight}" IsVisible="{Binding !IsExpanded}" />
+                                                            <c:Icon Data="{StaticResource IconChevronDown}" IsVisible="{Binding IsExpanded}" />
+                                                        </Panel>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Description}" FontWeight="SemiBold" FontSize="13"
+                                                                   Foreground="{StaticResource TextBrightBrush}" TextTrimming="CharacterEllipsis" />
+                                                        <Border Grid.Column="2" Classes="chip">
+                                                            <TextBlock Text="CT" />
+                                                        </Border>
+                                                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono dim" Text="{Binding Date}" />
+                                                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="mono dim" Text="{Binding Accession}" />
+                                                        <TextBlock Grid.Row="2" Grid.Column="2" Classes="mono dim" FontSize="9.5" Text="{Binding StatusText}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                        <ProgressBar Grid.Row="3" Grid.ColumnSpan="3" Margin="0,5,0,0" Minimum="0" Maximum="1"
+                                                                     Value="{Binding Progress}" IsVisible="{Binding IsRetrieving}" />
+                                                    </Grid>
+                                                </Button>
+                                            </Border>
+                                            <ItemsControl ItemsSource="{Binding Series}" IsVisible="{Binding IsExpanded}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:SeriesNode">
+                                                        <Button Theme="{StaticResource RowButton}" Classes.selected="{Binding IsSelected}" Padding="14,5,8,5"
+                                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectSeriesCommand}"
+                                                                CommandParameter="{Binding}" ToolTip.Tip="Load this series into the active viewport">
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                                                                <Border Classes="thumb">
+                                                                    <Image Source="{Binding Thumbnail}" Stretch="Uniform"
+                                                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                        <TextBlock Classes="mono" Text="{Binding NumberText}" Foreground="{StaticResource TextBrightBrush}"
+                                                                                   VerticalAlignment="Center" />
+                                                                        <Border Classes="chip">
+                                                                            <TextBlock Text="{Binding Modality}" />
+                                                                        </Border>
+                                                                        <Border Classes="chip">
+                                                                            <TextBlock Text="{Binding PlaneText}" />
+                                                                        </Border>
+                                                                    </StackPanel>
+                                                                    <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock Classes="mono dim" FontSize="10.5" Text="{Binding CountText}" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                    <Border x:Name="LeftGrip" Grid.Column="1" Classes="grip" ToolTip.Tip="Drag to resize" />
+                </Grid>
+            </Border>
+
+            <!-- imaging workspace -->
+            <Grid x:Name="Workspace" Grid.Column="1" RowDefinitions="*,Auto" ClipToBounds="True">
+                <Grid x:Name="ViewportGrid" RowDefinitions="*,*" ColumnDefinitions="*,*" Background="Black">
+                    <c:ViewportControl x:Name="Viewport0" ViewModel="{Binding}" State="{Binding Viewports[0]}"
+                                       Grid.Row="{Binding Viewports[0].Row}" Grid.Column="{Binding Viewports[0].Column}"
+                                       Grid.RowSpan="{Binding Viewports[0].RowSpan}" Grid.ColumnSpan="{Binding Viewports[0].ColumnSpan}"
+                                       IsVisible="{Binding Viewports[0].IsVisible}" />
+                    <c:ViewportControl ViewModel="{Binding}" State="{Binding Viewports[1]}"
+                                       Grid.Row="{Binding Viewports[1].Row}" Grid.Column="{Binding Viewports[1].Column}"
+                                       Grid.RowSpan="{Binding Viewports[1].RowSpan}" Grid.ColumnSpan="{Binding Viewports[1].ColumnSpan}"
+                                       IsVisible="{Binding Viewports[1].IsVisible}" />
+                    <c:ViewportControl ViewModel="{Binding}" State="{Binding Viewports[2]}"
+                                       Grid.Row="{Binding Viewports[2].Row}" Grid.Column="{Binding Viewports[2].Column}"
+                                       Grid.RowSpan="{Binding Viewports[2].RowSpan}" Grid.ColumnSpan="{Binding Viewports[2].ColumnSpan}"
+                                       IsVisible="{Binding Viewports[2].IsVisible}" />
+                    <c:ViewportControl ViewModel="{Binding}" State="{Binding Viewports[3]}"
+                                       Grid.Row="{Binding Viewports[3].Row}" Grid.Column="{Binding Viewports[3].Column}"
+                                       Grid.RowSpan="{Binding Viewports[3].RowSpan}" Grid.ColumnSpan="{Binding Viewports[3].ColumnSpan}"
+                                       IsVisible="{Binding Viewports[3].IsVisible}" />
+
+                    <!-- in-view overlays: text entry and the scrubber's thumbnail preview -->
+                    <Canvas x:Name="Overlay" Grid.RowSpan="2" Grid.ColumnSpan="2">
+                        <Border Canvas.Left="{Binding TextEntryX}" Canvas.Top="{Binding TextEntryY}"
+                                IsVisible="{Binding IsTextEntryOpen}" Background="{StaticResource BarBg}"
+                                BorderBrush="{StaticResource AmberBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="TextEntryBox" Width="200" BorderThickness="0" PlaceholderText="ANNOTATION TEXT"
+                                         MaxLength="48" Text="{Binding TextEntryValue}" />
+                                <Button Theme="{StaticResource ToolButton}" Command="{Binding ConfirmTextCommand}" ToolTip.Tip="Place  (Enter)">
+                                    <c:Icon Data="{StaticResource IconCheck}" />
+                                </Button>
+                                <Button Theme="{StaticResource ToolButton}" Command="{Binding CancelTextCommand}" ToolTip.Tip="Cancel  (Esc)">
+                                    <c:Icon Data="{StaticResource IconClose}" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Canvas.Left="{Binding ScrubPreviewX}" Canvas.Bottom="6" IsHitTestVisible="False"
+                                IsVisible="{Binding IsScrubPreviewVisible}" Background="Black"
+                                BorderBrush="{StaticResource CyanBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <Image Width="110" Height="110" Source="{Binding ScrubPreviewImage}" Stretch="Uniform" />
+                                <TextBlock Classes="mono" FontSize="10.5" Text="{Binding ScrubPreviewText}" HorizontalAlignment="Center"
+                                           Margin="0,1,0,2" Foreground="{StaticResource TextBrightBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </Canvas>
+
+                    <Button Grid.ColumnSpan="2" Theme="{StaticResource TextToolButton}" Height="22" Margin="0,26,0,0" Opacity="0.75"
+                            HorizontalAlignment="Center" VerticalAlignment="Top" Background="{StaticResource BarBg}"
+                            Content="EXIT READING MODE  (F)" Command="{Binding ToggleReadingModeCommand}"
+                            IsVisible="{Binding IsReadingMode}" />
+                </Grid>
+
+                <!-- cine strip -->
+                <Border Grid.Row="1" Classes="bar" BorderThickness="0,1,0,0" Height="34" IsVisible="{Binding IsChromeVisible}">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+                            <Button Theme="{StaticResource ToolButton}" Classes="cine-wide" Command="{Binding FirstSliceCommand}" ToolTip.Tip="First slice  (Home)">
+                                <c:Icon Data="{StaticResource IconFirst}" />
+                            </Button>
+                            <Button Theme="{StaticResource ToolButton}" Command="{Binding StepPreviousCommand}" ToolTip.Tip="Previous slice  (Up)">
+                                <c:Icon Data="{StaticResource IconPrev}" />
+                            </Button>
+                            <Button Theme="{StaticResource ToolButton}" Width="36" Command="{Binding PlayPauseCommand}"
+                                    Classes.active="{Binding IsPlaying}" ToolTip.Tip="Play / pause cine  (Space)">
+                                <Panel>
+                                    <c:Icon Data="{StaticResource IconPlay}" Filled="True" IsVisible="{Binding !IsPlaying}" />
+                                    <c:Icon Data="{StaticResource IconPause}" Filled="True" IsVisible="{Binding IsPlaying}" />
+                                </Panel>
+                            </Button>
+                            <Button Theme="{StaticResource ToolButton}" Command="{Binding StepNextCommand}" ToolTip.Tip="Next slice  (Down)">
+                                <c:Icon Data="{StaticResource IconNext}" />
+                            </Button>
+                            <Button Theme="{StaticResource ToolButton}" Classes="cine-wide" Command="{Binding LastSliceCommand}" ToolTip.Tip="Last slice  (End)">
+                                <c:Icon Data="{StaticResource IconLast}" />
+                            </Button>
+                        </StackPanel>
+                        <c:SliceScrubber Grid.Column="1" Margin="4,2" ViewModel="{Binding}" PreviewHost="{Binding #Overlay}" />
+                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding FrameText}" VerticalAlignment="Center" Margin="4,0,8,0"
+                                   Foreground="{StaticResource TextBrightBrush}" />
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0">
+                            <StackPanel x:Name="FpsGroup" Orientation="Horizontal">
+                                <Border Classes="sep" />
+                                <TextBlock Classes="lbl" Text="FPS" VerticalAlignment="Center" Margin="2,0,4,0" />
+                                <Button Theme="{StaticResource TextToolButton}" Content="5" Command="{Binding SetFpsCommand}" CommandParameter="5"
+                                        Classes.active="{Binding Fps, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=5}"
+                                        ToolTip.Tip="5 frames per second" />
+                                <Button Theme="{StaticResource TextToolButton}" Content="10" Command="{Binding SetFpsCommand}" CommandParameter="10"
+                                        Classes.active="{Binding Fps, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=10}"
+                                        ToolTip.Tip="10 frames per second" />
+                                <Button Theme="{StaticResource TextToolButton}" Content="15" Command="{Binding SetFpsCommand}" CommandParameter="15"
+                                        Classes.active="{Binding Fps, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=15}"
+                                        ToolTip.Tip="15 frames per second" />
+                                <Button Theme="{StaticResource TextToolButton}" Content="24" Command="{Binding SetFpsCommand}" CommandParameter="24"
+                                        Classes.active="{Binding Fps, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=24}"
+                                        ToolTip.Tip="24 frames per second" />
+                                <Button Theme="{StaticResource TextToolButton}" Content="30" Command="{Binding SetFpsCommand}" CommandParameter="30"
+                                        Classes.active="{Binding Fps, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=30}"
+                                        ToolTip.Tip="30 frames per second" />
+                            </StackPanel>
+                            <Button x:Name="FpsCycle" Theme="{StaticResource TextToolButton}" Content="{Binding FpsText}"
+                                    Command="{Binding NextFpsCommand}" ToolTip.Tip="Playback speed: tap to change" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- properties, histogram, annotations -->
+            <Border x:Name="RightPanel" Grid.Column="2" Classes="panel" BorderThickness="1,0,0,0"
+                    Width="{Binding RightPanelWidth}" IsVisible="{Binding IsRightPanelVisible}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Border x:Name="RightGrip" Classes="grip" ToolTip.Tip="Drag to resize" />
+                    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <Border Classes="panel-head" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="head" Text="IMAGE PROPERTIES" />
+                                    <Button Grid.Column="1" Theme="{StaticResource ToolButton}" Height="26"
+                                            Command="{Binding ToggleRightPanelCommand}" ToolTip.Tip="Collapse  ( ] )">
+                                        <c:Icon Data="{StaticResource IconClose}" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Properties}" Margin="10,7,10,9">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PropertyRow">
+                                        <Grid ColumnDefinitions="98,*" Margin="0,1.5">
+                                            <TextBlock Classes="lbl" Text="{Binding Label}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding Value}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Value}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Classes="panel-head">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="head" Text="HISTOGRAM" />
+                                    <TextBlock Grid.Column="1" Classes="mono cyan" Text="{Binding WindowText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                </Grid>
+                            </Border>
+                            <Border Height="118" Margin="10,9,10,0" Background="{StaticResource WellBg}" ClipToBounds="True"
+                                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
+                                    ToolTip.Tip="Drag an edge to move a window boundary, drag between them to shift the level">
+                                <charts:CartesianChart IsAnimationEnabled="False" IsTooltipEnabled="False" ShowLegend="False"
+                                                       IsZoomEnabled="False" IsPanEnabled="False" Background="Transparent"
+                                                       Margin="-40,-10,-19,-24"
+                                                       PlotAreaBackground="Transparent">
+                                    <charts:CartesianChart.HorizontalAxis>
+                                        <charts:CategoryAxis ShowLabels="False" ShowAxisLine="False" ShowTickLines="False"
+                                                             ShowGridLines="False" GapLength="0" TickLineLength="0" LabelFontSize="1" />
+                                    </charts:CartesianChart.HorizontalAxis>
+                                    <charts:CartesianChart.VerticalAxis>
+                                        <charts:NumericalAxis Minimum="0" Maximum="5.7" ShowLabels="False" ShowAxisLine="False"
+                                                              ShowTickLines="False" ShowGridLines="False" TickLineLength="0" LabelFontSize="1" />
+                                    </charts:CartesianChart.VerticalAxis>
+                                    <charts:CartesianChart.Series>
+                                        <charts:BarSeries ItemsSource="{Binding HistogramBins}" ValuePath="Value" CategoryPath="Label"
+                                                          Fill="#8D959C" IsSelectionEnabled="False" IsTooltipEnabled="False"
+                                                          IsHighlightEnabled="False" ShowLabels="False" ShowInLegend="False" BarWidth="1" />
+                                    </charts:CartesianChart.Series>
+                                    <charts:CartesianChart.PlotAreaContent>
+                                        <c:WindowRangeOverlay x:Name="HistogramOverlay" />
+                                    </charts:CartesianChart.PlotAreaContent>
+                                </charts:CartesianChart>
+                            </Border>
+                            <TextBlock Classes="lbl" Text="LOG COUNT BY HOUNSFIELD UNIT &#183; ACTIVE SLICE" Margin="10,4,10,0" />
+                            <UniformGrid Columns="4" Margin="10,7,10,10">
+                                <Button Theme="{StaticResource TextToolButton}" HorizontalAlignment="Stretch" Content="SOFT"
+                                        Command="{Binding ApplyPresetCommand}" CommandParameter="Soft"
+                                        Classes.active="{Binding ActivePresetKey, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Soft}"
+                                        ToolTip.Tip="Soft tissue  W 400 / L 40  (S)" />
+                                <Button Theme="{StaticResource TextToolButton}" HorizontalAlignment="Stretch" Content="LUNG"
+                                        Command="{Binding ApplyPresetCommand}" CommandParameter="Lung"
+                                        Classes.active="{Binding ActivePresetKey, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Lung}"
+                                        ToolTip.Tip="Lung  W 1500 / L -600  (L)" />
+                                <Button Theme="{StaticResource TextToolButton}" HorizontalAlignment="Stretch" Content="BONE"
+                                        Command="{Binding ApplyPresetCommand}" CommandParameter="Bone"
+                                        Classes.active="{Binding ActivePresetKey, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Bone}"
+                                        ToolTip.Tip="Bone  W 2000 / L 400  (B)" />
+                                <Button Theme="{StaticResource TextToolButton}" HorizontalAlignment="Stretch" Content="BRAIN"
+                                        Command="{Binding ApplyPresetCommand}" CommandParameter="Brain"
+                                        Classes.active="{Binding ActivePresetKey, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Brain}"
+                                        ToolTip.Tip="Brain  W 80 / L 40  (N)" />
+                            </UniformGrid>
+
+                            <Border Classes="panel-head">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="head" Text="ANNOTATIONS" />
+                                    <TextBlock Grid.Column="1" Classes="mono dim" Text="{Binding AnnotationCountText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                </Grid>
+                            </Border>
+                            <TextBox Margin="10,9,10,6" PlaceholderText="SEARCH LABEL, TYPE, NOTE, SLICE" Text="{Binding AnnotationSearch}" />
+                            <ItemsControl ItemsSource="{Binding FilteredAnnotations}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AnnotationModel">
+                                        <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">
+                                            <Grid Classes="ann-row" Classes.selected="{Binding IsSelected}" Classes.done="{Binding IsCompleted}"
+                                                  ColumnDefinitions="*,Auto,Auto">
+                                                <Button Theme="{StaticResource RowButton}" Classes.selected="{Binding IsSelected}"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectAnnotationCommand}"
+                                                        CommandParameter="{Binding}" ToolTip.Tip="Go to this annotation's slice">
+                                                    <Grid ColumnDefinitions="30,*" RowDefinitions="Auto,Auto,Auto">
+                                                        <TextBlock Classes="mono ann-label" FontSize="12.5" Text="{Binding Label}" />
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Classes="lbl" Text="{Binding KindName}" VerticalAlignment="Center" />
+                                                            <TextBlock Classes="mono dim" FontSize="10.5" Text="{Binding Location}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono" Text="{Binding Summary}"
+                                                                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextBrightBrush}" />
+                                                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="dim" FontSize="12" Text="{Binding Note}"
+                                                                   TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDetail}" />
+                                                    </Grid>
+                                                </Button>
+                                                <Button Grid.Column="1" Theme="{StaticResource ToolButton}" VerticalAlignment="Center"
+                                                        Classes.active="{Binding IsCompleted}"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ToggleCompleteCommand}"
+                                                        CommandParameter="{Binding}" ToolTip.Tip="Mark complete and lock  (Enter)">
+                                                    <c:Icon Data="{StaticResource IconCheck}" />
+                                                </Button>
+                                                <Button Grid.Column="2" Theme="{StaticResource ToolButton}" VerticalAlignment="Center"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DeleteAnnotationCommand}"
+                                                        CommandParameter="{Binding}" ToolTip.Tip="Delete  (Del)">
+                                                    <c:Icon Data="{StaticResource IconClose}" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Classes="lbl" Text="NO ANNOTATIONS MATCH" Margin="10,8" IsVisible="{Binding HasNoAnnotations}" />
+                            <Border Height="1" Background="{StaticResource DividerBrush}" />
+                            <TextBlock Classes="lbl" TextWrapping="Wrap" Margin="10,8,10,12"
+                                       Text="AMBER OPEN &#183; CYAN SELECTED &#183; GREEN COMPLETE" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- dims the workspace while a panel is open over it on narrow screens -->
+            <Border x:Name="Scrim" Grid.ColumnSpan="3" ZIndex="10" Background="#A0000000" IsVisible="{Binding IsScrimVisible}" />
+        </Grid>
+
+        <!-- ============ status line ============ -->
+        <Border Grid.Row="3" Classes="bar" BorderThickness="0,1,0,0" Height="22" IsVisible="{Binding IsChromeVisible}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="Hint" Classes="mono dim" FontSize="10.5" Text="{Binding StatusHint}" Margin="10,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="DEMONSTRATION SOFTWARE &#183; SYNTHETIC DATA &#183; NOT FOR CLINICAL USE" FontSize="11"
+                           FontWeight="Medium" LetterSpacing="0.5" Foreground="{StaticResource AmberBrush}" Opacity="0.85"
+                           Margin="10,0" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- ============ shortcut reference ============ -->
+        <Panel Grid.RowSpan="4" ZIndex="60" IsVisible="{Binding IsHelpOpen}">
+            <Border x:Name="HelpScrim" Background="#B8000000" />
+            <Border Margin="12" MaxWidth="900" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="{StaticResource PanelBg}" BorderBrush="{StaticResource DividerBrightBrush}" BorderThickness="1">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Border Classes="panel-head" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="head" Text="KEYBOARD AND MOUSE" />
+                            <Button Grid.Column="1" Theme="{StaticResource ToolButton}" Height="26"
+                                    Command="{Binding ToggleHelpCommand}" ToolTip.Tip="Close  (Esc)">
+                                <c:Icon Data="{StaticResource IconClose}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Shortcuts}" Margin="12,8">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ShortcutRow">
+                                    <Grid Width="286" ColumnDefinitions="112,*" Margin="0,2.5">
+                                        <TextBlock Classes="mono cyan" Text="{Binding Keys}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Action}" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Border Grid.Row="2" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Padding="12,7">
+                        <TextBlock Classes="lbl" TextWrapping="Wrap" Foreground="{StaticResource AmberBrush}"
+                                   Text="GRAPHITE RV IS A SOFTWARE DEMONSTRATION. THE PATIENT, STUDIES AND IMAGES ARE GENERATED IN CODE. IT IS NOT A MEDICAL DEVICE AND MUST NOT BE USED FOR DIAGNOSIS." />
+                    </Border>
+                </Grid>
+            </Border>
+        </Panel>
+    </Grid>
+</UserControl>

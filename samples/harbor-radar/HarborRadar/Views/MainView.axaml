@@ -1,0 +1,358 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HarborRadar.ViewModels"
+             xmlns:controls="using:HarborRadar.Controls"
+             xmlns:behaviors="using:HarborRadar.Behaviors"
+             x:Class="HarborRadar.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource ScreenBg}"
+             Foreground="{DynamicResource PhBright}"
+             FontSize="12">
+
+    <Grid x:Name="Shell" RowDefinitions="Auto,11*,9*" ColumnDefinitions="*,Auto"
+          Container.Name="shell" Container.Sizing="Width">
+        <Grid.Styles>
+            <!-- Narrow first: the scope sits above the contact list, and the inspector covers the list. -->
+            <Style Selector="Grid#ScopeHost">
+                <Setter Property="Grid.RowSpan" Value="1" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Border#SidePanel">
+                <Setter Property="Grid.Row" Value="2" />
+                <Setter Property="Grid.RowSpan" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+            </Style>
+            <Style Selector="Border#Inspector">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+            <Style Selector="Border#LivePill">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="StackPanel#Legend">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+
+            <ContainerQuery Name="shell" Query="min-width:480">
+                <Style Selector="Border#LivePill">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </ContainerQuery>
+
+            <!-- Wide: the scope takes the full height and the panel stands beside it, inspector above the list. -->
+            <ContainerQuery Name="shell" Query="min-width:900">
+                <Style Selector="Grid#ScopeHost">
+                    <Setter Property="Grid.RowSpan" Value="2" />
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                </Style>
+                <Style Selector="Border#SidePanel">
+                    <Setter Property="Grid.Row" Value="1" />
+                    <Setter Property="Grid.RowSpan" Value="2" />
+                    <Setter Property="Grid.Column" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                    <Setter Property="Width" Value="380" />
+                    <Setter Property="BorderThickness" Value="1,0,0,0" />
+                </Style>
+                <Style Selector="Border#Inspector">
+                    <Setter Property="Grid.Row" Value="0" />
+                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                </Style>
+                <Style Selector="StackPanel#Legend">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </ContainerQuery>
+        </Grid.Styles>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Padding="12,9"
+                Background="{DynamicResource PanelBg}"
+                BorderBrush="{DynamicResource PhDim}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Border Width="30" Height="30" CornerRadius="15"
+                        BorderBrush="{DynamicResource PhBright}" BorderThickness="1.2">
+                    <Path Stroke="{DynamicResource PhBright}" StrokeThickness="1.4" StrokeLineCap="Round"
+                          Width="18" Height="18" Stretch="None"
+                          Data="M9,9 L15.5,3.5 M9,4.5 A4.5,4.5 0 1 0 13.5,9 M9,9 L9,9.01" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="HARBOR RADAR" FontSize="13" FontWeight="Bold" LetterSpacing="1.6"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="cap" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding ClockText}" />
+                        <Run Text=" · " />
+                        <Run Text="{Binding StationName}" />
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Border x:Name="LivePill" Classes="badge">
+                        <TextBlock Text="{Binding LinkText}" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Classes="console" Classes.on="{Binding IsGreen}" Content="GREEN"
+                                CornerRadius="2,0,0,2" Command="{Binding UseGreenCommand}"
+                                ToolTip.Tip="Green phosphor" />
+                        <Button Classes="console" Classes.on="{Binding IsAmber}" Content="AMBER"
+                                CornerRadius="0,2,2,0" Margin="-1,0,0,0" Command="{Binding UseAmberCommand}"
+                                ToolTip.Tip="Amber phosphor" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Scope, with readouts in the corners the circle leaves free -->
+        <Grid x:Name="ScopeHost" Grid.Row="1">
+            <controls:RadarScope x:Name="Scope"
+                                 Contacts="{Binding Contacts}"
+                                 SelectedContact="{Binding SelectedVessel}"
+                                 RangeNm="{Binding RangeNm}"
+                                 Phosphor="{DynamicResource PhosphorColor}"
+                                 Screen="{DynamicResource ScreenColor}" />
+
+            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,8" Spacing="1"
+                        IsHitTestVisible="False">
+                <TextBlock Classes="cap" Text="RANGE" />
+                <TextBlock Classes="readout" FontSize="15" Text="{Binding RangeText}" />
+                <TextBlock Classes="cap" Text="{Binding RingText}" />
+            </StackPanel>
+
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10,8" Spacing="1"
+                        IsHitTestVisible="False">
+                <TextBlock Classes="cap" Text="CONTACTS" HorizontalAlignment="Right" />
+                <TextBlock Classes="readout" FontSize="15" Text="{Binding ContactCountText}"
+                           HorizontalAlignment="Right" />
+                <TextBlock Classes="cap" Text="{Binding UnderwayText}" HorizontalAlignment="Right" />
+                <TextBlock Classes="cap flash" Text="{Binding DistressText}" IsVisible="{Binding HasDistress}"
+                           Foreground="{DynamicResource PhBright}" HorizontalAlignment="Right" />
+            </StackPanel>
+
+            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,8"
+                        Orientation="Horizontal">
+                <Button Classes="console" CornerRadius="2,0,0,2" Command="{Binding RangeDownCommand}"
+                        ToolTip.Tip="Shorter range" AutomationProperties.Name="Shorter range">
+                    <Path Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                          Width="10" Height="10" Data="M0,5 L10,5" />
+                </Button>
+                <Button Classes="console" CornerRadius="0,2,2,0" Margin="-1,0,0,0"
+                        Command="{Binding RangeUpCommand}"
+                        ToolTip.Tip="Longer range" AutomationProperties.Name="Longer range">
+                    <Path Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                          Width="10" Height="10" Data="M0,5 L10,5 M5,0 L5,10" />
+                </Button>
+            </StackPanel>
+
+            <StackPanel x:Name="Legend" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12,10"
+                        Spacing="5" IsHitTestVisible="False">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Width="12" Height="12" Fill="{DynamicResource PhBright}" Data="M6,0 L10,11 L6,9 L2,11 Z" />
+                    <TextBlock Classes="cap" Text="UNDERWAY" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Panel Width="12" Height="12">
+                        <Ellipse Stroke="{DynamicResource PhBright}" StrokeThickness="1.4" Width="11" Height="11" />
+                        <Ellipse Fill="{DynamicResource PhBright}" Width="3.5" Height="3.5" />
+                    </Panel>
+                    <TextBlock Classes="cap" Text="AT ANCHOR" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Panel Width="12" Height="12">
+                        <Rectangle Fill="{DynamicResource PhMid}" Width="7" Height="7" />
+                    </Panel>
+                    <TextBlock Classes="cap" Text="MOORED" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Classes="flash" Width="12" Height="12" Fill="{DynamicResource PhBright}"
+                          Data="M6,0 L12,6 L6,12 L0,6 Z" />
+                    <TextBlock Classes="cap" Text="DISTRESS" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="cap" Text="NORTH UP · 16 RPM · SIM ×10" Margin="0,4,0,0" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Side panel -->
+        <Border x:Name="SidePanel" Background="{DynamicResource PanelBg}"
+                BorderBrush="{DynamicResource PhDim}">
+            <Grid RowDefinitions="Auto,*,Auto">
+
+                <!-- Contacts -->
+                <Grid Grid.Row="1" RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="14,10,12,9">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="CONTACTS" FontSize="12" FontWeight="Bold" LetterSpacing="1.4" />
+                                <TextBlock Classes="num" Text="{Binding ContactCountText}" FontSize="12"
+                                           FontWeight="Bold" Foreground="{DynamicResource PhMid}" />
+                            </StackPanel>
+                            <TextBlock Classes="cap" Text="{Binding SyncText}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="console" Content="SYNC"
+                                Command="{Binding RefreshCommand}" VerticalAlignment="Center"
+                                ToolTip.Tip="Re-sync with the harbour feed" />
+                    </Grid>
+
+                    <RefreshContainer Grid.Row="1" PullDirection="TopToBottom" IsMouseEnabled="True"
+                                      Foreground="{DynamicResource PhBright}"
+                                      behaviors:PullToRefresh.Command="{Binding RefreshCommand}">
+                        <ListBox x:Name="ContactList" Classes="contacts"
+                                 ItemsSource="{Binding Contacts}"
+                                 SelectedItem="{Binding SelectedVessel}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VesselViewModel">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" MinHeight="46">
+                                        <Border Width="3" Background="{DynamicResource PhBright}"
+                                                IsVisible="{Binding IsSelected}" />
+                                        <Panel Grid.Column="1" Width="16" Height="16" Margin="11,0,10,0"
+                                               VerticalAlignment="Center">
+                                            <Path Fill="{DynamicResource PhBright}" IsVisible="{Binding IsUnderway}"
+                                                  Width="12" Height="12" Data="M6,0 L10,11 L6,9 L2,11 Z" />
+                                            <Panel IsVisible="{Binding IsAnchored}">
+                                                <Ellipse Stroke="{DynamicResource PhBright}" StrokeThickness="1.4"
+                                                         Width="11" Height="11" />
+                                                <Ellipse Fill="{DynamicResource PhBright}" Width="3.5" Height="3.5" />
+                                            </Panel>
+                                            <Rectangle Fill="{DynamicResource PhMid}" IsVisible="{Binding IsMoored}"
+                                                       Width="7" Height="7" />
+                                            <Path Classes="flash" Fill="{DynamicResource PhBright}"
+                                                  IsVisible="{Binding IsDistress}"
+                                                  Width="12" Height="12" Data="M6,0 L12,6 L6,12 L0,6 Z" />
+                                        </Panel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
+                                                       LetterSpacing="0.6" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Classes="cap" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding KindText}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding StatusText}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="2"
+                                                    Margin="8,0,14,0">
+                                            <TextBlock Classes="num" FontSize="12.5" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Right">
+                                                <Run Text="{Binding DistanceText}" />
+                                                <Run Text=" NM" />
+                                            </TextBlock>
+                                            <TextBlock Classes="cap" HorizontalAlignment="Right">
+                                                <Run Text="{Binding BearingText}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding SpeedText}" />
+                                                <Run Text=" KN" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </RefreshContainer>
+                </Grid>
+
+                <!-- Inspector: declared after the list so that it covers it in the narrow layout -->
+                <Border x:Name="Inspector" IsVisible="{Binding HasSelection}"
+                        Background="{DynamicResource PanelBg}"
+                        BorderBrush="{DynamicResource PhDim}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="14,12,12,12" Spacing="11">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="{Binding SelectedVessel.Name}" FontSize="16" FontWeight="Bold"
+                                               LetterSpacing="1" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="cap" Text="{Binding SelectedVessel.DetailText}" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Classes="badge"
+                                        Classes.sos="{Binding SelectedVessel.IsDistress}"
+                                        Classes.flash="{Binding SelectedVessel.IsDistress}">
+                                    <TextBlock Text="{Binding SelectedVessel.StatusText}" />
+                                </Border>
+                                <Button Grid.Column="2" Classes="console" Command="{Binding ClearSelectionCommand}"
+                                        ToolTip.Tip="Close" AutomationProperties.Name="Close inspector"
+                                        VerticalAlignment="Center">
+                                    <Path Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                                          Width="10" Height="10" Data="M0,0 L10,10 M10,0 L0,10" />
+                                </Button>
+                            </Grid>
+
+                            <Border BorderBrush="{DynamicResource PhFaint}" BorderThickness="0,1" Padding="0,9">
+                                <UniformGrid Columns="4">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Classes="cap" Text="SPEED" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Classes="readout" Text="{Binding SelectedVessel.SpeedText}" />
+                                            <TextBlock Classes="unit" Text="KN" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Classes="cap" Text="COURSE" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Classes="readout" Text="{Binding SelectedVessel.CourseText}" />
+                                            <TextBlock Classes="unit" Text="T" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Classes="cap" Text="DISTANCE" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Classes="readout" Text="{Binding SelectedVessel.DistanceText}" />
+                                            <TextBlock Classes="unit" Text="NM" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Classes="cap" Text="BEARING" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Classes="readout" Text="{Binding SelectedVessel.BearingText}" />
+                                            <TextBlock Classes="unit" Text="T" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </UniformGrid>
+                            </Border>
+
+                            <TextBlock Classes="cap" TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding SelectedVessel.IdText}" />
+                                <Run Text=" · HDG " />
+                                <Run Text="{Binding SelectedVessel.HeadingText}" />
+                            </TextBlock>
+
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="RECENT TRACK" FontSize="11" FontWeight="Bold" LetterSpacing="1.3" />
+                                <Grid ColumnDefinitions="1.5*,*,*,*,*">
+                                    <TextBlock Classes="cap" Text="TIME" />
+                                    <TextBlock Grid.Column="1" Classes="cap" Text="BRG" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="2" Classes="cap" Text="NM" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="3" Classes="cap" Text="KN" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="4" Classes="cap" Text="COG" HorizontalAlignment="Right" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding SelectedVessel.RecentTrack}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TrackRow">
+                                            <Border BorderBrush="{DynamicResource PhGhost}" BorderThickness="0,1,0,0"
+                                                    Padding="0,4">
+                                                <Grid ColumnDefinitions="1.5*,*,*,*,*">
+                                                    <TextBlock Classes="num" FontSize="11.5" Text="{Binding Time}"
+                                                               Foreground="{DynamicResource PhMid}" />
+                                                    <TextBlock Grid.Column="1" Classes="num" FontSize="11.5"
+                                                               Text="{Binding Bearing}" HorizontalAlignment="Right" />
+                                                    <TextBlock Grid.Column="2" Classes="num" FontSize="11.5"
+                                                               Text="{Binding Range}" HorizontalAlignment="Right" />
+                                                    <TextBlock Grid.Column="3" Classes="num" FontSize="11.5"
+                                                               Text="{Binding Speed}" HorizontalAlignment="Right" />
+                                                    <TextBlock Grid.Column="4" Classes="num" FontSize="11.5"
+                                                               Text="{Binding Course}" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Where the picture is kept -->
+                <Border Grid.Row="2" Padding="14,7" BorderBrush="{DynamicResource PhFaint}" BorderThickness="0,1,0,0">
+                    <TextBlock Classes="cap" Text="{Binding StoreText}" TextTrimming="CharacterEllipsis" />
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

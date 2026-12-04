@@ -1,0 +1,102 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="using:ForecastPlanner.Controls"
+                    xmlns:vm="using:ForecastPlanner.ViewModels">
+
+    <!-- One hour in a horizontal strip. -->
+    <DataTemplate x:Key="HourCell" x:DataType="vm:HourItem">
+        <Border Classes="hour" Classes.now="{Binding IsNow}">
+            <StackPanel Spacing="6">
+                <TextBlock Classes="caption" Text="{Binding Time}" HorizontalAlignment="Center" />
+                <c:WeatherIcon Width="34" Height="34" HorizontalAlignment="Center"
+                               Condition="{Binding Condition}" IsNight="{Binding IsNight}"
+                               Animate="{Binding IsNow}" />
+                <TextBlock Classes="strong" Text="{Binding Temp}" HorizontalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center">
+                    <c:LineIcon Classes="accent" Width="11" Height="11" StrokeThickness="2"
+                                Data="{x:Static c:Icons.Drop}" />
+                    <TextBlock Classes="caption" Text="{Binding Rain}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- One hour as a table row. Columns marked wideOnly are dropped on a narrow view. -->
+    <DataTemplate x:Key="HourRow" x:DataType="vm:HourItem">
+        <Border Classes="hourRow" Classes.now="{Binding IsNow}" Padding="10,7" CornerRadius="10">
+            <!-- Gaps are margins on the cells, not ColumnSpacing, so a hidden column gives its gap back. -->
+            <Grid ColumnDefinitions="48,34,*,Auto,Auto,Auto,Auto,Auto">
+                <TextBlock Classes="strong" Text="{Binding Time}" VerticalAlignment="Center" />
+                <c:WeatherIcon Grid.Column="1" Width="28" Height="28" Animate="False" Margin="8,0,0,0"
+                               Condition="{Binding Condition}" IsNight="{Binding IsNight}" />
+                <TextBlock Grid.Column="2" Classes="sub" Text="{Binding Summary}" Margin="8,0,0,0"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Classes="strong" Width="42" TextAlignment="Right" Margin="8,0,0,0"
+                           Text="{Binding Temp}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="4" Classes="wideOnly" Orientation="Horizontal" Spacing="5" Width="92" Margin="8,0,0,0"
+                            VerticalAlignment="Center">
+                    <c:LineIcon Classes="soft" Width="14" Height="14" Data="{x:Static c:Icons.Thermometer}" />
+                    <TextBlock Classes="sub" Text="{Binding Feels}" />
+                </StackPanel>
+                <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="5" Width="58" Margin="8,0,0,0"
+                            VerticalAlignment="Center">
+                    <c:LineIcon Classes="accent" Width="14" Height="14" Data="{x:Static c:Icons.Drop}" />
+                    <TextBlock Classes="sub" Text="{Binding Rain}" />
+                </StackPanel>
+                <StackPanel Grid.Column="6" Classes="wideOnly" Orientation="Horizontal" Spacing="5" Width="104" Margin="8,0,0,0"
+                            VerticalAlignment="Center">
+                    <c:LineIcon Classes="soft" Width="14" Height="14" Data="{x:Static c:Icons.Wind}" />
+                    <TextBlock Classes="sub" Text="{Binding Wind}" />
+                </StackPanel>
+                <StackPanel Grid.Column="7" Classes="wideOnly" Orientation="Horizontal" Spacing="5" Width="62" Margin="8,0,0,0"
+                            VerticalAlignment="Center">
+                    <c:LineIcon Classes="soft" Width="14" Height="14" Data="{x:Static c:Icons.Gauge}" />
+                    <TextBlock Classes="sub" Text="{Binding Humidity}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- A single reading on its own acrylic tile. -->
+    <DataTemplate x:Key="MetricTile" x:DataType="vm:MetricItem">
+        <c:AcrylicSurface Classes="tile">
+            <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:LineIcon Classes="accent" Width="18" Height="18" Data="{Binding Icon}" />
+                    <TextBlock Classes="sub" Text="{Binding Title}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="value" Text="{Binding Value}" />
+                <TextBlock Classes="caption" Text="{Binding Detail}" TextWrapping="Wrap" />
+            </StackPanel>
+        </c:AcrylicSurface>
+    </DataTemplate>
+
+    <!-- A planned task with the weather at its time and a suitability badge. Read-only. -->
+    <DataTemplate x:Key="TaskSummary" x:DataType="vm:PlanTask">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <c:WeatherIcon Width="30" Height="30" Animate="False" VerticalAlignment="Center"
+                           Condition="{Binding Condition}" IsNight="{Binding IsNight}" />
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                <TextBlock Classes="strong" Classes.done="{Binding IsDone}" Text="{Binding Title}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding TimeLabel}" />
+                    <Run Text=" · " />
+                    <Run Text="{Binding TempLabel}" />
+                </TextBlock>
+            </StackPanel>
+            <Border Grid.Column="2" Classes="badge"
+                    Classes.good="{Binding IsGood}" Classes.fair="{Binding IsFair}" Classes.poor="{Binding IsPoor}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Panel Classes="dot live"
+                           Classes.good="{Binding IsGood}" Classes.fair="{Binding IsFair}"
+                           Classes.poor="{Binding IsPoor}">
+                        <Ellipse Classes="ring" />
+                        <Ellipse />
+                    </Panel>
+                    <TextBlock Text="{Binding StatusText}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

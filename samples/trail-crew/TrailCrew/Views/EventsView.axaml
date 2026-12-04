@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TrailCrew.ViewModels"
+             x:Class="TrailCrew.Views.EventsView"
+             x:DataType="vm:EventsViewModel">
+
+    <Panel Container.Name="events" Container.Sizing="Width">
+        <Panel.Styles>
+            <Style Selector="UniformGrid.stats">
+                <Setter Property="Columns" Value="2" />
+            </Style>
+            <Style Selector="UniformGrid.cards">
+                <Setter Property="Columns" Value="1" />
+            </Style>
+            <ContainerQuery Name="events" Query="min-width:560">
+                <Style Selector="UniformGrid.stats">
+                    <Setter Property="Columns" Value="4" />
+                </Style>
+            </ContainerQuery>
+            <ContainerQuery Name="events" Query="min-width:760">
+                <Style Selector="StackPanel.page">
+                    <Setter Property="Margin" Value="28,26,28,32" />
+                </Style>
+            </ContainerQuery>
+        </Panel.Styles>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Classes="page">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="h1" Text="{DynamicResource L_EventsTitle}" />
+                    <TextBlock Classes="muted" Text="{DynamicResource L_EventsSubtitle}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- A star column with a MaxWidth keeps the cards readable and left-aligned on wide screens -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="900" />
+                    </Grid.ColumnDefinitions>
+                <ItemsControl ItemsSource="{Binding Events}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EventVm">
+                            <Border Classes="card" Margin="0,0,0,14">
+                                <StackPanel Spacing="14">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Background="{StaticResource Surface2Brush}" CornerRadius="12" Width="58" Padding="0,8"
+                                                VerticalAlignment="Top">
+                                            <StackPanel>
+                                                <TextBlock Classes="eyebrow" Foreground="{StaticResource AmberBrush}"
+                                                           Text="{Binding MonthText}" HorizontalAlignment="Center" />
+                                                <TextBlock Classes="num" Text="{Binding DayNumber}" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="5">
+                                            <WrapPanel>
+                                                <Border Classes="pill" Background="{StaticResource TealSoftBrush}" Margin="0,0,6,4">
+                                                    <TextBlock Text="{Binding KindText}" Foreground="{StaticResource TealBrush}" />
+                                                </Border>
+                                                <Border Classes="pill" Background="{StaticResource AmberSoftBrush}" Margin="0,0,6,4">
+                                                    <TextBlock Text="{Binding InText}" Foreground="{StaticResource AmberBrush}" />
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Classes="h3" FontSize="18" Text="{Binding Title}" />
+                                            <WrapPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,3">
+                                                    <Path Classes="icon" Data="{StaticResource IconClock}" Width="13" Height="13" />
+                                                    <TextBlock Classes="muted" Text="{Binding WhenText}" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,3">
+                                                    <Path Classes="icon" Data="{StaticResource IconPin}" Width="13" Height="13" />
+                                                    <TextBlock Classes="muted" Text="{Binding Location}" />
+                                                </StackPanel>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding Blurb}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" LineHeight="20" />
+
+                                    <!-- RSVP tally -->
+                                    <UniformGrid Classes="stats" Margin="0,0,-8,-8">
+                                        <Border Classes="tile" Margin="0,0,8,8">
+                                            <StackPanel>
+                                                <TextBlock Classes="num" Foreground="{StaticResource TealBrush}" Text="{Binding GoingCount}" />
+                                                <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_StatGoing}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Classes="tile" Margin="0,0,8,8">
+                                            <StackPanel>
+                                                <TextBlock Classes="num" Foreground="{StaticResource AmberBrush}" Text="{Binding MaybeCount}" />
+                                                <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_StatMaybe}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Classes="tile" Margin="0,0,8,8">
+                                            <StackPanel>
+                                                <TextBlock Classes="num" Foreground="{StaticResource CoralBrush}" Text="{Binding DeclinedCount}" />
+                                                <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_StatDeclined}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Classes="tile" Margin="0,0,8,8">
+                                            <StackPanel>
+                                                <TextBlock Classes="num" Foreground="{StaticResource MutedBrush}" Text="{Binding AwaitingCount}" />
+                                                <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource L_StatAwaiting}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+
+                                    <StackPanel Spacing="6">
+                                        <ProgressBar Classes="meter" Value="{Binding GoingValue}" Maximum="{Binding CapacityValue}" />
+                                        <WrapPanel>
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{Binding SpotsBrush}"
+                                                       Text="{Binding SpotsText}" Margin="0,0,14,0" />
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding RsvpByText}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Classes="eyebrow" Text="{DynamicResource L_YourRsvp}" />
+                                        <UniformGrid Rows="1" Columns="3" MaxWidth="440" HorizontalAlignment="Left">
+                                            <Button Classes="rsvp go" Classes.sel="{Binding IsGoing}" Margin="0,0,6,0" MinWidth="92"
+                                                    Content="{DynamicResource L_Going}" IsEnabled="{Binding CanGo}"
+                                                    Command="{Binding RsvpCommand}" CommandParameter="Going" />
+                                            <Button Classes="rsvp maybe" Classes.sel="{Binding IsMaybe}" Margin="0,0,6,0" MinWidth="92"
+                                                    Content="{DynamicResource L_Maybe}"
+                                                    Command="{Binding RsvpCommand}" CommandParameter="Maybe" />
+                                            <Button Classes="rsvp out" Classes.sel="{Binding IsOut}" MinWidth="92"
+                                                    Content="{DynamicResource L_Cant}"
+                                                    Command="{Binding RsvpCommand}" CommandParameter="Declined" />
+                                        </UniformGrid>
+                                    </StackPanel>
+
+                                    <Button Classes="ghost mini" HorizontalAlignment="Left" Command="{Binding ToggleCommand}"
+                                            Content="{Binding ToggleText}" />
+
+                                    <!-- Who answered what -->
+                                    <ItemsControl ItemsSource="{Binding Responders}" IsVisible="{Binding IsExpanded}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ResponderVm">
+                                                <Border Background="{StaticResource Surface2Brush}" CornerRadius="16"
+                                                        Padding="4,4,12,4" Margin="0,0,8,8">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <Border Classes="avatar sm" Background="{Binding AvatarBrush}">
+                                                            <TextBlock Text="{Binding Initials}" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center" />
+                                                        <Ellipse Width="7" Height="7" Fill="{Binding StatusBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="{Binding StatusBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>
