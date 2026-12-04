@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PcbThermal.Browser/PcbThermal.Browser.csproj" />
+  <Project Path="PcbThermal.Desktop/PcbThermal.Desktop.csproj" />
+  <Project Path="PcbThermal/PcbThermal.csproj" />
+</Solution>

@@ -1,0 +1,163 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PcbThermal.App"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <FontFamily x:Key="LabelFont">avares://PcbThermal/Assets/Fonts#Barlow Condensed</FontFamily>
+        <FontFamily x:Key="MonoFont">avares://PcbThermal/Assets/Fonts#IBM Plex Mono</FontFamily>
+        <FontFamily x:Key="DisplayFont">avares://PcbThermal/Assets/Fonts#Poppins</FontFamily>
+
+        <Color x:Key="SystemAccentColor">#2F4460</Color>
+        <Color x:Key="SystemAccentColorDark1">#293C55</Color>
+        <Color x:Key="SystemAccentColorDark2">#22334A</Color>
+        <Color x:Key="SystemAccentColorDark3">#1B2A3E</Color>
+        <Color x:Key="SystemAccentColorLight1">#3F5878</Color>
+        <Color x:Key="SystemAccentColorLight2">#56708F</Color>
+        <Color x:Key="SystemAccentColorLight3">#7089A6</Color>
+
+        <SolidColorBrush x:Key="PaperBrush" Color="#F3F5F7" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#F7F9FA" />
+        <SolidColorBrush x:Key="FieldBrush" Color="#FBFCFD" />
+        <SolidColorBrush x:Key="InkBrush" Color="#2A3B52" />
+        <SolidColorBrush x:Key="InkSoftBrush" Color="#5A6B82" />
+        <SolidColorBrush x:Key="InkFaintBrush" Color="#8494A8" />
+        <SolidColorBrush x:Key="DividerBrush" Color="#A9B3BF" />
+        <SolidColorBrush x:Key="DividerStrongBrush" Color="#8492A3" />
+        <SolidColorBrush x:Key="HairlineBrush" Color="#CCD3DB" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#2F4460" />
+
+        <!-- Line icons on a 24 x 24 grid. -->
+        <StreamGeometry x:Key="IcoPlay">M7,4 L20,12 L7,20 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoPause">M6,4 H10 V20 H6 Z M14,4 H18 V20 H14 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoStart">M5,4 H8 V20 H5 Z M20,4 L9,12 L20,20 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoLive">M16,4 H19 V20 H16 Z M4,4 L15,12 L4,20 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoZoomIn">M4,10 A6,6 0 1 0 16,10 A6,6 0 1 0 4,10 M14.6,14.6 L20,20 M7.4,10 H12.6 M10,7.4 V12.6</StreamGeometry>
+        <StreamGeometry x:Key="IcoZoomOut">M4,10 A6,6 0 1 0 16,10 A6,6 0 1 0 4,10 M14.6,14.6 L20,20 M7.4,10 H12.6</StreamGeometry>
+        <StreamGeometry x:Key="IcoFit">M4,9 V4 H9 M15,4 H20 V9 M20,15 V20 H15 M9,20 H4 V15 M9,9 H15 V15 H9 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoRotL">M5,11 A7,7 0 1 1 8,17.6 M5,11 L2.6,7.4 M5,11 L9.2,9.8</StreamGeometry>
+        <StreamGeometry x:Key="IcoRotR">M19,11 A7,7 0 1 0 16,17.6 M19,11 L21.4,7.4 M19,11 L14.8,9.8</StreamGeometry>
+        <StreamGeometry x:Key="IcoSelect">M6,3 L6,19 L10,15 L13,21 L15,20 L12,14 L18,14 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoProbe">M7,12 A5,5 0 1 0 17,12 A5,5 0 1 0 7,12 M12,3 V8 M12,16 V21 M3,12 H8 M16,12 H21</StreamGeometry>
+        <StreamGeometry x:Key="IcoRegion">M6,7 H18 V17 H6 Z M4,5 H7 V8 H4 Z M17,5 H20 V8 H17 Z M4,16 H7 V19 H4 Z M17,16 H20 V19 H17 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoGradient">M6.5,17.5 L17.5,6.5 M3,19 A2,2 0 1 0 7,19 A2,2 0 1 0 3,19 M17,5 A2,2 0 1 0 21,5 A2,2 0 1 0 17,5</StreamGeometry>
+        <StreamGeometry x:Key="IcoHot">M9,12 A3,3 0 1 0 15,12 A3,3 0 1 0 9,12 M5,12 A7,7 0 1 0 19,12 A7,7 0 1 0 5,12 M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22</StreamGeometry>
+        <StreamGeometry x:Key="IcoCompare">M12,3 V21 M4,6 H9 M4,6 V18 H9 M15,6 H20 V18 H15</StreamGeometry>
+        <StreamGeometry x:Key="IcoClear">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
+        <StreamGeometry x:Key="IcoUp">M6,15 L12,9 L18,15</StreamGeometry>
+        <StreamGeometry x:Key="IcoDown">M6,9 L12,15 L18,9</StreamGeometry>
+        <StreamGeometry x:Key="IcoList">M4,6 H20 M8,12 H20 M8,18 H20</StreamGeometry>
+        <StreamGeometry x:Key="IcoPanel">M4,5 H20 V19 H4 Z M14,5 V19 M16,9 H18 M16,12 H18</StreamGeometry>
+        <StreamGeometry x:Key="IcoPhysical">M4,6 H20 V18 H4 Z M8,10 H13 V14 H8 Z M15,9 H17 M15,12 H17 M15,15 H17</StreamGeometry>
+        <StreamGeometry x:Key="IcoThermal">M10,4 V13.5 A3.5,3.5 0 1 0 14,13.5 V4 A2,2 0 0 0 10,4 M12,9 V15</StreamGeometry>
+        <StreamGeometry x:Key="IcoOverlay">M12,4 L21,9 L12,14 L3,9 Z M3,14 L12,19 L21,14</StreamGeometry>
+        <StreamGeometry x:Key="IcoOutline">M5,5 H12 V11 H5 Z M14,13 H19 V19 H14 Z M5,15 H9 V19 H5 Z M15,5 H19 V9 H15 Z</StreamGeometry>
+
+        <ControlTheme x:Key="ToolButton" TargetType="Button">
+            <Setter Property="Background" Value="#F7F9FA" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinWidth" Value="28" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="#E4E9EE" />
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Background" Value="#D2D9E0" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.45" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="ToolToggle" TargetType="ToggleButton" BasedOn="{StaticResource ToolButton}">
+            <Style Selector="^:checked">
+                <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                <Setter Property="Foreground" Value="White" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="SegItem" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="#F7F9FA" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinWidth" Value="28" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="Center"
+                                      VerticalContentAlignment="Center" />
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="#E4E9EE" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+                <Setter Property="Foreground" Value="White" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="SegList" TargetType="ListBox">
+            <Setter Property="Background" Value="#F7F9FA" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="SelectionMode" Value="Single,AlwaysSelected" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource SegItem}" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ClipToBounds="True">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.45" />
+            </Style>
+        </ControlTheme>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+        <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml" />
+    </Application.Styles>
+</Application>
