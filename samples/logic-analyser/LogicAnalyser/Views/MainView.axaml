@@ -1,0 +1,1004 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LogicAnalyser.ViewModels"
+             xmlns:c="using:LogicAnalyser.Controls"
+             x:Class="LogicAnalyser.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{StaticResource Bg0Brush}"
+             Foreground="{StaticResource TextBrush}"
+             FontFamily="{StaticResource SansFont}"
+             FontSize="13"
+             FontWeight="Medium">
+
+    <UserControl.Resources>
+        <StreamGeometry x:Key="TriLeft">M 6,0 L 0,5 L 6,10 Z</StreamGeometry>
+        <StreamGeometry x:Key="TriRight">M 0,0 L 6,5 L 0,10 Z</StreamGeometry>
+        <StreamGeometry x:Key="TriDown">M 0,0 L 10,0 L 5,6 Z</StreamGeometry>
+        <StreamGeometry x:Key="EyeIcon">M0,5 C2.5,0.5 9.5,0.5 12,5 C9.5,9.5 2.5,9.5 0,5 Z M6,3 A2,2 0 1 0 6,7 A2,2 0 1 0 6,3 Z</StreamGeometry>
+        <StreamGeometry x:Key="CrossIcon">M0,1 L1,0 L5,4 L9,0 L10,1 L6,5 L10,9 L9,10 L5,6 L1,10 L0,9 L4,5 Z</StreamGeometry>
+
+        <!-- A bare colour chip that behaves like a button -->
+        <ControlTheme x:Key="Swatch" TargetType="Button">
+            <Setter Property="BorderBrush" Value="{StaticResource Bg0Brush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" />
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="{StaticResource TextBrightBrush}" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.ro">
+            <Setter Property="Background" Value="{StaticResource RecessBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="inset 0 1 3 0 #050A14" />
+            <Setter Property="Padding" Value="7,1,8,2" />
+            <Setter Property="Margin" Value="0,1,3,1" />
+            <Setter Property="MinWidth" Value="74" />
+        </Style>
+        <Style Selector="StackPanel.grp">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="2" />
+            <Setter Property="Margin" Value="0,1,8,1" />
+        </Style>
+        <Style Selector="ToggleButton.mini, Button.mini">
+            <Setter Property="MinHeight" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="MinWidth" Value="18" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ToggleButton.wide, Button.wide">
+            <Setter Property="Padding" Value="6,0" />
+        </Style>
+        <Style Selector="TextBox.flat">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,1" />
+            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.cfg">
+            <Setter Property="Margin" Value="0,0,0,3" />
+        </Style>
+        <Style Selector="Grid.cfg > TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.section">
+            <Setter Property="Background" Value="{StaticResource PanelHiBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,1,0,1" />
+            <Setter Property="Padding" Value="8,3" />
+        </Style>
+
+        <!-- Wide layout defaults; the container queries below rearrange them -->
+        <Style Selector="Border.chanpanel">
+            <Setter Property="Grid.Column" Value="0" />
+        </Style>
+        <Style Selector="StackPanel.keys">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="2" />
+        </Style>
+        <Style Selector="Border.detail">
+            <Setter Property="DockPanel.Dock" Value="Right" />
+            <Setter Property="Width" Value="318" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="Border.drawer">
+            <Setter Property="Width" Value="320" />
+            <Setter Property="RenderTransform" Value="translateX(340px)" />
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.drawer.open">
+            <Setter Property="RenderTransform" Value="translateX(0px)" />
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+
+        <!-- Table: instrument colours and error rows -->
+        <Style Selector="TreeDataGridRow.err">
+            <Setter Property="Foreground" Value="#FF7088" />
+        </Style>
+        <Style Selector="TreeDataGridColumnHeader">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+            <Setter Property="MinHeight" Value="22" />
+        </Style>
+
+        <Style Selector="Border.measurestrip">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.strip">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+        <Style Selector="TextBlock.strip.gap">
+            <Setter Property="Margin" Value="0,0,14,0" />
+        </Style>
+
+        <ContainerQuery Name="root" Query="max-width:1000">
+            <Style Selector="Border.detail">
+                <Setter Property="DockPanel.Dock" Value="Bottom" />
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Height" Value="62" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="root" Query="max-width:1120">
+            <Style Selector="Border.brand">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="root" Query="max-width:760">
+            <Style Selector="Border.chanpanel">
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="ZIndex" Value="5" />
+                <Setter Property="BoxShadow" Value="6 0 18 0 #C0030712" />
+            </Style>
+            <Style Selector="Border.grip">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="StackPanel.keys">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Margin" Value="0,3,0,0" />
+            </Style>
+            <Style Selector="Border.measurebox">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Border.measurestrip">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Border.drawer">
+                <Setter Property="Width" Value="300" />
+            </Style>
+            <Style Selector="TextBlock.wideonly, Border.wideonly">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBox.search">
+                <Setter Property="Width" Value="128" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid Name="RootGrid"
+          RowDefinitions="Auto,Auto,*,Auto"
+          Container.Name="root"
+          Container.Sizing="Width">
+
+        <!-- ═════════════ Instrument header ═════════════ -->
+        <Border Grid.Row="0"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="6,3">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                <Border Classes="brand" Grid.Column="0" Margin="3,0,14,0" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="NIGHTSCOPE"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="3"
+                                   Foreground="{StaticResource TextBrightBrush}" />
+                        <TextBlock Classes="lbl" Text="LA-16  ·  16 CH  ·  200 MS/s LOGIC ANALYSER" />
+                    </StackPanel>
+                </Border>
+
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                    <Border Classes="ro" ToolTip.Tip="Acquisition state">
+                        <StackPanel>
+                            <TextBlock Classes="lbl" Text="ACQUISITION" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Border Classes="led on"
+                                        Classes.green="{Binding IsRunning}"
+                                        Classes.amber="{Binding IsArmed}"
+                                        Classes.red="{Binding IsStopped}" />
+                                <TextBlock Classes="val" Text="{Binding AcqStateText}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ro" ToolTip.Tip="Trigger condition and whether the last capture triggered">
+                        <StackPanel>
+                            <TextBlock Classes="lbl" Text="TRIGGER" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Border Classes="led amber" Classes.on="{Binding IsTriggered}" />
+                                <TextBlock Classes="val" Text="{Binding TrigStateText}" />
+                                <TextBlock Classes="val" Text="{Binding TriggerText}" Foreground="{StaticResource AmberBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ro" ToolTip.Tip="Sampling frequency">
+                        <StackPanel>
+                            <TextBlock Classes="lbl" Text="SAMPLE RATE" />
+                            <TextBlock Classes="val" Text="{Binding RateText}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ro" ToolTip.Tip="Capture duration and depth">
+                        <StackPanel>
+                            <TextBlock Classes="lbl" Text="CAPTURE" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="val" Text="{Binding SpanText}" />
+                                <TextBlock Classes="val" Text="{Binding DepthText}" Foreground="{StaticResource TextDimBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ro" ToolTip.Tip="Share of the 64 Mbit sample memory used by this capture">
+                        <StackPanel>
+                            <TextBlock Classes="lbl" Text="MEMORY" />
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Classes="val" Text="{Binding MemoryText}" />
+                                <Border Width="50" Height="6"
+                                        Background="{StaticResource Bg0Brush}"
+                                        BorderBrush="{StaticResource LineHiBrush}"
+                                        BorderThickness="1"
+                                        VerticalAlignment="Center">
+                                    <Border Background="{StaticResource AccentBrush}"
+                                            HorizontalAlignment="Left"
+                                            Width="{Binding MemoryBarWidth}" />
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Button Command="{Binding ToggleLinkCommand}"
+                            Padding="7,1,8,2"
+                            Margin="0,1,3,1"
+                            HorizontalContentAlignment="Left"
+                            ToolTip.Tip="Simulated device link. Click to unplug or reconnect the analyser.">
+                        <StackPanel>
+                            <TextBlock Classes="lbl" Text="DEVICE LINK" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Border Classes="led green" Classes.on="{Binding IsConnected}" />
+                                <TextBlock Classes="val" Text="{Binding LinkText}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+
+                <StackPanel Classes="keys" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                    <Button Command="{Binding RunCommand}" MinHeight="34" MinWidth="76" FontSize="16"
+                            ToolTip.Tip="Run: capture repeatedly (Space)">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Border Classes="led green" Classes.on="{Binding IsRunning}" />
+                            <TextBlock Text="RUN" LetterSpacing="1.5" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding StopCommand}" MinHeight="34" MinWidth="76" FontSize="16"
+                            ToolTip.Tip="Stop and hold the last capture (Space)">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Border Classes="led red" Classes.on="{Binding IsStopped}" />
+                            <TextBlock Text="STOP" LetterSpacing="1.5" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding SingleCommand}" MinHeight="34" MinWidth="86" FontSize="16"
+                            ToolTip.Tip="Single capture: arm, take one buffer, stop (S)">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Border Classes="led amber" Classes.on="{Binding IsArmed}" />
+                            <TextBlock Text="SINGLE" LetterSpacing="1.5" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═════════════ Toolbar ═════════════ -->
+        <Border Grid.Row="1"
+                Background="{StaticResource Bg1Brush}"
+                BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="6,2">
+            <WrapPanel>
+                <ListBox Theme="{StaticResource Segmented}"
+                         ItemsSource="{Binding DemoOptions}"
+                         SelectedIndex="{Binding SelectedDemoIndex}"
+                         Margin="0,1,8,1"
+                         ToolTip.Tip="Demonstration captures (1 to 4)" />
+                <StackPanel Classes="grp">
+                    <Button Content="ZOOM -" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom out (-)" />
+                    <Button Content="ZOOM +" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom in (+)" />
+                    <Button Content="FIT" Command="{Binding FitCommand}" ToolTip.Tip="Show the whole buffer (F)" />
+                    <Button Content="TRIG" Command="{Binding GoToTriggerCommand}" ToolTip.Tip="Centre on the trigger (T)" />
+                </StackPanel>
+                <StackPanel Classes="grp">
+                    <ToggleButton Content="CURSORS" IsChecked="{Binding CursorsVisible}" ToolTip.Tip="Timing cursors A and B with the measurement read-out (C)" />
+                    <ToggleButton Content="SNAP" IsChecked="{Binding SnapEnabled}" ToolTip.Tip="Snap the crosshair and cursors to signal transitions (G)" />
+                </StackPanel>
+                <StackPanel Classes="grp">
+                    <Button Command="{Binding PrevBookmarkCommand}" Padding="7,0" ToolTip.Tip="Previous bookmark ([)">
+                        <Path Data="{StaticResource TriLeft}" Fill="{StaticResource TextBrush}" Width="6" Height="10" />
+                    </Button>
+                    <Button Content="MARK" Command="{Binding AddBookmarkCommand}" ToolTip.Tip="Add a bookmark at the pointer or view centre (M)" />
+                    <Button Command="{Binding NextBookmarkCommand}" Padding="7,0" ToolTip.Tip="Next bookmark (])">
+                        <Path Data="{StaticResource TriRight}" Fill="{StaticResource TextBrush}" Width="6" Height="10" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Classes="grp">
+                    <Button Command="{Binding PrevTransactionCommand}" Padding="7,0" ToolTip.Tip="Previous transaction (,)">
+                        <Path Data="{StaticResource TriLeft}" Fill="{StaticResource TextBrush}" Width="6" Height="10" />
+                    </Button>
+                    <Button Content="TXN" Command="{Binding NextTransactionCommand}" ToolTip.Tip="Step to the next decoded transaction (.)" />
+                    <Button Command="{Binding NextTransactionCommand}" Padding="7,0" ToolTip.Tip="Next transaction (.)">
+                        <Path Data="{StaticResource TriRight}" Fill="{StaticResource TextBrush}" Width="6" Height="10" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Classes="grp">
+                    <ToggleButton Content="CHANNELS" IsChecked="{Binding IsChannelPanelOpen}" ToolTip.Tip="Channel and decoder configuration (L)" />
+                    <ToggleButton Content="INSPECT" IsChecked="{Binding IsBottomPanelOpen}" ToolTip.Tip="Transaction table and bookmarks (I)" />
+                    <ToggleButton Content="ACQUIRE" IsChecked="{Binding IsAcqPanelOpen}" ToolTip.Tip="Sample rate, depth, channels and trigger (Q)" />
+                    <ToggleButton Content="HELP" IsChecked="{Binding IsHelpOpen}" ToolTip.Tip="Keyboard and pointer reference (F1)" />
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <!-- ═════════════ Workspace ═════════════ -->
+        <Panel Grid.Row="2" ClipToBounds="True">
+            <Grid ColumnDefinitions="Auto,*">
+
+                <Grid Name="MainArea" Grid.Column="1" RowDefinitions="Auto,*,Auto,232">
+                    <!-- Overview navigator -->
+                    <Border Grid.Row="0" Height="42"
+                            BorderBrush="{StaticResource LineBrush}"
+                            BorderThickness="0,0,0,1"
+                            ToolTip.Tip="Whole capture buffer. Drag the window to move, drag its edges to zoom.">
+                        <c:OverviewView Model="{Binding}" />
+                    </Border>
+
+                    <!-- Waveform timeline -->
+                    <Panel Grid.Row="1" ClipToBounds="True">
+                        <c:WaveformView Name="Wave" Model="{Binding}" />
+
+                        <StackPanel VerticalAlignment="Bottom" IsHitTestVisible="False">
+                            <Border IsVisible="{Binding HasRateWarning}"
+                                    HorizontalAlignment="Center"
+                                    Margin="8,0,8,6"
+                                    Background="#E03A0F1C"
+                                    BorderBrush="{StaticResource RedBrush}"
+                                    BorderThickness="1"
+                                    Padding="8,3">
+                                <TextBlock Classes="mono" FontSize="11" Foreground="#FFB3C0"
+                                           TextWrapping="Wrap"
+                                           Text="{Binding RateWarning}" />
+                            </Border>
+
+                            <!-- Narrow layout: the measurements as a strip along the bottom of the timeline -->
+                            <Panel IsVisible="{Binding CursorsVisible}">
+                                <Border Classes="measurestrip"
+                                        Background="#F20B1528"
+                                        BorderBrush="{StaticResource LineHiBrush}"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="6,1,6,2">
+                                    <WrapPanel>
+                                        <TextBlock Classes="val strip" Text="ΔT" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Classes="val strip gap" Text="{Binding MeasDelta}" Foreground="{StaticResource AmberBrush}" />
+                                        <TextBlock Classes="val strip" Text="1/ΔT" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Classes="val strip gap" Text="{Binding MeasFreq}" />
+                                        <TextBlock Classes="val strip" Text="N" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Classes="val strip gap" Text="{Binding MeasSamples}" />
+                                        <TextBlock Classes="val strip" Text="W" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Classes="val strip gap" Text="{Binding PulseWidth}" />
+                                        <TextBlock Classes="val strip" Text="DUTY" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Classes="val strip" Text="{Binding PulseDuty}" />
+                                    </WrapPanel>
+                                </Border>
+                            </Panel>
+                        </StackPanel>
+
+                        <!-- Floating measurement read-out -->
+                        <Panel IsVisible="{Binding CursorsVisible}">
+                        <Border Name="MeasureBox"
+                                Classes="measurebox"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,34,18,0"
+                                Background="#F20B1528"
+                                BorderBrush="{StaticResource LineHiBrush}"
+                                BorderThickness="1"
+                                BoxShadow="0 4 14 0 #A0030712"
+                                Cursor="SizeAll"
+                                ToolTip.Tip="Drag to move this read-out">
+                            <StackPanel MinWidth="178">
+                                <Border Background="{StaticResource PanelBrush}"
+                                        BorderBrush="{StaticResource LineBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="8,2">
+                                    <TextBlock Classes="head" Text="MEASURE" />
+                                </Border>
+                                <Grid ColumnDefinitions="48,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="8,4,8,5">
+                                    <TextBlock Grid.Row="0" Classes="val" Text="A" Foreground="{StaticResource AccentBrush}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="val" Text="{Binding MeasA}" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Row="1" Classes="val" Text="B" Foreground="{StaticResource PinkBrush}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="val" Text="{Binding MeasB}" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Row="2" Classes="val" Text="ΔT" Foreground="{StaticResource TextDimBrush}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="val" Text="{Binding MeasDelta}" HorizontalAlignment="Right" Foreground="{StaticResource AmberBrush}" />
+                                    <TextBlock Grid.Row="3" Classes="val" Text="1/ΔT" Foreground="{StaticResource TextDimBrush}" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="val" Text="{Binding MeasFreq}" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Row="4" Classes="val" Text="N" Foreground="{StaticResource TextDimBrush}" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="val" Text="{Binding MeasSamples}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="8,4,8,5">
+                                    <Grid ColumnDefinitions="48,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                                        <TextBlock Grid.ColumnSpan="2" Classes="lbl" Text="{Binding PulseTitle}" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,1" />
+                                        <TextBlock Grid.Row="1" Classes="val" Text="W" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="val" Text="{Binding PulseWidth}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Row="2" Classes="val" Text="T" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="val" Text="{Binding PulsePeriod}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Row="3" Classes="val" Text="F" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Classes="val" Text="{Binding PulseFreq}" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Row="4" Classes="val" Text="DUTY" Foreground="{StaticResource TextDimBrush}" />
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Classes="val" Text="{Binding PulseDuty}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        </Panel>
+                    </Panel>
+
+                    <GridSplitter Name="BottomSplitter"
+                                  Grid.Row="2"
+                                  Height="5"
+                                  HorizontalAlignment="Stretch"
+                                  ResizeDirection="Rows"
+                                  Background="{StaticResource PanelHiBrush}"
+                                  ToolTip.Tip="Drag to resize the inspection panel" />
+
+                    <!-- Inspection panel -->
+                    <Border Name="BottomPanel" Grid.Row="3" Background="{StaticResource Bg1Brush}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top"
+                                    Background="{StaticResource PanelBrush}"
+                                    BorderBrush="{StaticResource LineBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="6,2">
+                                <WrapPanel>
+                                    <ListBox Theme="{StaticResource Segmented}"
+                                             ItemsSource="{Binding BottomTabs}"
+                                             SelectedIndex="{Binding BottomTabIndex}"
+                                             Margin="0,1,8,1" />
+                                    <StackPanel Classes="grp">
+                                        <TextBox Classes="mono search"
+                                                 Width="200"
+                                                 FontFamily="{StaticResource MonoFont}"
+                                                 FontSize="11.5"
+                                                 Text="{Binding SearchText}"
+                                                 PlaceholderText="FILTER  0x48  NACK  READ"
+                                                 ToolTip.Tip="Filter transactions by any text, value or address" />
+                                        <Button Content="CLEAR" Command="{Binding ClearSearchCommand}" ToolTip.Tip="Clear the filter" />
+                                        <ToggleButton Content="ERRORS" IsChecked="{Binding ErrorsOnly}" ToolTip.Tip="Show only transactions with protocol or timing errors" />
+                                    </StackPanel>
+                                    <ListBox Theme="{StaticResource Segmented}"
+                                             ItemsSource="{Binding RadixOptions}"
+                                             SelectedIndex="{Binding RadixIndex}"
+                                             Margin="0,1,8,1"
+                                             ToolTip.Tip="Hexadecimal or decimal values (H)" />
+                                    <TextBlock Classes="mono" FontSize="11" VerticalAlignment="Center"
+                                               Foreground="{StaticResource TextDimBrush}"
+                                               Text="{Binding TableCountText}" />
+                                </WrapPanel>
+                            </Border>
+
+                            <Panel>
+                                <DockPanel IsVisible="{Binding IsTransactionsTab}">
+                                    <Border Classes="detail"
+                                            Background="{StaticResource RecessBrush}"
+                                            BorderBrush="{StaticResource LineBrush}">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <StackPanel Margin="9,5">
+                                                <TextBlock Text="{Binding DetailTitle}"
+                                                           FontSize="14"
+                                                           FontWeight="SemiBold"
+                                                           TextWrapping="Wrap"
+                                                           Foreground="{StaticResource AccentBrush}" />
+                                                <TextBlock Classes="lbl wideonly"
+                                                           Text="PROTOCOL OR TIMING ERROR"
+                                                           Foreground="{StaticResource RedBrush}"
+                                                           IsVisible="{Binding DetailIsError}" />
+                                                <TextBlock Classes="mono"
+                                                           FontSize="11"
+                                                           LineHeight="16"
+                                                           Margin="0,3,0,0"
+                                                           TextWrapping="Wrap"
+                                                           Text="{Binding DetailText}" />
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </Border>
+
+                                    <TreeDataGrid Name="TxGrid"
+                                                  ItemsSource="{Binding Transactions}"
+                                                  SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                                                  CanUserResizeColumns="True"
+                                                  CanUserSortColumns="True"
+                                                  GridLinesVisibility="Horizontal"
+                                                  FontFamily="{StaticResource MonoFont}"
+                                                  FontSize="11.5"
+                                                  Background="{StaticResource Bg1Brush}">
+                                        <TreeDataGrid.Resources>
+                                            <SolidColorBrush x:Key="TreeDataGridLineBrush" Color="#1A2740" />
+                                            <SolidColorBrush x:Key="TreeDataGridColumnHeaderBackground" Color="#101B30" />
+                                            <SolidColorBrush x:Key="TreeDataGridColumnHeaderBackgroundPointerOver" Color="#1D2D4A" />
+                                            <SolidColorBrush x:Key="TreeDataGridColumnHeaderBackgroundPressed" Color="#0B1528" />
+                                            <SolidColorBrush x:Key="TreeDataGridColumnHeaderForegroundPointerOver" Color="#F2F7FF" />
+                                            <SolidColorBrush x:Key="TreeDataGridColumnHeaderForegroundPressed" Color="#5CE1FF" />
+                                            <SolidColorBrush x:Key="TreeDataGridRowBackground" Color="Transparent" />
+                                            <SolidColorBrush x:Key="TreeDataGridRowBackgroundPointerOver" Color="#14213A" />
+                                            <SolidColorBrush x:Key="TreeDataGridRowBackgroundSelected" Color="#17405F" />
+                                            <SolidColorBrush x:Key="TreeDataGridRowBackgroundSelectedPointerOver" Color="#1C4D72" />
+                                            <SolidColorBrush x:Key="TreeDataGridRowForegroundSelected" Color="#FFFFFF" />
+                                            <x:Double x:Key="TreeDataGridRowMinHeight">21</x:Double>
+                                        </TreeDataGrid.Resources>
+                                        <TreeDataGrid.Columns>
+                                            <TreeDataGridTextColumn Header="#" Width="54" Binding="{Binding Index}" x:DataType="vm:TransactionRow" />
+                                            <TreeDataGridTextColumn Header="TIME" Width="104" Binding="{Binding Time}" x:DataType="vm:TransactionRow" />
+                                            <TreeDataGridTextColumn Header="DURATION" Width="92" Binding="{Binding Duration}" x:DataType="vm:TransactionRow" />
+                                            <TreeDataGridTextColumn Header="ST" Width="44" Binding="{Binding Status}" x:DataType="vm:TransactionRow" />
+                                            <TreeDataGridTextColumn Header="SOURCE" Width="112" Binding="{Binding Source}" x:DataType="vm:TransactionRow" />
+                                            <TreeDataGridTextColumn Header="EVENT" Width="128" Binding="{Binding Event}" x:DataType="vm:TransactionRow" />
+                                            <TreeDataGridTextColumn Header="ADDRESS" Width="88" Binding="{Binding Address}" x:DataType="vm:TransactionRow" />
+                                            <TreeDataGridTextColumn Header="DATA" Width="230" Binding="{Binding Data}" x:DataType="vm:TransactionRow" />
+                                            <TreeDataGridTextColumn Header="RESULT" Width="300" Binding="{Binding Info}" x:DataType="vm:TransactionRow" />
+                                        </TreeDataGrid.Columns>
+                                    </TreeDataGrid>
+                                </DockPanel>
+
+                                <!-- Bookmarks -->
+                                <DockPanel IsVisible="{Binding IsBookmarksTab}">
+                                    <Border DockPanel.Dock="Top" Padding="8,4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Button Content="ADD BOOKMARK" Command="{Binding AddBookmarkCommand}" ToolTip.Tip="Bookmark the pointer position or the view centre (M)" />
+                                            <TextBlock Classes="lbl" VerticalAlignment="Center"
+                                                       Text="DRAG A FLAG ON THE RULER TO MOVE IT" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Panel>
+                                        <TextBlock IsVisible="{Binding HasNoBookmarks}"
+                                                   Margin="10,6"
+                                                   Foreground="{StaticResource TextFaintBrush}"
+                                                   Text="No bookmarks. Press M over the waveform to mark an event." />
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <ItemsControl ItemsSource="{Binding Bookmarks}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:BookmarkViewModel">
+                                                        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="8,2">
+                                                            <StackPanel>
+                                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" MaxWidth="640" HorizontalAlignment="Left">
+                                                                    <Button Theme="{StaticResource Swatch}" Width="14" Height="14"
+                                                                            VerticalAlignment="Center"
+                                                                            Background="{Binding Brush}"
+                                                                            Command="{Binding TogglePaletteCommand}"
+                                                                            ToolTip.Tip="Bookmark colour" />
+                                                                    <TextBox Grid.Column="1" Classes="flat" MinWidth="110" Margin="6,0"
+                                                                             Text="{Binding Name}"
+                                                                             ToolTip.Tip="Bookmark name" />
+                                                                    <TextBlock Grid.Column="2" Classes="mono" FontSize="11.5" Margin="6,0,10,0"
+                                                                               VerticalAlignment="Center"
+                                                                               Foreground="{StaticResource TextDimBrush}"
+                                                                               Text="{Binding TimeText}" />
+                                                                    <Button Grid.Column="3" Content="GO TO" Command="{Binding GoToCommand}" ToolTip.Tip="Centre the timeline on this bookmark" />
+                                                                    <Button Grid.Column="4" Content="DELETE" Command="{Binding RemoveCommand}" Margin="3,0,0,0" />
+                                                                </Grid>
+                                                                <ItemsControl ItemsSource="{Binding Swatches}" IsVisible="{Binding IsPaletteOpen}" Margin="0,3,0,2">
+                                                                    <ItemsControl.ItemsPanel>
+                                                                        <ItemsPanelTemplate>
+                                                                            <WrapPanel />
+                                                                        </ItemsPanelTemplate>
+                                                                    </ItemsControl.ItemsPanel>
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate x:DataType="vm:SwatchViewModel">
+                                                                            <Button Theme="{StaticResource Swatch}" Width="17" Height="17" Margin="0,0,2,2"
+                                                                                    Background="{Binding Brush}"
+                                                                                    Command="{Binding PickCommand}" />
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Panel>
+                                </DockPanel>
+                            </Panel>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Channel configuration panel -->
+                <Border Classes="chanpanel"
+                        IsVisible="{Binding IsChannelPanelOpen}"
+                        Width="{Binding ChannelPanelWidth}"
+                        Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="0,0,1,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <Border Classes="section" BorderThickness="0,0,0,1">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="head" Text="CHANNELS" />
+                                        <Button Grid.Column="1" Classes="mini wide"
+                                                Content="{Binding GroupButtonText}"
+                                                Command="{Binding GroupSelectedCommand}"
+                                                ToolTip.Tip="Tick channels on the left, then group them into a named bus" />
+                                    </Grid>
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding ChannelList}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ChannelViewModel">
+                                            <StackPanel>
+                                                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" Height="23" Margin="5,0,5,0">
+                                                    <ToggleButton Classes="mini" Width="15" Height="15" MinWidth="15" MinHeight="15"
+                                                                  IsChecked="{Binding IsSelected}"
+                                                                  ToolTip.Tip="Select this channel for grouping into a bus">
+                                                        <Border Width="5" Height="5" Background="{StaticResource AccentBrush}" IsVisible="{Binding IsSelected}" />
+                                                    </ToggleButton>
+                                                    <Button Grid.Column="1" Theme="{StaticResource Swatch}" Width="14" Height="14" Margin="5,0,0,0"
+                                                            VerticalAlignment="Center"
+                                                            Background="{Binding Brush}"
+                                                            Command="{Binding TogglePaletteCommand}"
+                                                            ToolTip.Tip="Trace colour" />
+                                                    <TextBlock Grid.Column="2" Classes="mono" Width="27" Margin="5,0,0,0" FontSize="10"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{StaticResource TextFaintBrush}"
+                                                               Text="{Binding Tag}" />
+                                                    <TextBox Grid.Column="3" Classes="flat"
+                                                             Text="{Binding Name}"
+                                                             MaxLength="12"
+                                                             ToolTip.Tip="Channel name" />
+                                                    <Panel Grid.Column="4" Width="14" Height="14" Margin="4,0" VerticalAlignment="Center"
+                                                           ToolTip.Tip="Logic state at the crosshair (or cursor A)">
+                                                        <Border BorderBrush="{StaticResource LineHiBrush}" BorderThickness="1" Background="{StaticResource RecessBrush}" />
+                                                        <Border Background="{Binding Brush}" IsVisible="{Binding StateHigh}" />
+                                                        <TextBlock Classes="mono" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Foreground="{StaticResource TextDimBrush}"
+                                                                   IsVisible="{Binding !StateHigh}"
+                                                                   Text="{Binding StateText}" />
+                                                        <TextBlock Classes="mono" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Foreground="{StaticResource Bg0Brush}"
+                                                                   IsVisible="{Binding StateHigh}"
+                                                                   Text="1" />
+                                                    </Panel>
+                                                    <ToggleButton Grid.Column="5" Classes="mini" Width="22"
+                                                                  IsChecked="{Binding IsVisible}"
+                                                                  ToolTip.Tip="Show or hide this trace">
+                                                        <Path Data="{StaticResource EyeIcon}" Width="12" Height="10" Stretch="Uniform"
+                                                              Fill="{Binding $parent[ToggleButton].Foreground}" />
+                                                    </ToggleButton>
+                                                </Grid>
+                                                <ItemsControl ItemsSource="{Binding Swatches}" IsVisible="{Binding IsPaletteOpen}" Margin="25,1,5,3">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:SwatchViewModel">
+                                                            <Button Theme="{StaticResource Swatch}" Width="15" Height="15" Margin="0,0,2,2"
+                                                                    Background="{Binding Brush}"
+                                                                    Command="{Binding PickCommand}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Classes="section" Margin="0,4,0,0">
+                                    <TextBlock Classes="head" Text="BUSES AND DECODERS" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Groups}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:BusGroupViewModel">
+                                            <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="5,3,5,3">
+                                                <StackPanel>
+                                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                                        <ToggleButton Classes="mini" IsChecked="{Binding IsCollapsed}"
+                                                                      ToolTip.Tip="Collapse the member traces into the single decoded lane">
+                                                            <Path Data="{StaticResource TriDown}" Width="8" Height="5" Stretch="Uniform"
+                                                                  Fill="{Binding $parent[ToggleButton].Foreground}" />
+                                                        </ToggleButton>
+                                                        <TextBox Grid.Column="1" Classes="flat" Margin="3,0"
+                                                                 FontWeight="SemiBold"
+                                                                 Foreground="{StaticResource AccentBrush}"
+                                                                 Text="{Binding Name}"
+                                                                 MaxLength="16"
+                                                                 ToolTip.Tip="Bus name" />
+                                                        <ToggleButton Grid.Column="2" Classes="mini wide" Content="SETUP"
+                                                                      IsChecked="{Binding IsSettingsOpen}"
+                                                                      ToolTip.Tip="Protocol decoder settings" />
+                                                        <Button Grid.Column="3" Classes="mini" Width="20" Margin="2,0,0,0"
+                                                                Command="{Binding UngroupCommand}"
+                                                                ToolTip.Tip="Ungroup: return the members to single channels">
+                                                            <Path Data="{StaticResource CrossIcon}" Width="8" Height="8" Stretch="Uniform"
+                                                                  Fill="{StaticResource TextBrush}" />
+                                                        </Button>
+                                                    </Grid>
+                                                    <TextBlock Classes="mono" FontSize="10.5" Margin="21,1,0,0"
+                                                               Foreground="{StaticResource TextDimBrush}"
+                                                               Text="{Binding StatusText}" />
+                                                    <StackPanel IsVisible="{Binding IsSettingsOpen}" Margin="21,5,2,3">
+                                                        <Grid Classes="cfg" ColumnDefinitions="62,*">
+                                                            <TextBlock Classes="lbl" Text="DECODER" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding DecoderOptions}" SelectedIndex="{Binding DecoderIndex}" />
+                                                        </Grid>
+                                                        <ItemsControl ItemsSource="{Binding Roles}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:RoleViewModel">
+                                                                    <Grid Classes="cfg" ColumnDefinitions="62,*">
+                                                                        <TextBlock Classes="lbl" Text="{Binding Label}" />
+                                                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedIndex="{Binding SelectedIndex}" />
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <Grid Classes="cfg" ColumnDefinitions="62,*" IsVisible="{Binding IsSpi}">
+                                                            <TextBlock Classes="lbl" Text="CLOCK" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding SpiModeOptions}" SelectedIndex="{Binding SpiModeIndex}" />
+                                                        </Grid>
+                                                        <Grid Classes="cfg" ColumnDefinitions="62,*" IsVisible="{Binding IsSpi}">
+                                                            <TextBlock Classes="lbl" Text="ORDER" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding BitOrderOptions}" SelectedIndex="{Binding BitOrderIndex}" />
+                                                        </Grid>
+                                                        <Grid Classes="cfg" ColumnDefinitions="62,*" IsVisible="{Binding IsUart}">
+                                                            <TextBlock Classes="lbl" Text="BAUD" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding BaudOptions}" SelectedIndex="{Binding BaudIndex}" />
+                                                        </Grid>
+                                                        <Grid Classes="cfg" ColumnDefinitions="62,*" IsVisible="{Binding IsUart}">
+                                                            <TextBlock Classes="lbl" Text="PARITY" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex}" />
+                                                        </Grid>
+                                                        <Grid Classes="cfg" ColumnDefinitions="62,*" IsVisible="{Binding IsParallel}">
+                                                            <TextBlock Classes="lbl" Text="EDGE" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding EdgeOptions}" SelectedIndex="{Binding EdgeIndex}" />
+                                                        </Grid>
+                                                        <Grid Classes="cfg" ColumnDefinitions="62,*" IsVisible="{Binding IsParallel}">
+                                                            <TextBlock Classes="lbl" Text="SETUP" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding TimingOptions}" SelectedIndex="{Binding SetupIndex}" />
+                                                        </Grid>
+                                                        <Grid Classes="cfg" ColumnDefinitions="62,*" IsVisible="{Binding IsParallel}">
+                                                            <TextBlock Classes="lbl" Text="HOLD" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding TimingOptions}" SelectedIndex="{Binding HoldIndex}" />
+                                                        </Grid>
+                                                        <ToggleButton Content="DEVICE ANNOTATION"
+                                                                      Classes="mini wide"
+                                                                      HorizontalAlignment="Left"
+                                                                      Margin="0,1,0,4"
+                                                                      IsVisible="{Binding HasAnnotate}"
+                                                                      IsChecked="{Binding Annotate}"
+                                                                      ToolTip.Tip="Name registers, opcodes and results for the attached device" />
+                                                        <TextBlock Classes="lbl" Text="MEMBERS, FIRST IS THE MSB" />
+                                                        <TextBlock Classes="mono" FontSize="10.5" TextWrapping="Wrap"
+                                                                   Foreground="{StaticResource TextBrush}"
+                                                                   Text="{Binding MemberText}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Margin="8,6,8,10" FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TextFaintBrush}"
+                                           Text="Drag a label in the timeline to reorder. Click a bus label there to collapse it." />
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Border Name="PanelGrip" Classes="grip" Grid.Column="1" Width="5"
+                                Background="{StaticResource PanelHiBrush}"
+                                Cursor="SizeWestEast"
+                                ToolTip.Tip="Drag to resize the channel panel" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Slide-out acquisition setup -->
+            <Border Classes="drawer"
+                    Classes.open="{Binding IsAcqPanelOpen}"
+                    HorizontalAlignment="Right"
+                    Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource LineHiBrush}"
+                    BorderThickness="1,0,0,0"
+                    BoxShadow="-8 0 22 0 #C0030712">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="section" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="head" Text="ACQUISITION SETUP" />
+                            <Button Grid.Column="1" Classes="mini" Width="22"
+                                    Command="{Binding CloseOverlaysCommand}"
+                                    ToolTip.Tip="Close (Q or Esc)">
+                                <Path Data="{StaticResource CrossIcon}" Width="8" Height="8" Stretch="Uniform" Fill="{StaticResource TextBrush}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="9,7,9,12" Spacing="4">
+                            <TextBlock Classes="lbl" Text="SAMPLE RATE" />
+                            <ListBox Theme="{StaticResource Segmented}"
+                                     ItemsSource="{Binding RateOptions}"
+                                     SelectedIndex="{Binding RateIndex}"
+                                     HorizontalAlignment="Left">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="4" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                            </ListBox>
+
+                            <TextBlock Classes="lbl" Text="CAPTURE DEPTH" Margin="0,6,0,0" />
+                            <ListBox Theme="{StaticResource Segmented}"
+                                     ItemsSource="{Binding DepthOptions}"
+                                     SelectedIndex="{Binding DepthIndex}"
+                                     HorizontalAlignment="Left">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="4" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                            </ListBox>
+                            <TextBlock Classes="mono" FontSize="10.5" Foreground="{StaticResource TextDimBrush}" Text="{Binding AcqSummary}" />
+                            <TextBlock Classes="mono" FontSize="10.5" TextWrapping="Wrap"
+                                       Foreground="{StaticResource RedBrush}"
+                                       IsVisible="{Binding HasRateWarning}"
+                                       Text="{Binding RateWarning}" />
+
+                            <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,6,0,0">
+                                <TextBlock Classes="lbl" Text="CHANNELS TO ACQUIRE" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="mini wide" Content="ALL" Command="{Binding EnableAllChannelsCommand}" />
+                                <Button Grid.Column="2" Classes="mini wide" Content="NONE" Command="{Binding EnableNoChannelsCommand}" Margin="2,0,0,0" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Channels}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="4" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ChannelViewModel">
+                                        <ToggleButton IsChecked="{Binding IsEnabled}"
+                                                      Margin="0,0,2,2" Padding="4,0" MinHeight="22"
+                                                      HorizontalAlignment="Stretch"
+                                                      HorizontalContentAlignment="Left"
+                                                      ToolTip.Tip="{Binding Name}">
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <Border Width="5" Height="10" Background="{Binding Brush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </ToggleButton>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="lbl" Text="TRIGGER CONDITION" Margin="0,6,0,0" />
+                            <ListBox Theme="{StaticResource Segmented}"
+                                     ItemsSource="{Binding TriggerKindOptions}"
+                                     SelectedIndex="{Binding TriggerKindIndex}"
+                                     HorizontalAlignment="Left">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                            </ListBox>
+                            <Grid Classes="cfg" ColumnDefinitions="62,*" IsVisible="{Binding IsEdgeTrigger}" Margin="0,3,0,0">
+                                <TextBlock Classes="lbl" Text="SOURCE" />
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding TriggerChannelOptions}" SelectedIndex="{Binding TriggerChannelIndex}" />
+                            </Grid>
+                            <StackPanel IsVisible="{Binding IsPatternTrigger}" Margin="0,3,0,0">
+                                <TextBlock Classes="lbl" Text="PATTERN D0 TO D15: CLICK TO CYCLE X, 0, 1" />
+                                <ItemsControl ItemsSource="{Binding PatternBits}" Margin="0,2,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="8" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PatternBitViewModel">
+                                            <Button Command="{Binding CycleCommand}" Padding="0" Margin="0,0,2,2" MinHeight="32" HorizontalAlignment="Stretch">
+                                                <StackPanel>
+                                                    <TextBlock Classes="lbl" FontSize="9.5" HorizontalAlignment="Center" Text="{Binding Tag}" />
+                                                    <TextBlock Classes="val" HorizontalAlignment="Center" Text="{Binding Text}" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                                <TextBlock Classes="lbl" Text="TRIGGER POSITION IN BUFFER" />
+                                <TextBlock Grid.Column="1" Classes="val" FontSize="12" Text="{Binding PreTriggerText}" />
+                            </Grid>
+                            <Slider Minimum="1" Maximum="99" Value="{Binding PreTriggerPercent}"
+                                    ToolTip.Tip="How much of the buffer is kept before the trigger. The T marker on the ruler can be dragged too." />
+
+                            <Button Content="RESTORE DEMO DEFAULTS" Command="{Binding RestoreDemoCommand}"
+                                    HorizontalAlignment="Left" Margin="0,8,0,0"
+                                    ToolTip.Tip="Reload the selected demonstration capture with its original setup" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Panel>
+
+        <!-- ═════════════ Status bar ═════════════ -->
+        <Border Grid.Row="3"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="8,2">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <TextBlock Classes="lbl wideonly" VerticalAlignment="Center" Margin="0,0,14,0"
+                           Foreground="{StaticResource AccentBrush}"
+                           Text="{Binding DemoTitle}" />
+                <TextBlock Grid.Column="1" Classes="mono" FontSize="11" VerticalAlignment="Center" Margin="0,0,14,0"
+                           Foreground="{StaticResource TextDimBrush}"
+                           Text="{Binding ViewText}" />
+                <TextBlock Grid.Column="2" Classes="mono wideonly" FontSize="11" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Text="{Binding HoverText}" />
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Border Classes="led red" Classes.on="{Binding HasErrors}" />
+                    <TextBlock Classes="mono" FontSize="11" Text="{Binding SummaryText}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═════════════ Help overlay ═════════════ -->
+        <Panel Grid.Row="0" Grid.RowSpan="4" IsVisible="{Binding IsHelpOpen}" ZIndex="20">
+            <Border Name="HelpBackdrop" Background="#C0050912" />
+            <Border Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource LineHiBrush}"
+                    BorderThickness="1"
+                    MaxWidth="560"
+                    MaxHeight="640"
+                    Margin="12"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    BoxShadow="0 10 40 0 #E0030712">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="section" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="head" Text="KEYBOARD AND POINTER REFERENCE" />
+                            <Button Grid.Column="1" Classes="mini" Width="22" Command="{Binding CloseOverlaysCommand}" ToolTip.Tip="Close (Esc)">
+                                <Path Data="{StaticResource CrossIcon}" Width="8" Height="8" Stretch="Uniform" Fill="{StaticResource TextBrush}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Shortcuts}" Margin="10,6,10,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ShortcutItem">
+                                    <Grid ColumnDefinitions="128,*" Margin="0,1">
+                                        <TextBlock Classes="mono" FontSize="11.5" Foreground="{StaticResource AccentBrush}" Text="{Binding Keys}" />
+                                        <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Action}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Panel>
+    </Grid>
+</UserControl>

@@ -32,6 +32,24 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Halcyon HX-900 Glass Cockpit](samples/glass-cockpit/)
+
+A business-jet glass cockpit in a champagne-grey enclosure: a custom-drawn primary flight display with synthetic vision, a moving terrain map with flight planning and a vertical profile, engine gauges and animated systems diagrams, rotary encoders driving a simulated autopilot, five flight scenarios, display reversion and night lighting. Illustrative only.
+
+[![Halcyon HX-900 Glass Cockpit](samples/glass-cockpit/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/glass-cockpit/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/glass-cockpit/)** · [Prompt and source](samples/glass-cockpit/)
+
+*The run was interrupted once and resumed with the single word "continue". [Details](samples/glass-cockpit/README.md#notes).*
+
+### [Nightscope LA-16 Logic Analyser](samples/logic-analyser/)
+
+A sixteen-channel logic analyser in midnight blue: a custom-drawn waveform timeline with wheel zoom from seconds to nanoseconds, SPI, I²C and UART decoding derived from the synthetic signals, snapping timing cursors with pulse measurements, buses, bookmarks, a movable trigger, an overview navigator and a sortable transaction table linked to the traces.
+
+[![Nightscope LA-16 Logic Analyser](samples/logic-analyser/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/logic-analyser/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/logic-analyser/)** · [Prompt and source](samples/logic-analyser/)
+
 ### [Aurea IP-2 Infusion Pump Simulator](samples/infusion-pump-simulator/)
 
 A two-channel medical infusion pump simulator in an ivory enclosure: animated reservoirs and tubing, a profile editor with a keypad and draggable stage timeline, synchronised rate, volume and pressure history with scrubbing, fault scenarios that raise alarms with perimeter lighting, and an illustrated equipment overview. Non-clinical.

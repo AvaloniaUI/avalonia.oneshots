@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="LogicAnalyser.Browser/LogicAnalyser.Browser.csproj" />
+  <Project Path="LogicAnalyser.Desktop/LogicAnalyser.Desktop.csproj" />
+  <Project Path="LogicAnalyser/LogicAnalyser.csproj" />
+</Solution>

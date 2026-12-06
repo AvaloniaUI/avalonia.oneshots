@@ -1,0 +1,320 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LogicAnalyser.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <FontFamily x:Key="SansFont">avares://LogicAnalyser/Assets/Fonts#Barlow Condensed</FontFamily>
+            <FontFamily x:Key="MonoFont">avares://LogicAnalyser/Assets/Fonts#IBM Plex Mono</FontFamily>
+
+            <!-- Instrument palette -->
+            <SolidColorBrush x:Key="Bg0Brush" Color="#070D1C" />
+            <SolidColorBrush x:Key="Bg1Brush" Color="#0A1226" />
+            <SolidColorBrush x:Key="PanelBrush" Color="#16233B" />
+            <SolidColorBrush x:Key="PanelHiBrush" Color="#1D2D4A" />
+            <SolidColorBrush x:Key="KeyBrush" Color="#1A2943" />
+            <SolidColorBrush x:Key="KeyHoverBrush" Color="#22365A" />
+            <SolidColorBrush x:Key="KeyLitBrush" Color="#12314A" />
+            <SolidColorBrush x:Key="RecessBrush" Color="#0B1528" />
+            <SolidColorBrush x:Key="LineBrush" Color="#2A3C5E" />
+            <SolidColorBrush x:Key="LineHiBrush" Color="#3B5380" />
+            <SolidColorBrush x:Key="TextBrush" Color="#C9D6EA" />
+            <SolidColorBrush x:Key="TextBrightBrush" Color="#F2F7FF" />
+            <SolidColorBrush x:Key="TextDimBrush" Color="#7F93B5" />
+            <SolidColorBrush x:Key="TextFaintBrush" Color="#55698C" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#5CE1FF" />
+            <SolidColorBrush x:Key="AccentDimBrush" Color="#3A8FB0" />
+            <SolidColorBrush x:Key="AmberBrush" Color="#FFC857" />
+            <SolidColorBrush x:Key="GreenBrush" Color="#3DDC97" />
+            <SolidColorBrush x:Key="RedBrush" Color="#FF4D6D" />
+            <SolidColorBrush x:Key="PinkBrush" Color="#FF7EB6" />
+            <SolidColorBrush x:Key="LedOffBrush" Color="#16233B" />
+
+            <!-- Square everything, and re-tint the stock controls that are still used -->
+            <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+            <Color x:Key="SystemAccentColor">#5CE1FF</Color>
+            <Color x:Key="SystemAccentColorDark1">#4CC4E0</Color>
+            <Color x:Key="SystemAccentColorDark2">#3A8FB0</Color>
+            <Color x:Key="SystemAccentColorDark3">#2A6A85</Color>
+            <Color x:Key="SystemAccentColorLight1">#7AE8FF</Color>
+            <Color x:Key="SystemAccentColorLight2">#9BEEFF</Color>
+            <Color x:Key="SystemAccentColorLight3">#BDF4FF</Color>
+
+            <SolidColorBrush x:Key="TextControlBackground" Color="#0B1528" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0E1A31" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#070D1C" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#2A3C5E" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#3B5380" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#5CE1FF" />
+            <SolidColorBrush x:Key="TextControlForeground" Color="#C9D6EA" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#F2F7FF" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#F2F7FF" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#55698C" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#55698C" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#55698C" />
+            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+            <x:Double x:Key="TextControlThemeMinHeight">22</x:Double>
+            <Thickness x:Key="TextControlThemePadding">6,2,6,2</Thickness>
+
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#0B1528" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#0E1A31" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#070D1C" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#2A3C5E" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#3B5380" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#5CE1FF" />
+            <SolidColorBrush x:Key="ComboBoxForeground" Color="#C9D6EA" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#101B30" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#3B5380" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#22365A" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#12314A" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#1A4266" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#1A4266" />
+            <Thickness x:Key="ComboBoxDropdownContentMargin">0</Thickness>
+
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#101B30" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="#C9D6EA" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#3B5380" />
+
+            <!-- Recessed key: the standard button of the instrument -->
+            <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource KeyBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource LineHiBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="9,0" />
+                <Setter Property="MinHeight" Value="24" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Name="frame"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="inset 0 1 0 0 #2B3F63, inset 0 -1 0 0 #0C1629">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentDimBrush}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource RecessBrush}" />
+                    <Setter Property="BoxShadow" Value="inset 0 2 3 0 #050A14" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.38" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Latching key: lights up while engaged -->
+            <ControlTheme x:Key="{x:Type ToggleButton}" TargetType="ToggleButton">
+                <Setter Property="Background" Value="{StaticResource KeyBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource LineHiBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="9,0" />
+                <Setter Property="MinHeight" Value="24" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Name="frame"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BoxShadow="inset 0 1 0 0 #2B3F63, inset 0 -1 0 0 #0C1629">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentDimBrush}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource RecessBrush}" />
+                </Style>
+                <Style Selector="^:checked">
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource KeyLitBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                    <Setter Property="BoxShadow" Value="0 0 7 0 #445CE1FF, inset 0 0 6 0 #335CE1FF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.38" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Compact segmented selector, built on ListBox -->
+            <ControlTheme x:Key="SegmentedItem" TargetType="ListBoxItem">
+                <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+                <Setter Property="Padding" Value="9,0" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Name="frame"
+                                Background="Transparent"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="0,0,1,0">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="Center"
+                                              VerticalContentAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource KeyHoverBrush}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource KeyLitBrush}" />
+                    <Setter Property="BoxShadow" Value="inset 0 -2 0 0 #5CE1FF" />
+                </Style>
+            </ControlTheme>
+
+            <ControlTheme x:Key="Segmented" TargetType="ListBox">
+                <Setter Property="Background" Value="{StaticResource RecessBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource LineHiBrush}" />
+                <Setter Property="BorderThickness" Value="1,1,0,1" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="ItemContainerTheme" Value="{StaticResource SegmentedItem}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ItemsPresenter Name="PART_ItemsPresenter"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml" />
+
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="7,0,0,0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Padding" Value="8,3" />
+        </Style>
+        <Style Selector="ToolTip">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+
+        <Style Selector="TextBlock.lbl">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="0.9" />
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+        </Style>
+        <Style Selector="TextBlock.val">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        </Style>
+        <Style Selector="TextBlock.head">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.4" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Status lamps -->
+        <Style Selector="Border.led">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Background" Value="{StaticResource LedOffBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineHiBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.led.green.on">
+            <Setter Property="Background" Value="{StaticResource GreenBrush}" />
+            <Setter Property="BorderBrush" Value="#9BF0CB" />
+            <Setter Property="BoxShadow" Value="0 0 8 1 #AA3DDC97" />
+        </Style>
+        <Style Selector="Border.led.red.on">
+            <Setter Property="Background" Value="{StaticResource RedBrush}" />
+            <Setter Property="BorderBrush" Value="#FFA3B4" />
+            <Setter Property="BoxShadow" Value="0 0 8 1 #AAFF4D6D" />
+        </Style>
+        <Style Selector="Border.led.amber.on">
+            <Setter Property="Background" Value="{StaticResource AmberBrush}" />
+            <Setter Property="BorderBrush" Value="#FFE3A6" />
+            <Setter Property="BoxShadow" Value="0 0 8 1 #AAFFC857" />
+        </Style>
+        <Style Selector="Border.led.cyan.on">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="#BDF4FF" />
+            <Setter Property="BoxShadow" Value="0 0 8 1 #AA5CE1FF" />
+        </Style>
+    </Application.Styles>
+</Application>
