@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Aurea IP-2 Infusion Pump Simulator](samples/infusion-pump-simulator/)
+
+A two-channel medical infusion pump simulator in an ivory enclosure: animated reservoirs and tubing, a profile editor with a keypad and draggable stage timeline, synchronised rate, volume and pressure history with scrubbing, fault scenarios that raise alarms with perimeter lighting, and an illustrated equipment overview. Non-clinical.
+
+[![Aurea IP-2 Infusion Pump Simulator](samples/infusion-pump-simulator/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/infusion-pump-simulator/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/infusion-pump-simulator/)** · [Prompt and source](samples/infusion-pump-simulator/)
+
 ### [Isotherm](samples/pcb-thermal-workstation/)
 
 A PCB thermal analysis workstation in brushed aluminium and slate: three custom-drawn boards under a live synthetic heat simulation, with thermal palettes and a draggable scale, probes, regions and gradients, a component explorer and inspector with a cross-section heat path, an A/B comparison split and a scrubbable timeline.

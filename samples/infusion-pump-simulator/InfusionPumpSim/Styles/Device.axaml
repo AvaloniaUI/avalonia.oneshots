@@ -1,0 +1,312 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:charts="using:Avalonia.Controls.Charts">
+
+    <!-- Typography: Lato for labels, Inter with tabular figures for readings -->
+    <Style Selector="TextBlock.num">
+        <Setter Property="FontFamily" Value="{StaticResource NumFont}" />
+        <Setter Property="FontFeatures" Value="tnum" />
+    </Style>
+    <Style Selector="TextBlock.label">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="0.7" />
+        <Setter Property="Foreground" Value="{StaticResource InkSoft}" />
+    </Style>
+    <Style Selector="TextBlock.unit">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource InkSoft}" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="TextBlock.h">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.sub">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{StaticResource InkSoft}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.big">
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="44" />
+    </Style>
+    <Style Selector="TextBlock.mid">
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.small">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Surfaces -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{StaticResource Surface}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="Border.tile">
+        <Setter Property="Background" Value="{StaticResource RecessLight}" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="11,8" />
+    </Style>
+    <Style Selector="Border.pill">
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.led">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="CornerRadius" Value="4.5" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="BoxShadow" Value="inset 0 1 1 0 #33000000" />
+    </Style>
+    <Style Selector="Border.led.blink">
+        <Style.Animations>
+            <Animation Duration="0:0:1.1" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="50%">
+                    <Setter Property="Opacity" Value="0.25" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- Buttons -->
+    <Style Selector="Button">
+        <Setter Property="Theme" Value="{StaticResource TouchButton}" />
+    </Style>
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{StaticResource Teal}" />
+        <Setter Property="BorderBrush" Value="{StaticResource TealDeep}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.quiet">
+        <Setter Property="Background" Value="{StaticResource RecessLight}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.small">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button.option">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.option.active">
+        <Setter Property="Background" Value="{StaticResource TealSoft}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
+    </Style>
+    <Style Selector="Button.chip">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="11,5" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Button.chip.active">
+        <Setter Property="Background" Value="{StaticResource TealSoft}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
+    </Style>
+    <Style Selector="Button.keypad">
+        <Setter Property="MinHeight" Value="58" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontFamily" Value="{StaticResource NumFont}" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.keypad.word">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="Background" Value="{StaticResource RecessLight}" />
+    </Style>
+    <Style Selector="Button.channelcard">
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="5" />
+    </Style>
+    <Style Selector="Button.channelcard:pressed">
+        <Setter Property="RenderTransform" Value="scale(0.985)" />
+    </Style>
+    <Style Selector="Button.eventrow">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="8,7" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+    <!-- Physical keys on the enclosure -->
+    <Style Selector="Button.key">
+        <Setter Property="Background" Value="{StaticResource IvoryLight}" />
+        <Setter Property="BorderBrush" Value="{StaticResource IvoryEdge}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="Width" Value="50" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="MinHeight" Value="46" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+    <Style Selector="Button.key /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="0 2 0 0 #D2CAB9, 0 4 8 0 #22000000" />
+    </Style>
+    <Style Selector="Button.key:pressed /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="0 0 0 0 #D2CAB9, 0 1 2 0 #22000000" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.key.active">
+        <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.run">
+        <Setter Property="Width" Value="84" />
+        <Setter Property="Height" Value="84" />
+        <Setter Property="CornerRadius" Value="42" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="{StaticResource IvoryLight}" />
+        <Setter Property="BorderBrush" Value="{StaticResource IvoryEdge}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="Button.run /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="0 3 0 0 #D2CAB9, 0 7 14 0 #2A000000" />
+    </Style>
+    <Style Selector="Button.run:pressed /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="0 0 0 0 #D2CAB9, 0 2 4 0 #2A000000" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.bezelkey">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+
+    <!-- Segmented controls and the tab strip -->
+    <Style Selector="ListBox.seg">
+        <Setter Property="Background" Value="{StaticResource Recess}" />
+        <Setter Property="CornerRadius" Value="13" />
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="ItemContainerTheme" Value="{StaticResource SegItem}" />
+        <Setter Property="AutoScrollToSelectedItem" Value="False" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Expanding configuration panel -->
+    <Style Selector="Border.expander">
+        <Setter Property="MaxHeight" Value="0" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="MaxHeight" Duration="0:0:0.28" Easing="CubicEaseOut" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.22" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.expander.open">
+        <Setter Property="MaxHeight" Value="320" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Charts sit on the device surface rather than their own card -->
+    <Style Selector="charts|CartesianChart">
+        <Setter Property="IsAnimationEnabled" Value="False" />
+        <Setter Property="ShowLegend" Value="False" />
+    </Style>
+
+    <Style Selector="charts|SparklineChart">
+        <Setter Property="IsAnimationEnabled" Value="False" />
+    </Style>
+
+    <!-- Alarm overlay: perimeter lighting -->
+    <Style Selector="Rectangle.chase.active">
+        <Style.Animations>
+            <Animation Duration="0:0:0.9" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="StrokeDashOffset" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="StrokeDashOffset" Value="-9" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.glow.active">
+        <Style.Animations>
+            <Animation Duration="0:0:1.2" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0.25" />
+                </KeyFrame>
+                <KeyFrame Cue="50%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0.25" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.alarmcard">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="RenderTransform" Value="scale(0.94)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.alarmcard.active">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="RenderTransform" Value="scale(1)" />
+    </Style>
+    <Style Selector="Border.speaker.active">
+        <Style.Animations>
+            <Animation Duration="0:0:0.45" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="50%">
+                    <Setter Property="Opacity" Value="0.3" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+</Styles>

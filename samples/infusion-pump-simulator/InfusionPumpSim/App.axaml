@@ -1,0 +1,156 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="InfusionPumpSim.App"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <FontFamily x:Key="UiFont">avares://InfusionPumpSim/Assets/Fonts#Lato</FontFamily>
+            <FontFamily x:Key="NumFont">fonts:Inter#Inter</FontFamily>
+
+            <!-- Enclosure -->
+            <SolidColorBrush x:Key="Ivory" Color="#F4EFE4" />
+            <SolidColorBrush x:Key="IvoryLight" Color="#FBF8F1" />
+            <SolidColorBrush x:Key="IvoryEdge" Color="#DCD4C4" />
+            <SolidColorBrush x:Key="IvoryInk" Color="#8C8573" />
+            <SolidColorBrush x:Key="Bezel" Color="#113540" />
+
+            <!-- Touchscreen -->
+            <SolidColorBrush x:Key="Screen" Color="#E9EDEC" />
+            <SolidColorBrush x:Key="Surface" Color="#F9FBFA" />
+            <SolidColorBrush x:Key="Recess" Color="#E1E6E5" />
+            <SolidColorBrush x:Key="RecessLight" Color="#EEF2F1" />
+            <SolidColorBrush x:Key="Line" Color="#CCD5D4" />
+            <SolidColorBrush x:Key="Ink" Color="#12414F" />
+            <SolidColorBrush x:Key="InkSoft" Color="#4E6E78" />
+            <SolidColorBrush x:Key="InkFaint" Color="#8AA2A9" />
+            <SolidColorBrush x:Key="Teal" Color="#1C9A96" />
+            <SolidColorBrush x:Key="TealDeep" Color="#147F7C" />
+            <SolidColorBrush x:Key="TealSoft" Color="#D7EEEC" />
+            <SolidColorBrush x:Key="ChannelA" Color="#179C97" />
+            <SolidColorBrush x:Key="ChannelB" Color="#5B66C9" />
+            <SolidColorBrush x:Key="Amber" Color="#E0961A" />
+            <SolidColorBrush x:Key="AmberSoft" Color="#FBEBC9" />
+            <SolidColorBrush x:Key="Red" Color="#D23A3A" />
+            <SolidColorBrush x:Key="RedSoft" Color="#F9DAD7" />
+
+            <!-- Theme controls take the device accent instead of the stock blue -->
+            <Color x:Key="SystemAccentColor">#1C9A96</Color>
+            <Color x:Key="SystemAccentColorDark1">#178985</Color>
+            <Color x:Key="SystemAccentColorDark2">#147F7C</Color>
+            <Color x:Key="SystemAccentColorDark3">#0F6966</Color>
+            <Color x:Key="SystemAccentColorLight1">#35ABA7</Color>
+            <Color x:Key="SystemAccentColorLight2">#5BBDB9</Color>
+            <Color x:Key="SystemAccentColorLight3">#8AD2CF</Color>
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#1C9A96" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#1C9A96" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#147F7C" />
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="#1C9A96" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#178985" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#147F7C" />
+
+            <!-- A plain, touch-sized button: no theme chrome, just a surface that presses in. -->
+            <ControlTheme x:Key="TouchButton" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource Surface}" />
+                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="14,9" />
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontSize" Value="13.5" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.09" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#PART_Border">
+                    <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.96)" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#PART_Border">
+                    <Setter Property="Opacity" Value="0.82" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                    <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
+                    <Setter Property="BoxShadow" Value="0 0 0 3 #551C9A96" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Style>
+            </ControlTheme>
+
+            <!-- One cell of a segmented control or the tab strip. -->
+            <ControlTheme x:Key="SegItem" TargetType="ListBoxItem">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource InkSoft}" />
+                <Setter Property="Padding" Value="6,8" />
+                <Setter Property="MinHeight" Value="38" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Background" Value="{StaticResource Surface}" />
+                    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 1 3 0 #2612414F" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ Border#PART_Border">
+                    <Setter Property="BoxShadow" Value="0 0 0 2 #661C9A96" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+        <StyleInclude Source="avares://InfusionPumpSim/Styles/Device.axaml" />
+    </Application.Styles>
+</Application>
