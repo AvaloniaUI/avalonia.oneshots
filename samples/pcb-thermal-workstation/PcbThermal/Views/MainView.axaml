@@ -1,0 +1,776 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PcbThermal.ViewModels"
+             xmlns:c="using:PcbThermal.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="PcbThermal.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource LabelFont}"
+             FontSize="14"
+             Foreground="{StaticResource InkBrush}"
+             Background="{StaticResource PaperBrush}">
+
+    <UserControl.Styles>
+        <!-- Typography roles -->
+        <Style Selector="TextBlock.cap">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource InkSoftBrush}" />
+            <Setter Property="LetterSpacing" Value="0.6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.seglabel">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="0.4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="5,0,0,0" />
+        </Style>
+        <Style Selector="TextBlock.segtext">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="0.4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.sec">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource InkSoftBrush}" />
+            <Setter Property="LetterSpacing" Value="0.8" />
+        </Style>
+        <Style Selector="TextBlock.key">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource InkSoftBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.val">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <!-- Icons take the colour of the control they sit in. -->
+        <Style Selector="Path.ico">
+            <Setter Property="Stroke" Value="{Binding $parent[TemplatedControl].Foreground}" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Path.icof">
+            <Setter Property="Fill" Value="{Binding $parent[TemplatedControl].Foreground}" />
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="Border.group">
+            <Setter Property="Margin" Value="0,3,12,3" />
+        </Style>
+        <Style Selector="Border.rule">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{StaticResource HairlineBrush}" />
+            <Setter Property="Margin" Value="0,10,0,9" />
+        </Style>
+        <Style Selector="Border.panelhead">
+            <Setter Property="Background" Value="{DynamicResource AluBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Height" Value="30" />
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="Margin" Value="0,-3" />
+        </Style>
+        <Style Selector="TreeDataGrid">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="TreeDataGridRow">
+            <Setter Property="MinHeight" Value="24" />
+        </Style>
+
+        <!-- Wide layout defaults (set in styles so the container queries below can override them). -->
+        <Style Selector="Border#ExplorerPanel">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+        </Style>
+        <Style Selector="Border#InspectorPanel">
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="Border#Scrim">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="StackPanel#DrawerButtons">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock#BadgeShort">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="c|TimeScrubber#Scrubber">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Margin" Value="10,0" />
+        </Style>
+        <Style Selector="Border#ChartHost">
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Height" Value="178" />
+        </Style>
+        <Style Selector="Border#ParamsPanel">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Width" Value="372" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="Border#LegendHost">
+            <Setter Property="Width" Value="64" />
+        </Style>
+        <Style Selector="ComboBox#BoardPicker">
+            <Setter Property="Width" Value="236" />
+        </Style>
+
+        <ContainerQuery Name="root" Query="max-width:1320">
+            <Style Selector="StackPanel#BoardMeta">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Below 1100 px the side panels become in-view drawers over the canvas. -->
+        <ContainerQuery Name="root" Query="max-width:1099">
+            <Style Selector="Border#ExplorerPanel">
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="IsVisible" Value="False" />
+                <Setter Property="ZIndex" Value="6" />
+                <Setter Property="BoxShadow" Value="4 0 14 0 #40101824" />
+            </Style>
+            <Style Selector="Border#ExplorerPanel.open">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Border#InspectorPanel">
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="IsVisible" Value="False" />
+                <Setter Property="ZIndex" Value="6" />
+                <Setter Property="BoxShadow" Value="-4 0 14 0 #40101824" />
+            </Style>
+            <Style Selector="Border#InspectorPanel.open">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Border#Scrim.on">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="StackPanel#DrawerButtons">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="root" Query="max-width:899">
+            <Style Selector="TextBlock.seglabel">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock#BadgeLong">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock#BadgeShort">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Border#ChartHost">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Height" Value="150" />
+            </Style>
+            <Style Selector="Border#ParamsPanel">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="root" Query="max-width:639">
+            <Style Selector="TextBlock.grouplabel">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock#BrandSub">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Border#Badge">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="ComboBox#BoardPicker">
+                <Setter Property="Width" Value="164" />
+            </Style>
+            <Style Selector="c|TimeScrubber#Scrubber">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="5" />
+                <Setter Property="Margin" Value="0,2,0,0" />
+            </Style>
+            <Style Selector="TextBlock#ReviewLabel">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Border#LegendHost">
+                <Setter Property="Width" Value="56" />
+            </Style>
+            <Style Selector="Border.group">
+                <Setter Property="Margin" Value="0,3,8,3" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid Name="Root" Container.Name="root" Container.Sizing="Width" RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- ================= Header ================= -->
+        <Border Grid.Row="0" Background="{DynamicResource AluBrush}" BorderBrush="{StaticResource DividerStrongBrush}"
+                BorderThickness="0,0,0,1" Padding="10,6">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="22" Height="22" BorderBrush="{StaticResource InkBrush}" BorderThickness="1.5" Margin="0,0,8,0">
+                        <Grid RowDefinitions="*,*" ColumnDefinitions="*,*" Margin="2">
+                            <Border Background="#7A0F96" />
+                            <Border Grid.Column="1" Background="#E8532E" />
+                            <Border Grid.Row="1" Background="#23087A" />
+                            <Border Grid.Row="1" Grid.Column="1" Background="#FCC92C" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="ISOTHERM" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="15"
+                               VerticalAlignment="Center" LetterSpacing="0.6" />
+                    <TextBlock Name="BrandSub" Text="PCB THERMAL WORKSTATION" Classes="cap" Margin="9,2,0,0" />
+                </StackPanel>
+
+                <ComboBox Name="BoardPicker" Grid.Column="1" Margin="14,0,0,0" MinHeight="28" Height="30" Padding="8,2,0,2"
+                          FontSize="14" FontWeight="Medium" VerticalAlignment="Center"
+                          ItemsSource="{Binding BoardNames}" SelectedIndex="{Binding BoardIndex}"
+                          ToolTip.Tip="Board design" />
+
+                <StackPanel Name="BoardMeta" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0" Spacing="10">
+                    <TextBlock Classes="mono" Foreground="{StaticResource InkSoftBrush}" Text="{Binding BoardSizeText}" />
+                    <Border Width="1" Height="14" Background="{StaticResource DividerBrush}" />
+                    <TextBlock Classes="mono" Foreground="{StaticResource InkSoftBrush}" Text="{Binding BoardStackup}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                    <Border Name="Badge" BorderBrush="{StaticResource InkSoftBrush}" BorderThickness="1" Padding="7,2" VerticalAlignment="Center"
+                            Background="#F7F9FA" ToolTip.Tip="All values come from a synthetic model generated in the app. They are not measurements and not a validated analysis.">
+                        <Panel>
+                            <TextBlock Name="BadgeLong" Classes="cap" Foreground="{StaticResource InkBrush}"
+                                       Text="ILLUSTRATIVE SIMULATION · NOT ENGINEERING-VALIDATED" />
+                            <TextBlock Name="BadgeShort" Classes="cap" Foreground="{StaticResource InkBrush}" Text="ILLUSTRATIVE ONLY" />
+                        </Panel>
+                    </Border>
+                    <StackPanel Name="DrawerButtons" Orientation="Horizontal" Spacing="4">
+                        <ToggleButton Theme="{StaticResource ToolToggle}" IsChecked="{Binding IsExplorerOpen}" ToolTip.Tip="Component explorer">
+                            <Path Classes="ico" Data="{StaticResource IcoList}" />
+                        </ToggleButton>
+                        <ToggleButton Theme="{StaticResource ToolToggle}" IsChecked="{Binding IsInspectorOpen}" ToolTip.Tip="Inspection panel">
+                            <Path Classes="ico" Data="{StaticResource IcoPanel}" />
+                        </ToggleButton>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= Toolbar ================= -->
+        <Border Grid.Row="1" Background="{DynamicResource AluLightBrush}" BorderBrush="{StaticResource DividerBrush}"
+                BorderThickness="0,0,0,1" Padding="10,3,0,3">
+            <WrapPanel Orientation="Horizontal">
+                <Border Classes="group">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="cap grouplabel" Text="VIEW" />
+                        <ListBox Theme="{StaticResource SegList}" SelectedIndex="{Binding ViewModeIndex}">
+                            <ListBoxItem ToolTip.Tip="Physical board">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Classes="ico" Data="{StaticResource IcoPhysical}" />
+                                    <TextBlock Classes="seglabel" Text="PHYSICAL" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Thermal imaging">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Classes="ico" Data="{StaticResource IcoThermal}" />
+                                    <TextBlock Classes="seglabel" Text="THERMAL" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Thermal overlay on the board">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Classes="ico" Data="{StaticResource IcoOverlay}" />
+                                    <TextBlock Classes="seglabel" Text="OVERLAY" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Component outlines">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Classes="ico" Data="{StaticResource IcoOutline}" />
+                                    <TextBlock Classes="seglabel" Text="OUTLINES" />
+                                </StackPanel>
+                            </ListBoxItem>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="group">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="cap grouplabel" Text="PALETTE" />
+                        <ListBox Theme="{StaticResource SegList}" SelectedIndex="{Binding PaletteIndex}">
+                            <ListBoxItem ToolTip.Tip="Ironbow"><TextBlock Classes="segtext" Text="IRON" /></ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Inferno"><TextBlock Classes="segtext" Text="INFERNO" /></ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Rainbow"><TextBlock Classes="segtext" Text="RAINBOW" /></ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Greyscale"><TextBlock Classes="segtext" Text="GREY" /></ListBoxItem>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="group">
+                    <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding IsOpacityEnabled}">
+                        <TextBlock Classes="cap" Text="OPACITY" />
+                        <Slider Width="84" Minimum="0.1" Maximum="1" Value="{Binding OverlayOpacity}" VerticalAlignment="Center"
+                                ToolTip.Tip="Overlay opacity (overlay view)" />
+                        <TextBlock Classes="mono" Width="38" Text="{Binding OpacityText}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="group">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="cap grouplabel" Text="TOOLS" />
+                        <ListBox Theme="{StaticResource SegList}" SelectedIndex="{Binding ToolIndex}">
+                            <ListBoxItem ToolTip.Tip="Select and pan. Shift-drag or right-drag rotates.">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Classes="ico" Data="{StaticResource IcoSelect}" />
+                                    <TextBlock Classes="seglabel" Text="SELECT" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Place a temperature probe: click the board">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Classes="ico" Data="{StaticResource IcoProbe}" />
+                                    <TextBlock Classes="seglabel" Text="PROBE" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Draw a measurement region: drag on the board">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Classes="ico" Data="{StaticResource IcoRegion}" />
+                                    <TextBlock Classes="seglabel" Text="REGION" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Measure a gradient: drag between two points">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Classes="ico" Data="{StaticResource IcoGradient}" />
+                                    <TextBlock Classes="seglabel" Text="GRADIENT" />
+                                </StackPanel>
+                            </ListBoxItem>
+                        </ListBox>
+                        <Button Theme="{StaticResource ToolButton}" Command="{Binding ClearAnnotationsCommand}"
+                                ToolTip.Tip="Clear probes, regions and gradients">
+                            <Path Classes="ico" Data="{StaticResource IcoClear}" Width="12" Height="12" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="group">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <ToggleButton Theme="{StaticResource ToolToggle}" IsChecked="{Binding ShowHotspots}" ToolTip.Tip="Identify hotspots">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Classes="ico" Data="{StaticResource IcoHot}" />
+                                <TextBlock Classes="seglabel" Text="HOTSPOTS" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Theme="{StaticResource ToolToggle}" IsChecked="{Binding CompareEnabled}"
+                                      ToolTip.Tip="Compare two operating conditions with a split view">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Classes="ico" Data="{StaticResource IcoCompare}" />
+                                <TextBlock Classes="seglabel" Text="COMPARE" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Theme="{StaticResource ToolToggle}" IsChecked="{Binding CompareShowDelta}" IsVisible="{Binding CompareEnabled}"
+                                      ToolTip.Tip="Right side shows the temperature difference B − A (off: condition B)">
+                            <TextBlock Classes="segtext" Text="ΔT" />
+                        </ToggleButton>
+                    </StackPanel>
+                </Border>
+
+            </WrapPanel>
+        </Border>
+
+        <!-- ================= Workspace ================= -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ClipToBounds="True">
+
+            <!-- Canvas, legend and status strip -->
+            <Grid Grid.Column="1" RowDefinitions="*,Auto" ColumnDefinitions="*,Auto">
+                <c:BoardCanvas Name="Canvas" Model="{Binding}" />
+                <!-- View navigation floats on the canvas, as in CAD tools. -->
+                <StackPanel Name="NavCluster" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Spacing="3">
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom in">
+                        <Path Classes="ico" Data="{StaticResource IcoZoomIn}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom out">
+                        <Path Classes="ico" Data="{StaticResource IcoZoomOut}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding FitCommand}" ToolTip.Tip="Fit board to view">
+                        <Path Classes="ico" Data="{StaticResource IcoFit}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding RotateLeftCommand}" ToolTip.Tip="Rotate 90° anticlockwise">
+                        <Path Classes="ico" Data="{StaticResource IcoRotL}" />
+                    </Button>
+                    <Button Theme="{StaticResource ToolButton}" Command="{Binding RotateRightCommand}" ToolTip.Tip="Rotate 90° clockwise">
+                        <Path Classes="ico" Data="{StaticResource IcoRotR}" />
+                    </Button>
+                </StackPanel>
+                <Border Name="LegendHost" Grid.Column="1" Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1,0,0,0">
+                    <Grid RowDefinitions="*,Auto">
+                        <c:ThermalLegend Model="{Binding}"
+                                         ToolTip.Tip="Drag the upper or lower bound, drag between them to shift the range, double-click to fit the data" />
+                        <ToggleButton Grid.Row="1" Theme="{StaticResource ToolToggle}" IsChecked="{Binding AutoScale}" Height="22" Margin="6,0,6,6"
+                                      HorizontalAlignment="Stretch" ToolTip.Tip="Follow the data range automatically">
+                            <TextBlock Classes="segtext" FontSize="11.5" Text="AUTO" />
+                        </ToggleButton>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource DividerBrush}"
+                        BorderThickness="0,1,0,0" Padding="10,0" Height="24">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="mono" FontSize="11" Text="{Binding HoverText}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Classes="mono" FontSize="11" Foreground="{StaticResource InkSoftBrush}" Margin="12,0,0,0"
+                                   Text="{Binding AnnotationText}" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border Name="Scrim" Grid.Column="0" Grid.ColumnSpan="3" Classes.on="{Binding IsScrimVisible}" Background="#5A101824" ZIndex="5"
+                    PointerPressed="OnScrimPressed" />
+
+            <!-- Component explorer -->
+            <Border Name="ExplorerPanel" Classes.open="{Binding IsExplorerOpen}" Width="258" Background="{StaticResource PaperBrush}"
+                    BorderBrush="{StaticResource DividerBrush}">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                    <Border Classes="panelhead">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="sec" Text="COMPONENTS" VerticalAlignment="Center" Foreground="{StaticResource InkBrush}" />
+                            <TextBlock Grid.Column="1" Classes="mono" FontSize="10.5" Foreground="{StaticResource InkSoftBrush}" Text="{Binding ExplorerSummary}" />
+                        </Grid>
+                    </Border>
+                    <TextBox Grid.Row="1" Margin="8,8,8,6" MinHeight="28" Height="28" Padding="8,4" FontSize="13"
+                             PlaceholderText="Search designator, type or package" Text="{Binding SearchText}"
+                             Background="{StaticResource FieldBrush}" CornerRadius="2" />
+                    <TreeDataGrid Grid.Row="2" ItemsSource="{Binding ComponentGroups}" SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                                  ShowColumnHeaders="False" CanUserSortColumns="False" CanUserResizeColumns="False">
+                        <TreeDataGridHierarchicalExpanderColumn x:DataType="vm:ComponentNode" Width="*"
+                                                                ChildrenBinding="{Binding Children}"
+                                                                IsExpandedBinding="{Binding IsExpanded, Mode=TwoWay}">
+                            <TreeDataGridTemplateColumn x:DataType="vm:ComponentNode">
+                                <TreeDataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:ComponentNode">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{Binding StatusBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                            <TextBlock Text="{Binding Title}" FontFamily="{Binding TitleFont}" FontSize="{Binding TitleSize}"
+                                                       FontWeight="{Binding TitleWeight}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{StaticResource InkFaintBrush}"
+                                                       VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </TreeDataGridTemplateColumn.CellTemplate>
+                            </TreeDataGridTemplateColumn>
+                        </TreeDataGridHierarchicalExpanderColumn>
+                        <TreeDataGridTemplateColumn x:DataType="vm:ComponentNode" Width="62">
+                            <TreeDataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:ComponentNode">
+                                    <TextBlock Text="{Binding TempText}" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                </DataTemplate>
+                            </TreeDataGridTemplateColumn.CellTemplate>
+                        </TreeDataGridTemplateColumn>
+                    </TreeDataGrid>
+                    <Border Grid.Row="3" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="10,5">
+                        <WrapPanel Orientation="Horizontal">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                <Ellipse Width="7" Height="7" Fill="#2E8B6A" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBlock Classes="cap" FontSize="10.5" Text="NOMINAL" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                <Ellipse Width="7" Height="7" Fill="#D9A21B" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBlock Classes="cap" FontSize="10.5" Text="WARM" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                <Ellipse Width="7" Height="7" Fill="#E0672B" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBlock Classes="cap" FontSize="10.5" Text="HOT" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Fill="#C92A2A" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <TextBlock Classes="cap" FontSize="10.5" Text="OVER" />
+                            </StackPanel>
+                            <TextBlock Classes="cap" FontSize="10.5" Text="· °C" Margin="6,0,0,0" />
+                        </WrapPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Inspection panel -->
+            <Border Name="InspectorPanel" Classes.open="{Binding IsInspectorOpen}" Width="318" Background="{StaticResource PaperBrush}"
+                    BorderBrush="{StaticResource DividerBrush}">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Classes="panelhead">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="sec" Text="INSPECTION" VerticalAlignment="Center" Foreground="{StaticResource InkBrush}" />
+                            <Button Grid.Column="1" Theme="{StaticResource ToolButton}" Height="20" MinWidth="20" Padding="3,0"
+                                    Command="{Binding ClearSelectionCommand}" IsVisible="{Binding HasSelection}" ToolTip.Tip="Clear selection">
+                                <Path Classes="ico" Data="{StaticResource IcoClear}" Width="9" Height="9" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                        <Panel>
+                            <!-- Nothing selected: board summary -->
+                            <StackPanel Margin="12,12,12,14" IsVisible="{Binding NoSelection}">
+                                <TextBlock Classes="sec" Text="BOARD" />
+                                <TextBlock Text="{Binding BoardSummary}" TextWrapping="Wrap" FontSize="15" FontWeight="Medium" Margin="0,4,0,0" />
+                                <TextBlock Classes="mono" Text="{Binding BoardStackup}" Foreground="{StaticResource InkSoftBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <Border Classes="rule" />
+                                <TextBlock Classes="sec" Text="PEAK SURFACE TEMPERATURE" />
+                                <TextBlock Text="{Binding SumMaxText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="34" Margin="0,2,0,0" />
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,6,0,0">
+                                    <TextBlock Classes="key" Text="Hottest part" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding SumHottestText}" />
+                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="key" FontSize="12" Foreground="{StaticResource InkFaintBrush}"
+                                               Text="{Binding SumHottestNote}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="2" Classes="key" Text="Coolest point" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="val" Text="{Binding SumMinText}" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="3" Classes="key" Text="Total dissipation" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="val" Text="{Binding SumPowerText}" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="4" Classes="key" Text="Model" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="val" Text="{Binding SumCountText}" Margin="0,5,0,0" />
+                                </Grid>
+                                <TextBlock Classes="mono" Text="{Binding SumOverText}" Foreground="{StaticResource InkSoftBrush}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                                <Border Classes="rule" />
+                                <TextBlock Classes="sec" Text="HOW TO INSPECT" />
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource InkSoftBrush}" Margin="0,4,0,0" LineHeight="19"
+                                           Text="Select a part on the board or in the explorer to see its power, package, thermal resistance, temperature history, headroom and a cross-section of the heat path. Scroll to zoom, drag to pan, shift-drag to rotate." />
+                                <Border Classes="rule" />
+                                <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource InkFaintBrush}" LineHeight="17"
+                                           Text="Illustrative simulation. Boards, part values and temperatures are synthetic and generated locally; nothing here is engineering-validated." />
+                            </StackPanel>
+
+                            <!-- Selected part -->
+                            <StackPanel Margin="12,10,12,14" IsVisible="{Binding HasSelection}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="sec" Text="{Binding SelKind}" />
+                                        <TextBlock Text="{Binding SelRef}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="21" Margin="0,1,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding SelTempText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold" FontSize="34" />
+                                            <TextBlock Text="°C" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold" FontSize="15" Margin="3,7,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding SelDescription}" TextWrapping="Wrap" FontSize="15" FontWeight="Medium" Margin="0,-2,0,0" />
+                                <Grid ColumnDefinitions="Auto,*" Margin="0,6,0,0">
+                                    <Border Background="{Binding SelStatusBrush}" Padding="6,1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SelStatusText}" Foreground="White" FontSize="11.5" FontWeight="SemiBold" LetterSpacing="0.6" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding SelRiseText}" />
+                                </Grid>
+
+                                <Border Classes="rule" />
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                                    <TextBlock Classes="key" Text="Power dissipation" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding SelPower}" />
+                                    <TextBlock Grid.Row="1" Classes="key" Text="Rated" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="val" Text="{Binding SelRatedPower}" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="2" Classes="key" Text="Package" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="val" Text="{Binding SelPackage}" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="3" Classes="key" Text="Board under part" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="val" Text="{Binding SelBoardTemp}" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="4" Classes="key" Text="θ junction-board (sim.)" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="val" Text="{Binding SelThetaJb}" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="5" Classes="key" Text="θ junction-ambient (sim.)" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Classes="val" Text="{Binding SelThetaJa}" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="6" Classes="key" Text="Maximum rated" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="6" Grid.Column="1" Classes="val" Text="{Binding SelTMax}" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="7" Classes="key" Text="Position" Margin="0,5,0,0" />
+                                    <TextBlock Grid.Row="7" Grid.Column="1" Classes="val" Text="{Binding SelPosition}" Margin="0,5,0,0" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+                                    <TextBlock Classes="key" Text="Part load" />
+                                    <Slider Grid.Column="1" Minimum="0" Maximum="200" Value="{Binding SelPowerTrim}" Margin="10,0"
+                                            ToolTip.Tip="Scale this part's dissipation on top of the global load" />
+                                    <TextBlock Grid.Column="2" Classes="mono" Width="44" TextAlignment="Right" Text="{Binding SelPowerTrimText}" />
+                                </Grid>
+
+                                <Border Classes="rule" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="sec" Text="THERMAL HEADROOM" />
+                                    <TextBlock Grid.Column="1" Classes="mono" FontWeight="SemiBold" Text="{Binding SelHeadroomText}" />
+                                </Grid>
+                                <charts:BulletChart Height="46" Margin="0,2,0,0" IsAnimationEnabled="False"
+                                                    Value="{Binding SelBulletValue}" Target="{Binding SelBulletTarget}" MaxValue="{Binding SelBulletMax}"
+                                                    ValueBrush="{Binding SelStatusBrush}" TargetBrush="{StaticResource InkBrush}" />
+                                <TextBlock Classes="mono" FontSize="10.5" Foreground="{StaticResource InkSoftBrush}" Text="{Binding SelHeadroomNote}" TextWrapping="Wrap" />
+
+                                <Border Classes="rule" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="sec" Text="TEMPERATURE HISTORY" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Theme="{StaticResource ToolButton}" Height="22" Command="{Binding ToggleMonitorCommand}"
+                                            ToolTip.Tip="Show this part in the timeline graphs">
+                                        <TextBlock Classes="segtext" FontSize="11.5" Text="{Binding MonitorButtonText}" />
+                                    </Button>
+                                </Grid>
+                                <charts:CartesianChart Height="158" Margin="-4,4,-4,0" IsAnimationEnabled="False" ShowLegend="True" LegendPosition="Top">
+                                    <charts:CartesianChart.HorizontalAxis>
+                                        <charts:CategoryAxis LabelFitMode="Hide" LabelFontSize="9.5" ShowGridLines="False"
+                                                             LabelForeground="{StaticResource InkSoftBrush}" />
+                                    </charts:CartesianChart.HorizontalAxis>
+                                    <charts:CartesianChart.VerticalAxis>
+                                        <charts:NumericalAxis LabelFontSize="9.5" LabelFormat="0.#" LabelForeground="{StaticResource InkSoftBrush}"
+                                                              GridLineBrush="{StaticResource HairlineBrush}" />
+                                    </charts:CartesianChart.VerticalAxis>
+                                    <charts:CartesianChart.Series>
+                                        <charts:LineSeries Title="Case °C" ItemsSource="{Binding InspectorSeries}" CategoryPath="Label" ValuePath="Value"
+                                                           Stroke="#E8532E" StrokeThickness="2" ShowMarkers="False" />
+                                        <charts:LineSeries Title="Board °C" ItemsSource="{Binding InspectorBoardSeries}" CategoryPath="Label" ValuePath="Value"
+                                                           Stroke="#7A0F96" StrokeThickness="1.5" ShowMarkers="False" />
+                                    </charts:CartesianChart.Series>
+                                </charts:CartesianChart>
+
+                                <Border Classes="rule" />
+                                <TextBlock Classes="sec" Text="CROSS-SECTION · HEAT PATH" />
+                                <c:CrossSectionView Model="{Binding}" Height="168" Margin="0,6,0,0" />
+                                <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource InkFaintBrush}" Margin="0,10,0,0" LineHeight="17"
+                                           Text="Illustrative values from a synthetic model, not an engineering-validated analysis." />
+                            </StackPanel>
+                        </Panel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= Timeline ================= -->
+        <Border Grid.Row="3" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource DividerStrongBrush}" BorderThickness="0,1,0,0">
+            <StackPanel>
+                <Border Background="{DynamicResource AluBrush}" Padding="10,4">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button Theme="{StaticResource ToolButton}" Command="{Binding GoStartCommand}" ToolTip.Tip="Jump to the start of the recording">
+                                <Path Classes="icof" Data="{StaticResource IcoStart}" />
+                            </Button>
+                            <Button Theme="{StaticResource ToolButton}" Command="{Binding TogglePlayCommand}" MinWidth="36" ToolTip.Tip="Play / pause">
+                                <Panel>
+                                    <Path Classes="icof" Data="{StaticResource IcoPause}" IsVisible="{Binding IsPlaying}" />
+                                    <Path Classes="icof" Data="{StaticResource IcoPlay}" IsVisible="{Binding IsPaused}" />
+                                </Panel>
+                            </Button>
+                            <Button Theme="{StaticResource ToolButton}" Command="{Binding GoLiveCommand}" ToolTip.Tip="Return to live simulation">
+                                <Path Classes="icof" Data="{StaticResource IcoLive}" />
+                            </Button>
+                        </StackPanel>
+                        <ListBox Grid.Column="1" Theme="{StaticResource SegList}" SelectedIndex="{Binding SpeedIndex}" Margin="8,0,0,0"
+                                 VerticalAlignment="Center" ToolTip.Tip="Simulation speed">
+                            <ListBoxItem Padding="6,0"><TextBlock Classes="mono" FontSize="11" Text="0.5x" /></ListBoxItem>
+                            <ListBoxItem Padding="6,0"><TextBlock Classes="mono" FontSize="11" Text="1x" /></ListBoxItem>
+                            <ListBoxItem Padding="6,0"><TextBlock Classes="mono" FontSize="11" Text="2x" /></ListBoxItem>
+                            <ListBoxItem Padding="6,0"><TextBlock Classes="mono" FontSize="11" Text="4x" /></ListBoxItem>
+                        </ListBox>
+                        <c:TimeScrubber Name="Scrubber" Model="{Binding}" Height="28" ToolTip.Tip="Drag to review the recorded simulation" />
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                            <TextBlock Classes="mono" FontWeight="SemiBold" FontSize="12" Text="{Binding SimTimeText}" />
+                            <TextBlock Name="ReviewLabel" Classes="cap" Foreground="{StaticResource InkBrush}" Text="{Binding ReviewText}" MinWidth="44" />
+                        </StackPanel>
+                        <Button Grid.Column="4" Theme="{StaticResource ToolButton}" Command="{Binding ToggleTimelineCommand}" Margin="8,0,0,0"
+                                ToolTip.Tip="Expand or collapse the timeline">
+                            <Panel>
+                                <Path Classes="ico" Data="{StaticResource IcoDown}" IsVisible="{Binding IsTimelineExpanded}" />
+                                <Path Classes="ico" Data="{StaticResource IcoUp}" IsVisible="{Binding !IsTimelineExpanded}" />
+                            </Panel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" IsVisible="{Binding IsTimelineExpanded}">
+                    <Border Name="ChartHost" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Padding="4,2,6,0">
+                        <charts:CartesianChart IsAnimationEnabled="False" ShowLegend="True" LegendPosition="Top">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis LabelFitMode="Hide" LabelFontSize="9.5" ShowGridLines="False"
+                                                     LabelForeground="{StaticResource InkSoftBrush}" />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis Title="°C" LabelFontSize="9.5" LabelFormat="0.#" LabelForeground="{StaticResource InkSoftBrush}"
+                                                      GridLineBrush="{StaticResource HairlineBrush}" />
+                            </charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:LineSeries Title="{Binding Monitor0Name}" ItemsSource="{Binding Monitor0}" CategoryPath="Label" ValuePath="Value"
+                                                   Stroke="#E8532E" StrokeThickness="2" ShowMarkers="False" />
+                                <charts:LineSeries Title="{Binding Monitor1Name}" ItemsSource="{Binding Monitor1}" CategoryPath="Label" ValuePath="Value"
+                                                   Stroke="#7A0F96" StrokeThickness="2" ShowMarkers="False" />
+                                <charts:LineSeries Title="{Binding Monitor2Name}" ItemsSource="{Binding Monitor2}" CategoryPath="Label" ValuePath="Value"
+                                                   Stroke="#F2A20C" StrokeThickness="2" ShowMarkers="False" />
+                                <charts:LineSeries Title="{Binding Monitor3Name}" ItemsSource="{Binding Monitor3}" CategoryPath="Label" ValuePath="Value"
+                                                   Stroke="#23087A" StrokeThickness="2" ShowMarkers="False" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                    </Border>
+
+                    <Border Name="ParamsPanel" BorderBrush="{StaticResource DividerBrush}" Padding="12,8,8,8">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="Auto,Auto,*">
+                                <TextBlock Classes="sec" Text="OPERATING" VerticalAlignment="Center" Foreground="{StaticResource InkBrush}" />
+                                <ListBox Grid.Column="1" Theme="{StaticResource SegList}" SelectedIndex="{Binding ConditionIndex}" Margin="8,0,0,0"
+                                         IsEnabled="{Binding CompareEnabled}" ToolTip.Tip="Condition being edited. B is used by compare mode.">
+                                    <ListBoxItem Height="22"><TextBlock Classes="segtext" FontSize="11.5" Text="CONDITION A" /></ListBoxItem>
+                                    <ListBoxItem Height="22"><TextBlock Classes="segtext" FontSize="11.5" Text="B" /></ListBoxItem>
+                                </ListBox>
+                                <TextBlock Grid.Column="2" Classes="mono" FontSize="10.5" Foreground="{StaticResource InkSoftBrush}" Margin="8,0,0,0"
+                                           Text="{Binding ConditionBNote}" TextTrimming="CharacterEllipsis" IsVisible="{Binding CompareEnabled}" />
+                            </Grid>
+                            <WrapPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <StackPanel Width="160" Margin="0,0,10,2">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="key" Text="Ambient temperature" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding AmbientText}" />
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="60" Value="{Binding Ambient}" />
+                                </StackPanel>
+                                <StackPanel Width="160" Margin="0,0,10,2">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="key" Text="Airflow" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding AirflowText}" />
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="5" Value="{Binding Airflow}" />
+                                </StackPanel>
+                                <StackPanel Width="160" Margin="0,0,10,2">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="key" Text="Component power load" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding LoadText}" />
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="150" Value="{Binding LoadPercent}" />
+                                </StackPanel>
+                                <StackPanel Width="160" Margin="0,0,10,2">
+                                    <TextBlock Classes="key" Text="Heatsink configuration" />
+                                    <ListBox Theme="{StaticResource SegList}" SelectedIndex="{Binding HeatsinkIndex}" Margin="0,3,0,0" HorizontalAlignment="Left">
+                                        <ListBoxItem Padding="6,0" Height="24" ToolTip.Tip="No heatsink"><TextBlock Classes="segtext" FontSize="11.5" Text="NONE" /></ListBoxItem>
+                                        <ListBoxItem Padding="6,0" Height="24" ToolTip.Tip="Low-profile heatsink"><TextBlock Classes="segtext" FontSize="11.5" Text="LOW" /></ListBoxItem>
+                                        <ListBoxItem Padding="6,0" Height="24" ToolTip.Tip="Finned heatsink"><TextBlock Classes="segtext" FontSize="11.5" Text="FINNED" /></ListBoxItem>
+                                        <ListBoxItem Padding="6,0" Height="24" ToolTip.Tip="Finned heatsink with fan"><TextBlock Classes="segtext" FontSize="11.5" Text="FAN" /></ListBoxItem>
+                                    </ListBox>
+                                </StackPanel>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

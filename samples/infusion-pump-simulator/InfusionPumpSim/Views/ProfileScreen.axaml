@@ -1,0 +1,263 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:InfusionPumpSim.ViewModels"
+             xmlns:c="using:InfusionPumpSim.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="InfusionPumpSim.Views.ProfileScreen"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <c:TwoPane Ratio="0.6" Spacing="10" Margin="10,0,10,10">
+
+            <!-- Channel state, delivery timeline and live preview -->
+            <StackPanel Spacing="10">
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <ListBox Classes="seg" ItemsSource="{Binding ChannelNames}"
+                                 SelectedIndex="{Binding SelectedChannelIndex, Mode=TwoWay}" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Border Width="36" Height="36" CornerRadius="12"
+                                    Background="{Binding SelectedChannel.Accent}">
+                                <TextBlock Text="{Binding SelectedChannel.Name}" Foreground="White" FontSize="18"
+                                           FontWeight="Black" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Classes="h" Text="{Binding SelectedChannel.FluidId}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="sub" Text="{Binding SelectedChannel.StageText}" />
+                            </StackPanel>
+                            <Border Grid.Column="2" Classes="pill"
+                                    Background="{Binding SelectedChannel.StatusBrush}">
+                                <TextBlock Text="{Binding SelectedChannel.StatusText}"
+                                           Foreground="{Binding SelectedChannel.StatusInk}" FontSize="12"
+                                           FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+                        <UniformGrid Rows="1">
+                            <Border Classes="tile" Margin="0,0,3,0">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="RATE mL/h" />
+                                    <c:RollingNumber Classes="num mid" Value="{Binding SelectedChannel.Rate}"
+                                                     Format="0.0" Foreground="{Binding SelectedChannel.Accent}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="tile" Margin="3,0">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="GIVEN mL" />
+                                    <c:RollingNumber Classes="num mid" Value="{Binding SelectedChannel.Delivered}"
+                                                     Format="0.0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="tile" Margin="3,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="LEFT mL" />
+                                    <c:RollingNumber Classes="num mid" Value="{Binding SelectedChannel.Remaining}"
+                                                     Format="0.0" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <UniformGrid Rows="1">
+                            <Button Margin="0,0,4,0" HorizontalAlignment="Stretch"
+                                    Command="{Binding ToggleHoldSelectedCommand}"
+                                    Content="{Binding SelectedChannel.HoldLabel}"
+                                    ToolTip.Tip="Close or open this channel's line clamp" />
+                            <Button Margin="4,0,0,0" HorizontalAlignment="Stretch"
+                                    Command="{Binding RestartProfileCommand}" Content="Restart profile"
+                                    ToolTip.Tip="Start this channel's profile again from its first stage" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel>
+                                <TextBlock Classes="h" Text="Delivery timeline" />
+                                <TextBlock Classes="sub"
+                                           Text="Drag a stage up or down to set its rate. Drag its right edge to set its time." />
+                            </StackPanel>
+                            <Border Grid.Column="1" Classes="pill" Background="{StaticResource RecessLight}"
+                                    VerticalAlignment="Top">
+                                <TextBlock Text="{Binding SelectedChannel.ProfileKind}" FontSize="11.5"
+                                           FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+                        <c:ProfileTimelineEditor Height="208"
+                                                 Segments="{Binding SelectedChannel.Segments}"
+                                                 SelectedIndex="{Binding SelectedChannel.SelectedSegmentIndex, Mode=TwoWay}"
+                                                 MaxRate="{Binding SelectedChannel.MaxRate}"
+                                                 Playhead="{Binding SelectedChannel.Progress}"
+                                                 Accent="{Binding SelectedChannel.AccentColor}"
+                                                 Revision="{Binding SelectedChannel.Revision}"
+                                                 CommitCommand="{Binding ProfileEditedCommand}" />
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                            <TextBlock Classes="num" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" Text="{Binding SelectedChannel.SelectedStageText}" />
+                            <Button Grid.Column="1" Classes="small" Command="{Binding AddStageCommand}"
+                                    Content="Add stage" ToolTip.Tip="Insert a stage after the selected one" />
+                            <Button Grid.Column="2" Classes="small" Command="{Binding RemoveStageCommand}"
+                                    Content="Remove" ToolTip.Tip="Remove the selected stage" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h" Text="Live preview" />
+                            <TextBlock Grid.Column="1" Classes="sub" Text="{Binding SelectedChannel.ProfileName}"
+                                       FontWeight="Bold" />
+                        </Grid>
+                        <charts:CartesianChart Height="150" IsTooltipEnabled="True">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis LabelFitMode="Hide" LabelFontSize="10" />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis Minimum="0" LabelFontSize="10" />
+                            </charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:AreaSeries Title="Planned rate, mL/h"
+                                                   ItemsSource="{Binding SelectedChannel.PreviewPoints}"
+                                                   ValuePath="Value" CategoryPath="Label"
+                                                   Stroke="{Binding SelectedChannel.Accent}"
+                                                   Fill="{Binding SelectedChannel.Accent}"
+                                                   FillOpacity="0.22" StrokeThickness="2" ShowLabels="False" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                        <UniformGrid Rows="1">
+                            <Border Classes="tile" Margin="0,0,3,0">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="VOLUME" />
+                                    <TextBlock Classes="num small" Text="{Binding SelectedChannel.TotalVolumeText}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="tile" Margin="3,0">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="DURATION" />
+                                    <TextBlock Classes="num small" Text="{Binding SelectedChannel.TotalDurationText}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="tile" Margin="3,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="MEAN RATE" />
+                                    <TextBlock Classes="num small" Text="{Binding SelectedChannel.MeanRateText}" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Keypad, demo profiles, fluid and limits -->
+            <StackPanel Spacing="10">
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h" Text="Keypad" />
+                        <ListBox Classes="seg" ItemsSource="{Binding FieldNames}"
+                                 SelectedIndex="{Binding EditField, Mode=TwoWay}" />
+                        <Border Background="{StaticResource Bezel}" CornerRadius="12" Padding="14,8">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                    <TextBlock Classes="num" Text="{Binding EntryDisplay}" FontSize="38"
+                                               FontWeight="SemiBold" Foreground="#E9F6F4" />
+                                    <TextBlock Text="{Binding EntryUnit}" FontSize="14" Foreground="#9CC5C6"
+                                               VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding EntryHint}" FontSize="11.5" Foreground="#9CC5C6"
+                                           HorizontalAlignment="Right" TextWrapping="Wrap" TextAlignment="Right" />
+                            </StackPanel>
+                        </Border>
+                        <UniformGrid Columns="3" Margin="-3,0">
+                            <Button Classes="keypad" Content="1" Command="{Binding KeypadKeyCommand}" CommandParameter="1" />
+                            <Button Classes="keypad" Content="2" Command="{Binding KeypadKeyCommand}" CommandParameter="2" />
+                            <Button Classes="keypad" Content="3" Command="{Binding KeypadKeyCommand}" CommandParameter="3" />
+                            <Button Classes="keypad" Content="4" Command="{Binding KeypadKeyCommand}" CommandParameter="4" />
+                            <Button Classes="keypad" Content="5" Command="{Binding KeypadKeyCommand}" CommandParameter="5" />
+                            <Button Classes="keypad" Content="6" Command="{Binding KeypadKeyCommand}" CommandParameter="6" />
+                            <Button Classes="keypad" Content="7" Command="{Binding KeypadKeyCommand}" CommandParameter="7" />
+                            <Button Classes="keypad" Content="8" Command="{Binding KeypadKeyCommand}" CommandParameter="8" />
+                            <Button Classes="keypad" Content="9" Command="{Binding KeypadKeyCommand}" CommandParameter="9" />
+                            <Button Classes="keypad" Content="." Command="{Binding KeypadKeyCommand}" CommandParameter="." />
+                            <Button Classes="keypad" Content="0" Command="{Binding KeypadKeyCommand}" CommandParameter="0" />
+                            <Button Classes="keypad word" Content="Delete" Command="{Binding KeypadKeyCommand}"
+                                    CommandParameter="back" />
+                        </UniformGrid>
+                        <Grid ColumnDefinitions="*,2*" ColumnSpacing="6">
+                            <Button MinHeight="54" HorizontalAlignment="Stretch" Content="Clear"
+                                    Command="{Binding KeypadKeyCommand}" CommandParameter="clear" />
+                            <Button Grid.Column="1" Classes="primary" MinHeight="54" FontSize="16"
+                                    HorizontalAlignment="Stretch" Content="Apply"
+                                    Command="{Binding KeypadKeyCommand}" CommandParameter="apply"
+                                    ToolTip.Tip="Apply the entered value (Enter)" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h" Text="Demo profiles" />
+                        <ItemsControl ItemsSource="{Binding DemoProfileOptions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DemoProfileOption">
+                                    <Button Classes="option" Classes.active="{Binding IsActive}" Margin="0,3"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).ApplyDemoProfileCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14" />
+                                                <TextBlock Classes="sub" Text="{Binding Blurb}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Classes="label" Text="{Binding Kind}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel>
+                        <Button Classes="quiet" HorizontalAlignment="Stretch" Command="{Binding ToggleLimitsCommand}"
+                                Content="{Binding LimitsLabel}" />
+                        <Border Classes="expander" Classes.open="{Binding IsLimitsOpen}">
+                            <StackPanel Spacing="8" Margin="0,10,0,0">
+                                <TextBlock Classes="label" Text="FLUID IDENTIFIER (FICTIONAL)" />
+                                <ItemsControl ItemsSource="{Binding Fluids}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FluidOption">
+                                            <Button Classes="chip" Classes.active="{Binding IsActive}" Margin="0,0,6,6"
+                                                    Content="{Binding Id}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectFluidCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="label" Text="OCCLUSION PRESSURE LIMIT" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                    <Button Content="- 10" MinWidth="64" Command="{Binding NudgeLimitCommand}"
+                                            CommandParameter="down" ToolTip.Tip="Lower the limit by 10 kPa" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                                                Spacing="5" VerticalAlignment="Center">
+                                        <c:RollingNumber Classes="num mid"
+                                                         Value="{Binding SelectedChannel.PressureLimit}" Format="0" />
+                                        <TextBlock Classes="unit" Text="kPa" Margin="0,0,0,3" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="+ 10" MinWidth="64"
+                                            Command="{Binding NudgeLimitCommand}" CommandParameter="up"
+                                            ToolTip.Tip="Raise the limit by 10 kPa" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </c:TwoPane>
+    </ScrollViewer>
+</UserControl>

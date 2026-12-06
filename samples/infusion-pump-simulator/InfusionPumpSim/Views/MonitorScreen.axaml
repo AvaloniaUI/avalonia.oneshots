@@ -1,0 +1,188 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:InfusionPumpSim.ViewModels"
+             xmlns:c="using:InfusionPumpSim.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="InfusionPumpSim.Views.MonitorScreen"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.legendA">
+            <Setter Property="Foreground" Value="{StaticResource ChannelA}" />
+        </Style>
+        <Style Selector="TextBlock.legendB">
+            <Setter Property="Foreground" Value="{StaticResource ChannelB}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <c:TwoPane Ratio="0.66" Spacing="10" Margin="10,0,10,10">
+
+            <!-- Synchronised history charts with a shared cursor -->
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+                        <Border Classes="pill" Background="{StaticResource TealSoft}">
+                            <TextBlock Text="{Binding ScrubModeText}" FontSize="11" FontWeight="Bold"
+                                       LetterSpacing="0.7" Foreground="{StaticResource TealDeep}" />
+                        </Border>
+                        <TextBlock Grid.Column="1" Classes="num" FontSize="13" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Text="{Binding ScrubTimeText}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="2" Classes="small" Command="{Binding StepScrubCommand}"
+                                CommandParameter="back" ToolTip.Tip="Step the cursor back one sample">
+                            <Path Data="M7,1 L1,7 L7,13" Stroke="{StaticResource Ink}" StrokeThickness="2"
+                                  Width="8" Height="14" StrokeLineCap="Round" StrokeJoin="Round" />
+                        </Button>
+                        <Button Grid.Column="3" Classes="small" Command="{Binding StepScrubCommand}"
+                                CommandParameter="forward" ToolTip.Tip="Step the cursor forward one sample">
+                            <Path Data="M1,1 L7,7 L1,13" Stroke="{StaticResource Ink}" StrokeThickness="2"
+                                  Width="8" Height="14" StrokeLineCap="Round" StrokeJoin="Round" />
+                        </Button>
+                        <Button Grid.Column="4" Classes="small primary" Content="Live"
+                                Command="{Binding GoLiveCommand}" IsEnabled="{Binding !IsLive}" />
+                    </Grid>
+                    <Slider Minimum="0" Maximum="{Binding ScrubMax}" Value="{Binding ScrubValue, Mode=TwoWay}"
+                            TickFrequency="1" IsSnapToTickEnabled="True"
+                            ToolTip.Tip="Scrub through the session history" />
+
+                    <!-- Rate -->
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,2,0,0">
+                        <TextBlock Classes="label" Text="FLOW RATE  mL/h" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <TextBlock Classes="label legendA" Text="A" VerticalAlignment="Center" />
+                            <c:RollingNumber Classes="num small legendA" Value="{Binding ScrubRateA}" Format="0.0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                            <TextBlock Classes="label legendB" Text="B" VerticalAlignment="Center" />
+                            <c:RollingNumber Classes="num small legendB" Value="{Binding ScrubRateB}" Format="0.0" />
+                        </StackPanel>
+                    </Grid>
+                    <charts:CartesianChart Height="122" IsTooltipEnabled="True" CrosshairMode="Vertical">
+                        <charts:CartesianChart.HorizontalAxis>
+                            <charts:CategoryAxis LabelFitMode="Hide" LabelFontSize="10" />
+                        </charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis>
+                            <charts:NumericalAxis Minimum="0" LabelFontSize="10" />
+                        </charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:LineSeries Title="Channel A rate" ItemsSource="{Binding ChartPoints}"
+                                               ValuePath="RateA" CategoryPath="Label"
+                                               Stroke="{StaticResource ChannelA}" StrokeThickness="2"
+                                               ShowLabels="False" IsSelectionEnabled="True"
+                                               SelectedIndex="{Binding ScrubIndex, Mode=TwoWay}" />
+                            <charts:LineSeries Title="Channel B rate" ItemsSource="{Binding ChartPoints}"
+                                               ValuePath="RateB" CategoryPath="Label"
+                                               Stroke="{StaticResource ChannelB}" StrokeThickness="2"
+                                               ShowLabels="False" IsSelectionEnabled="True"
+                                               SelectedIndex="{Binding ScrubIndex, Mode=TwoWay}" />
+                        </charts:CartesianChart.Series>
+                    </charts:CartesianChart>
+
+                    <!-- Accumulated volume -->
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                        <TextBlock Classes="label" Text="ACCUMULATED VOLUME  mL" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <TextBlock Classes="label legendA" Text="A" VerticalAlignment="Center" />
+                            <c:RollingNumber Classes="num small legendA" Value="{Binding ScrubVolA}" Format="0.0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                            <TextBlock Classes="label legendB" Text="B" VerticalAlignment="Center" />
+                            <c:RollingNumber Classes="num small legendB" Value="{Binding ScrubVolB}" Format="0.0" />
+                        </StackPanel>
+                    </Grid>
+                    <charts:CartesianChart Height="122" IsTooltipEnabled="True" CrosshairMode="Vertical">
+                        <charts:CartesianChart.HorizontalAxis>
+                            <charts:CategoryAxis LabelFitMode="Hide" LabelFontSize="10" />
+                        </charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis>
+                            <charts:NumericalAxis Minimum="0" LabelFontSize="10" />
+                        </charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:AreaSeries Title="Channel A volume" ItemsSource="{Binding ChartPoints}"
+                                               ValuePath="VolA" CategoryPath="Label"
+                                               Stroke="{StaticResource ChannelA}" Fill="{StaticResource ChannelA}"
+                                               FillOpacity="0.2" StrokeThickness="2"
+                                               ShowLabels="False" IsSelectionEnabled="True"
+                                               SelectedIndex="{Binding ScrubIndex, Mode=TwoWay}" />
+                            <charts:AreaSeries Title="Channel B volume" ItemsSource="{Binding ChartPoints}"
+                                               ValuePath="VolB" CategoryPath="Label"
+                                               Stroke="{StaticResource ChannelB}" Fill="{StaticResource ChannelB}"
+                                               FillOpacity="0.2" StrokeThickness="2"
+                                               ShowLabels="False" IsSelectionEnabled="True"
+                                               SelectedIndex="{Binding ScrubIndex, Mode=TwoWay}" />
+                        </charts:CartesianChart.Series>
+                    </charts:CartesianChart>
+
+                    <!-- Line pressure -->
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                        <TextBlock Classes="label" Text="LINE PRESSURE  kPa" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <TextBlock Classes="label legendA" Text="A" VerticalAlignment="Center" />
+                            <c:RollingNumber Classes="num small legendA" Value="{Binding ScrubPresA}" Format="0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                            <TextBlock Classes="label legendB" Text="B" VerticalAlignment="Center" />
+                            <c:RollingNumber Classes="num small legendB" Value="{Binding ScrubPresB}" Format="0" />
+                        </StackPanel>
+                    </Grid>
+                    <charts:CartesianChart Height="122" IsTooltipEnabled="True" CrosshairMode="Vertical">
+                        <charts:CartesianChart.HorizontalAxis>
+                            <charts:CategoryAxis LabelFitMode="Hide" LabelFontSize="10" />
+                        </charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis>
+                            <charts:NumericalAxis Minimum="0" LabelFontSize="10" />
+                        </charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:LineSeries Title="Channel A pressure" ItemsSource="{Binding ChartPoints}"
+                                               ValuePath="PresA" CategoryPath="Label"
+                                               Stroke="{StaticResource ChannelA}" StrokeThickness="2"
+                                               ShowLabels="False" IsSelectionEnabled="True"
+                                               SelectedIndex="{Binding ScrubIndex, Mode=TwoWay}" />
+                            <charts:LineSeries Title="Channel B pressure" ItemsSource="{Binding ChartPoints}"
+                                               ValuePath="PresB" CategoryPath="Label"
+                                               Stroke="{StaticResource ChannelB}" StrokeThickness="2"
+                                               ShowLabels="False" IsSelectionEnabled="True"
+                                               SelectedIndex="{Binding ScrubIndex, Mode=TwoWay}" />
+                        </charts:CartesianChart.Series>
+                    </charts:CartesianChart>
+                    <TextBlock Classes="sub" FontSize="11.5"
+                               Text="Tap a point, drag the slider or drag the session timeline to inspect a measurement. All three charts share one cursor." />
+                </StackPanel>
+            </Border>
+
+            <!-- Timestamped events -->
+            <Border Classes="card">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="h" Text="Events" />
+                        <TextBlock Grid.Column="1" Classes="sub" Text="{Binding AlarmStatusText}" />
+                    </Grid>
+                    <TextBlock Classes="sub" FontSize="11.5" Text="Choose an event to move the cursor to it." />
+                    <ItemsControl ItemsSource="{Binding Events}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EventItem">
+                                <Button Classes="eventrow"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).JumpToEventCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="9">
+                                        <Border Width="9" Height="9" CornerRadius="4.5" Background="{Binding Dot}"
+                                                VerticalAlignment="Top" Margin="0,5,0,0" />
+                                        <StackPanel Grid.Column="1" MinWidth="46">
+                                            <TextBlock Classes="num" FontSize="12.5" FontWeight="SemiBold"
+                                                       Text="{Binding ClockText}" />
+                                            <TextBlock Classes="num" FontSize="10.5"
+                                                       Foreground="{StaticResource InkFaint}"
+                                                       Text="{Binding TimeText}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="12.5"
+                                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </c:TwoPane>
+    </ScrollViewer>
+</UserControl>

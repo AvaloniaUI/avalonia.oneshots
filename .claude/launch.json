@@ -72,6 +72,16 @@
         "samples/bedside-monitor/BedsideMonitor.Browser"
       ],
       "port": 5235
+    },
+    {
+      "name": "pcb-thermal-workstation-browser",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "samples/pcb-thermal-workstation/PcbThermal.Browser"
+      ],
+      "port": 5235
     }
   ]
 }

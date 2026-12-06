@@ -1,0 +1,8 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:InfusionPumpSim.Views"
+        x:Class="InfusionPumpSim.Views.MainWindow"
+        Width="1360" Height="880"
+        Title="Aurea IP-2 infusion pump simulator (non-clinical)">
+    <views:MainView />
+</Window>

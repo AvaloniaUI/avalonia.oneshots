@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:InfusionPumpSim.ViewModels"
+             xmlns:c="using:InfusionPumpSim.Controls"
+             x:Class="InfusionPumpSim.Views.SimScreen"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <c:TwoPane Ratio="0.5" Spacing="10" Margin="10,0,10,10">
+
+            <StackPanel Spacing="10">
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h" Text="Scenario" />
+                            <TextBlock Grid.Column="1" Classes="sub" FontWeight="Bold" Text="{Binding ScenarioName}" />
+                        </Grid>
+                        <TextBlock Classes="sub"
+                                   Text="Each scenario changes what the simulated device senses. Readings, indicators and alarms follow." />
+                        <ItemsControl ItemsSource="{Binding Scenarios}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ScenarioOption">
+                                    <Button Classes="option" Classes.active="{Binding IsActive}" Margin="0,3"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).ApplyScenarioCommand}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" />
+                                            <TextBlock Classes="sub" Text="{Binding Blurb}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Background="{StaticResource AmberSoft}" BorderBrush="{StaticResource Amber}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Simulation only" FontWeight="Black" FontSize="15" Foreground="#8A5A06" />
+                        <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#8A5A06"
+                                   Text="Aurea IP-2 is a fictional device. This is a non-clinical demonstration: it is not a medical device, controls no hardware and must not be used for training on, or decisions about, real patient care. Fluid identifiers, limits and alarm behaviour are invented." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Spacing="10">
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h" Text="Simulation speed" />
+                        <ListBox Classes="seg" ItemsSource="{Binding SpeedNames}"
+                                 SelectedIndex="{Binding SpeedIndex, Mode=TwoWay}" />
+                        <TextBlock Classes="sub"
+                                   Text="How fast the session clock runs against real time. Faults develop in real seconds at every speed." />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Classes="h" Text="Audible feedback" VerticalAlignment="Center" />
+                            <Border Grid.Column="1" Classes="speaker" Classes.active="{Binding TonePulse}"
+                                    Width="34" Height="34" CornerRadius="17" Background="{StaticResource RecessLight}"
+                                    ToolTip.Tip="Speaker activity">
+                                <Path Data="M0,6 H4 L9,2 V16 L4,12 H0 Z M12,5.5 Q15,9 12,12.5 M14.5,3 Q19.5,9 14.5,15"
+                                      Stroke="{StaticResource Teal}" StrokeThickness="1.6" Width="19" Height="18"
+                                      StrokeLineCap="Round" StrokeJoin="Round" />
+                            </Border>
+                        </Grid>
+                        <UniformGrid Rows="1">
+                            <Button Margin="0,0,4,0" HorizontalAlignment="Stretch" Classes.primary="{Binding SoundOn}"
+                                    Command="{Binding ToggleSoundCommand}" Content="{Binding SoundLabel}" />
+                            <Button Margin="4,0,0,0" HorizontalAlignment="Stretch" Command="{Binding TestToneCommand}"
+                                    Content="Test tone" />
+                        </UniformGrid>
+                        <TextBlock Classes="sub" Text="{Binding SoundNote}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card wideonly">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h" Text="Device orientation" />
+                        <ListBox Classes="seg" ItemsSource="{Binding ModeNames}"
+                                 SelectedIndex="{Binding ModeIndex, Mode=TwoWay}" />
+                        <TextBlock Classes="sub"
+                                   Text="Portrait shows the single hand-held device. Landscape expands each screen into two panes." />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h" Text="Session" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                            <Border Classes="tile">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="DEVICE CLOCK" />
+                                    <TextBlock Classes="num small" Text="{Binding ClockText}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Classes="tile">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="ELAPSED" />
+                                    <TextBlock Classes="num small" Text="{Binding SessionText}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Button HorizontalAlignment="Stretch" Command="{Binding ResetSessionCommand}"
+                                Content="Reset session"
+                                ToolTip.Tip="Start a new session with full reservoirs and no faults" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="h" Text="Keyboard" />
+                        <TextBlock Classes="sub" Text="Space: start or pause. A and B: open a channel. 1 to 5: choose a screen. Page Up and Page Down: slide between screens." />
+                        <TextBlock Classes="sub" Text="On the Profile screen the number keys, Backspace and Enter work the keypad. Arrow keys adjust a focused timeline." />
+                        <TextBlock Classes="sub" Text="Enter or Escape: acknowledge an alarm. S: sound. M: mains. L: orientation." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </c:TwoPane>
+    </ScrollViewer>
+</UserControl>

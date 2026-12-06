@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:InfusionPumpSim.ViewModels"
+             xmlns:v="using:InfusionPumpSim.Views"
+             x:Class="InfusionPumpSim.Views.ChannelsScreen"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+        <!-- One column in portrait, two in landscape; cards stretch to fill the screen when there is room. -->
+        <UniformGrid Classes="channels" Margin="5,0"
+                     MinHeight="{Binding #Scroller.Bounds.Height}">
+            <v:ChannelCard DataContext="{Binding ChannelA}" />
+            <v:ChannelCard DataContext="{Binding ChannelB}" />
+        </UniformGrid>
+    </ScrollViewer>
+</UserControl>

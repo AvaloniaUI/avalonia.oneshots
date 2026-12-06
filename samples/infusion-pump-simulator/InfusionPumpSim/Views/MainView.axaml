@@ -1,0 +1,373 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:InfusionPumpSim.ViewModels"
+             xmlns:c="using:InfusionPumpSim.Controls"
+             xmlns:v="using:InfusionPumpSim.Views"
+             x:Class="InfusionPumpSim.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource UiFont}"
+             Foreground="{StaticResource Ink}"
+             Focusable="True">
+
+    <UserControl.Styles>
+        <!-- Portrait single-device layout is the default at every width. -->
+        <Style Selector="Border#Device">
+            <Setter Property="MaxWidth" Value="560" />
+            <Setter Property="Margin" Value="10" />
+            <Setter Property="Padding" Value="12,10,12,10" />
+        </Style>
+        <Style Selector="UniformGrid.channels">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+        <Style Selector="StackPanel.wideonly">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.wideonly">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.keylabel">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="0.8" />
+            <Setter Property="Foreground" Value="{StaticResource IvoryInk}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.ledlabel">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="0.8" />
+            <Setter Property="Foreground" Value="{StaticResource IvoryInk}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Expanded landscape layout: needs both the room and the user's choice. -->
+        <ContainerQuery Name="root" Query="min-width:900">
+            <Style Selector="Border#Device.landscape">
+                <Setter Property="MaxWidth" Value="1420" />
+            </Style>
+            <Style Selector="Border#Device.landscape c|TwoPane">
+                <Setter Property="Wide" Value="True" />
+            </Style>
+            <Style Selector="Border#Device.landscape UniformGrid.channels">
+                <Setter Property="Columns" Value="2" />
+            </Style>
+            <Style Selector="Border#Device.landscape ItemsControl.compactonly">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="StackPanel.wideonly">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Border.wideonly">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Phone widths: tighten the enclosure and drop secondary labels. -->
+        <ContainerQuery Name="root" Query="max-width:499">
+            <Style Selector="Border#Device">
+                <Setter Property="Margin" Value="4" />
+                <Setter Property="Padding" Value="7,8,7,8" />
+                <Setter Property="CornerRadius" Value="22" />
+            </Style>
+            <Style Selector="TextBlock.ledlabel">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.narrowhide">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="ListBox.tabs ListBoxItem">
+                <Setter Property="FontSize" Value="11.5" />
+                <Setter Property="Padding" Value="1,8" />
+            </Style>
+            <Style Selector="Border#ScreenBezel">
+                <Setter Property="Padding" Value="5" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Panel x:Name="Root" Container.Name="root" Container.Sizing="Width">
+        <Panel.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#DDE4E3" Offset="0" />
+                <GradientStop Color="#C6D0D0" Offset="1" />
+            </LinearGradientBrush>
+        </Panel.Background>
+
+        <!-- The enclosure -->
+        <Border x:Name="Device"
+                Classes.landscape="{Binding IsLandscape}"
+                CornerRadius="30"
+                BorderBrush="{StaticResource IvoryEdge}"
+                BorderThickness="1"
+                BoxShadow="0 18 40 0 #33102F38, inset 0 2 0 0 #FFFFFF">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#FBF8F1" Offset="0" />
+                    <GradientStop Color="#F1EBDD" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="MaxWidth" Duration="0:0:0.38" Easing="CubicEaseInOut" />
+                </Transitions>
+            </Border.Transitions>
+
+            <Grid RowDefinitions="Auto,*,Auto">
+
+                <!-- Top of the enclosure: brand, status LEDs, mains and battery -->
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="6,0,4,8" ColumnSpacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <TextBlock Text="AUREA" FontWeight="Black" FontSize="15" LetterSpacing="2.4"
+                                   Foreground="{StaticResource Ink}" VerticalAlignment="Center" />
+                        <TextBlock Classes="ledlabel narrowhide" Text="IP-2 DUAL CHANNEL" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12"
+                                VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="Power">
+                            <Border Classes="led" Background="{Binding PowerLed}" />
+                            <TextBlock Classes="ledlabel" Text="PWR" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="Delivery running">
+                            <Border Classes="led" Background="{Binding RunLed}" />
+                            <TextBlock Classes="ledlabel" Text="RUN" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="{Binding AlarmStatusText}">
+                            <Border Classes="led" Classes.blink="{Binding AlarmBlink}" Background="{Binding AlarmLed}" />
+                            <TextBlock Classes="ledlabel" Text="ALM" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="Line sensors">
+                            <Border Classes="led" Background="{Binding SensorLed}" />
+                            <TextBlock Classes="ledlabel" Text="SNS" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Classes="bezelkey" Command="{Binding ToggleMainsCommand}"
+                                ToolTip.Tip="Connect or remove mains power (M)">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Path Data="M4,0 V4 M10,0 V4 M1.5,4 H12.5 V7 A5.5,5.5 0 0 1 1.5,7 Z M7,12.5 V16"
+                                      Stroke="{Binding PowerLed}" StrokeThickness="1.7" Width="14" Height="16"
+                                      StrokeLineCap="Round" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding PowerText}" VerticalAlignment="Center"
+                                           Foreground="{StaticResource Ink}" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center"
+                                    ToolTip.Tip="Battery charge">
+                            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
+                                <Border Width="30" Height="14" CornerRadius="3.5" BorderThickness="1.5"
+                                        BorderBrush="{StaticResource InkSoft}">
+                                    <Border Width="{Binding BatteryFill}" Height="8" CornerRadius="1.5"
+                                            HorizontalAlignment="Left" Margin="1.5,0,0,0"
+                                            Background="{Binding BatteryBrush}" />
+                                </Border>
+                                <Border Grid.Column="1" Width="2.5" Height="6" CornerRadius="0,1.5,1.5,0"
+                                        Background="{StaticResource InkSoft}" VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock Classes="num" Text="{Binding BatteryText}" FontSize="11.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" MinWidth="34" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- The touchscreen -->
+                <Border x:Name="ScreenBezel" Grid.Row="1" Background="{StaticResource Bezel}" CornerRadius="20"
+                        Padding="7" BoxShadow="inset 0 2 6 0 #66000000">
+                    <Border Background="{StaticResource Screen}" CornerRadius="14" ClipToBounds="True">
+                        <Panel>
+                            <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+                                <!-- Status line -->
+                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,9,12,7" ColumnSpacing="10">
+                                    <Border Classes="pill" Background="{StaticResource TealSoft}">
+                                        <TextBlock Text="NON-CLINICAL SIMULATION" FontSize="9.5" FontWeight="Bold"
+                                                   LetterSpacing="0.7" Foreground="{StaticResource TealDeep}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Classes="sub narrowhide" Text="{Binding ScenarioName}"
+                                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Classes="sub narrowhide" Text="{Binding AlarmStatusText}"
+                                                   TextWrapping="NoWrap" VerticalAlignment="Center" />
+                                        <TextBlock Classes="num" Text="{Binding ClockText}" FontSize="14"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Classes="num" Text="{Binding SessionText}" FontSize="12"
+                                                   Foreground="{StaticResource InkSoft}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Screen selector -->
+                                <ListBox Grid.Row="1" Classes="seg tabs" Margin="10,0,10,8"
+                                         ItemsSource="{Binding ScreenNames}"
+                                         SelectedIndex="{Binding SelectedScreen, Mode=TwoWay}" />
+
+                                <!-- Standing alarm: acknowledged, cause not yet cleared -->
+                                <Border Grid.Row="2" IsVisible="{Binding HasBanner}" Margin="10,0,10,8"
+                                        Background="{Binding BannerSoftBrush}" BorderBrush="{Binding BannerBrush}"
+                                        BorderThickness="1.5" CornerRadius="13" Padding="12,6,6,6">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+                                        <Border Classes="led blink" Background="{Binding BannerBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding BannerText}" FontWeight="Bold"
+                                                   FontSize="13" Foreground="{Binding BannerInk}"
+                                                   VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <Button Grid.Column="2" Classes="small" Content="{Binding BannerAction}"
+                                                Command="{Binding ResolveBannerCommand}"
+                                                ToolTip.Tip="Clear the cause of this alarm" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Screens slide horizontally -->
+                                <Carousel Grid.Row="3" SelectedIndex="{Binding SelectedScreen}">
+                                    <Carousel.PageTransition>
+                                        <PageSlide Orientation="Horizontal" Duration="0:0:0.3" />
+                                    </Carousel.PageTransition>
+                                    <v:ChannelsScreen />
+                                    <v:ProfileScreen />
+                                    <v:MonitorScreen />
+                                    <v:DeviceScreen />
+                                    <v:SimScreen />
+                                </Carousel>
+
+                                <!-- Miniature session timeline, always visible -->
+                                <Border Grid.Row="4" Background="{StaticResource Surface}"
+                                        BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0"
+                                        Padding="10,5,8,5">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                        <StackPanel VerticalAlignment="Center" MinWidth="58">
+                                            <TextBlock Classes="label" Text="{Binding ScrubModeText}" />
+                                            <TextBlock Classes="num" FontSize="10.5"
+                                                       Foreground="{StaticResource InkSoft}"
+                                                       Text="{Binding ScrubTimeText}" />
+                                        </StackPanel>
+                                        <c:SessionTimeline Grid.Column="1" Height="36"
+                                                           Marks="{Binding Marks}"
+                                                           Duration="{Binding SessionSeconds}"
+                                                           Position="{Binding ScrubFraction, Mode=TwoWay}"
+                                                           IsLive="{Binding IsLive}"
+                                                           ToolTip.Tip="Session timeline: drag to review history" />
+                                        <Button Grid.Column="2" Classes="small primary" Content="Live"
+                                                Command="{Binding GoLiveCommand}"
+                                                IsEnabled="{Binding !IsLive}"
+                                                ToolTip.Tip="Return to live readings" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- Alarm overlay -->
+                            <Panel IsVisible="{Binding HasAlarm}">
+                                <Border Background="#8010303A" />
+                                <Border Classes="glow" Classes.active="{Binding HasAlarm}"
+                                        BorderBrush="{Binding AlarmBrush}" BorderThickness="9"
+                                        CornerRadius="14" IsHitTestVisible="False" />
+                                <Rectangle Classes="chase" Classes.active="{Binding HasAlarm}"
+                                           Stroke="{Binding AlarmBrush}" StrokeThickness="4"
+                                           StrokeDashArray="5,4" RadiusX="11" RadiusY="11" Margin="3"
+                                           IsHitTestVisible="False" />
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="14">
+                                    <Border Classes="alarmcard" Classes.active="{Binding HasAlarm}"
+                                            MaxWidth="460" VerticalAlignment="Center" Margin="8"
+                                            Background="{StaticResource Surface}" CornerRadius="22"
+                                            BorderBrush="{Binding AlarmBrush}" BorderThickness="2"
+                                            Padding="20" BoxShadow="0 14 40 0 #55000000">
+                                        <StackPanel Spacing="10">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Border Classes="pill" Background="{Binding AlarmBrush}">
+                                                    <TextBlock Text="{Binding AlarmBadge}" Foreground="White"
+                                                               FontSize="11" FontWeight="Bold" LetterSpacing="0.8" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Classes="sub" Text="{Binding AlarmOthers}"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding AlarmTitle}" FontSize="24" FontWeight="Black"
+                                                       TextWrapping="Wrap" Foreground="{Binding AlarmInk}" />
+                                            <TextBlock Classes="sub" Text="{Binding AlarmSource}" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding AlarmDetail}" FontSize="14" TextWrapping="Wrap" />
+                                            <Border Classes="tile" Background="{Binding AlarmSoftBrush}">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Classes="num" Text="{Binding AlarmContext}" FontSize="13"
+                                                               FontWeight="SemiBold" TextWrapping="Wrap"
+                                                               Foreground="{Binding AlarmInk}" />
+                                                    <TextBlock Classes="num" Text="{Binding AlarmTime}" FontSize="11.5"
+                                                               Foreground="{Binding AlarmInk}" Opacity="0.8" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Button Classes="primary" MinHeight="58" FontSize="17"
+                                                    HorizontalAlignment="Stretch"
+                                                    Command="{Binding AcknowledgeAlarmCommand}"
+                                                    Content="Acknowledge"
+                                                    ToolTip.Tip="Acknowledge the alarm (Enter or Escape)" />
+                                            <Button MinHeight="50" HorizontalAlignment="Stretch"
+                                                    Command="{Binding ResolveAlarmCommand}"
+                                                    Content="{Binding AlarmAction}" />
+                                        </StackPanel>
+                                    </Border>
+                                </ScrollViewer>
+                            </Panel>
+                        </Panel>
+                    </Border>
+                </Border>
+
+                <!-- Physical controls -->
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto,*" Margin="8,10,8,0">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <StackPanel Spacing="5">
+                            <Button Classes="key" Classes.active="{Binding ChannelA.IsSelected}"
+                                    Command="{Binding ChannelKeyCommand}" CommandParameter="0" Content="A"
+                                    ToolTip.Tip="Open channel A (A)" />
+                            <TextBlock Classes="keylabel" Text="CH A" />
+                        </StackPanel>
+                        <StackPanel Spacing="5">
+                            <Button Classes="key" Classes.active="{Binding ChannelB.IsSelected}"
+                                    Command="{Binding ChannelKeyCommand}" CommandParameter="1" Content="B"
+                                    ToolTip.Tip="Open channel B (B)" />
+                            <TextBlock Classes="keylabel" Text="CH B" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <Button Classes="run" Command="{Binding ToggleRunCommand}"
+                                ToolTip.Tip="Start or pause delivery (Space)">
+                            <Panel>
+                                <Ellipse Width="66" Height="66" Stroke="{Binding RunLed}" StrokeThickness="3.5" />
+                                <Path Data="M2,0 L20,11 L2,22 Z" Fill="{StaticResource Ink}"
+                                      Width="20" Height="22" Margin="5,0,0,0"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      IsVisible="{Binding !IsRunning}" />
+                                <Path Data="M0,0 H7 V22 H0 Z M12,0 H19 V22 H12 Z" Fill="{StaticResource Ink}"
+                                      Width="19" Height="22"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      IsVisible="{Binding IsRunning}" />
+                            </Panel>
+                        </Button>
+                        <TextBlock Classes="keylabel" Text="{Binding RunLabel}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                        <StackPanel Spacing="5">
+                            <Button Classes="key" Classes.active="{Binding SoundOn}"
+                                    Command="{Binding ToggleSoundCommand}"
+                                    ToolTip.Tip="Audible feedback on or off (S)">
+                                <Path Data="M0,6 H4 L9,2 V16 L4,12 H0 Z M12,5.5 Q15,9 12,12.5 M14.5,3 Q19.5,9 14.5,15"
+                                      Stroke="{StaticResource Ink}" StrokeThickness="1.6" Width="19" Height="18"
+                                      StrokeLineCap="Round" StrokeJoin="Round" />
+                            </Button>
+                            <TextBlock Classes="keylabel" Text="TONE" />
+                        </StackPanel>
+                        <StackPanel Classes="wideonly" Spacing="5">
+                            <Button Classes="key" Command="{Binding ToggleLandscapeCommand}"
+                                    ToolTip.Tip="Switch between portrait and landscape (L)">
+                                <Path Data="M1,5 H11 V19 H1 Z M14,3 A7,7 0 0 1 20,10 M20,10 L17.5,7.5 M20,10 L22.5,7.5"
+                                      Stroke="{StaticResource Ink}" StrokeThickness="1.6" Width="23" Height="20"
+                                      StrokeLineCap="Round" StrokeJoin="Round" />
+                            </Button>
+                            <TextBlock Classes="keylabel" Text="ROTATE" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Panel>
+</UserControl>

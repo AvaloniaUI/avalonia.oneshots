@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="InfusionPumpSim.Browser/InfusionPumpSim.Browser.csproj" />
+  <Project Path="InfusionPumpSim.Desktop/InfusionPumpSim.Desktop.csproj" />
+  <Project Path="InfusionPumpSim/InfusionPumpSim.csproj" />
+</Solution>

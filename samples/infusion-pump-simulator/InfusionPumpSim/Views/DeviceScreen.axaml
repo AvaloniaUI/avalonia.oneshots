@@ -1,0 +1,267 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:InfusionPumpSim.ViewModels"
+             xmlns:c="using:InfusionPumpSim.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="InfusionPumpSim.Views.DeviceScreen"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.hot">
+            <Setter Property="Width" Value="98" />
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <Style Selector="Button.hot.active">
+            <Setter Property="Background" Value="{StaticResource TealSoft}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Line.lead">
+            <Setter Property="Stroke" Value="{StaticResource InkFaint}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeDashArray" Value="2,2" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <c:TwoPane Ratio="0.56" Spacing="10" Margin="10,0,10,10">
+
+            <!-- Illustrated pump with selectable subsystems -->
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="h" Text="Equipment overview" />
+                        <TextBlock Grid.Column="1" Classes="sub" Text="Select a subsystem" />
+                    </Grid>
+                    <Viewbox Stretch="Uniform" MaxWidth="660">
+                        <Canvas Width="560" Height="400">
+                            <!-- pole and hooks -->
+                            <Rectangle Canvas.Left="277" Canvas.Top="8" Width="6" Height="150" RadiusX="3" RadiusY="3"
+                                       Fill="#B8C4C4" />
+                            <Path Data="M160,22 Q160,10 176,10 H384 Q400,10 400,22" Stroke="#B8C4C4"
+                                  StrokeThickness="4" StrokeLineCap="Round" />
+
+                            <!-- reservoir A -->
+                            <Rectangle Canvas.Left="130" Canvas.Top="26" Width="60" Height="106" RadiusX="14"
+                                       RadiusY="14" Fill="#99FFFFFF" Stroke="{StaticResource InkFaint}"
+                                       StrokeThickness="1.5" />
+                            <Border Canvas.Left="136" Canvas.Top="32" Width="48" Height="94" CornerRadius="9"
+                                    ClipToBounds="True">
+                                <Border VerticalAlignment="Bottom" Height="{Binding ChannelA.BagFill}"
+                                        Background="{StaticResource ChannelA}" Opacity="0.75" />
+                            </Border>
+                            <TextBlock Canvas.Left="153" Canvas.Top="66" Text="A" FontWeight="Black" FontSize="18"
+                                       Foreground="{StaticResource Ink}" />
+                            <!-- reservoir B -->
+                            <Rectangle Canvas.Left="370" Canvas.Top="26" Width="60" Height="106" RadiusX="14"
+                                       RadiusY="14" Fill="#99FFFFFF" Stroke="{StaticResource InkFaint}"
+                                       StrokeThickness="1.5" />
+                            <Border Canvas.Left="376" Canvas.Top="32" Width="48" Height="94" CornerRadius="9"
+                                    ClipToBounds="True">
+                                <Border VerticalAlignment="Bottom" Height="{Binding ChannelB.BagFill}"
+                                        Background="{StaticResource ChannelB}" Opacity="0.75" />
+                            </Border>
+                            <TextBlock Canvas.Left="393" Canvas.Top="66" Text="B" FontWeight="Black" FontSize="18"
+                                       Foreground="{StaticResource Ink}" />
+
+                            <!-- pump body -->
+                            <Rectangle Canvas.Left="170" Canvas.Top="150" Width="220" Height="234" RadiusX="26"
+                                       RadiusY="26" Fill="{StaticResource Ivory}" Stroke="{StaticResource IvoryEdge}"
+                                       StrokeThickness="2" />
+                            <Rectangle Canvas.Left="216" Canvas.Top="164" Width="128" Height="88" RadiusX="10"
+                                       RadiusY="10" Fill="{StaticResource Bezel}" />
+                            <Rectangle Canvas.Left="222" Canvas.Top="170" Width="116" Height="76" RadiusX="6"
+                                       RadiusY="6" Fill="{StaticResource Screen}" />
+                            <Rectangle Canvas.Left="230" Canvas.Top="180" Width="46" Height="56" RadiusX="5"
+                                       RadiusY="5" Fill="{StaticResource ChannelA}" Opacity="0.35" />
+                            <Rectangle Canvas.Left="284" Canvas.Top="180" Width="46" Height="56" RadiusX="5"
+                                       RadiusY="5" Fill="{StaticResource ChannelB}" Opacity="0.35" />
+
+                            <!-- tubing -->
+                            <Path Data="M160,132 V176 Q160,200 192,208 V222 M192,250 V384"
+                                  Stroke="{StaticResource ChannelA}" StrokeThickness="4" StrokeLineCap="Round"
+                                  Opacity="0.8" />
+                            <Path Data="M400,132 V176 Q400,200 368,208 V222 M368,250 V384"
+                                  Stroke="{StaticResource ChannelB}" StrokeThickness="4" StrokeLineCap="Round"
+                                  Opacity="0.8" />
+
+                            <!-- peristaltic drives -->
+                            <Ellipse Canvas.Left="177" Canvas.Top="221" Width="30" Height="30" Fill="#F7F9F8"
+                                     Stroke="{Binding Subsystems[1].Led}" StrokeThickness="3" />
+                            <Ellipse Canvas.Left="187" Canvas.Top="231" Width="10" Height="10"
+                                     Fill="{StaticResource InkSoft}" />
+                            <Ellipse Canvas.Left="353" Canvas.Top="221" Width="30" Height="30" Fill="#F7F9F8"
+                                     Stroke="{Binding Subsystems[6].Led}" StrokeThickness="3" />
+                            <Ellipse Canvas.Left="363" Canvas.Top="231" Width="10" Height="10"
+                                     Fill="{StaticResource InkSoft}" />
+
+                            <!-- line sensors -->
+                            <Rectangle Canvas.Left="182" Canvas.Top="286" Width="20" Height="24" RadiusX="5"
+                                       RadiusY="5" Fill="{Binding Subsystems[2].Led}" />
+                            <Rectangle Canvas.Left="358" Canvas.Top="286" Width="20" Height="24" RadiusX="5"
+                                       RadiusY="5" Fill="{Binding Subsystems[7].Led}" />
+
+                            <!-- battery pack -->
+                            <Rectangle Canvas.Left="212" Canvas.Top="338" Width="62" Height="26" RadiusX="6"
+                                       RadiusY="6" Stroke="{StaticResource InkSoft}" StrokeThickness="1.5"
+                                       Fill="#F7F9F8" />
+                            <Border Canvas.Left="216" Canvas.Top="342" Width="54" Height="18" CornerRadius="3"
+                                    ClipToBounds="True">
+                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding BatteryBar}" Height="18"
+                                             MinHeight="18" MinWidth="10" CornerRadius="3"
+                                             Foreground="{Binding BatteryBrush}" Background="Transparent" />
+                            </Border>
+                            <!-- mains inlet -->
+                            <Rectangle Canvas.Left="296" Canvas.Top="338" Width="46" Height="26" RadiusX="6"
+                                       RadiusY="6" Stroke="{StaticResource InkSoft}" StrokeThickness="1.5"
+                                       Fill="#F7F9F8" />
+                            <Ellipse Canvas.Left="306" Canvas.Top="346" Width="10" Height="10"
+                                     Fill="{Binding Subsystems[8].Led}" />
+                            <Ellipse Canvas.Left="322" Canvas.Top="346" Width="10" Height="10"
+                                     Fill="{Binding Subsystems[8].Led}" />
+
+                            <!-- leader lines from each label to its part -->
+                            <Line Classes="lead" StartPoint="104,87" EndPoint="130,80" />
+                            <Line Classes="lead" StartPoint="104,237" EndPoint="177,236" />
+                            <Line Classes="lead" StartPoint="104,303" EndPoint="182,298" />
+                            <Line Classes="lead" StartPoint="104,355" EndPoint="212,351" />
+                            <Line Classes="lead" StartPoint="456,87" EndPoint="430,80" />
+                            <Line Classes="lead" StartPoint="456,237" EndPoint="383,236" />
+                            <Line Classes="lead" StartPoint="456,303" EndPoint="378,298" />
+                            <Line Classes="lead" StartPoint="456,355" EndPoint="342,351" />
+                            <Line Classes="lead" StartPoint="280,270" EndPoint="280,252" />
+
+                            <!-- selectable subsystems -->
+                            <ItemsControl ItemsSource="{Binding Subsystems}" Width="560" Height="400">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.Styles>
+                                    <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:SubsystemViewModel">
+                                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                    </Style>
+                                </ItemsControl.Styles>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SubsystemViewModel">
+                                        <Button Classes="hot" Classes.active="{Binding IsSelected}"
+                                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSubsystemCommand}"
+                                                CommandParameter="{Binding}" ToolTip.Tip="{Binding Name}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <Border Classes="led" Background="{Binding Led}" />
+                                                    <TextBlock Text="{Binding Short}" FontSize="11.5"
+                                                               FontWeight="Bold" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding StateText}" FontSize="10.5"
+                                                           Foreground="{StaticResource InkSoft}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Canvas>
+                    </Viewbox>
+
+                    <!-- The same subsystems as full-size touch targets -->
+                    <ItemsControl Classes="compactonly" ItemsSource="{Binding Subsystems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SubsystemViewModel">
+                                <Button Classes="chip" Classes.active="{Binding IsSelected}" Margin="0,0,6,6"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectSubsystemCommand}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Border Classes="led" Background="{Binding Led}" />
+                                        <TextBlock Text="{Binding Short}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Telemetry and history for the selected subsystem -->
+            <StackPanel Spacing="10">
+                <Border Classes="card">
+                    <StackPanel Spacing="9">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Classes="h" FontSize="17" Text="{Binding SubsystemTitle}"
+                                       TextWrapping="Wrap" />
+                            <Border Grid.Column="1" Classes="pill" Background="{StaticResource RecessLight}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Border Classes="led" Background="{Binding SubsystemLed}" />
+                                    <TextBlock Text="{Binding SubsystemState}" FontSize="12" FontWeight="Bold" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <TextBlock Classes="sub" Text="{Binding SubsystemBlurb}" />
+                        <ItemsControl ItemsSource="{Binding Telemetry}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TelemetryRow">
+                                    <Border Classes="tile" Margin="3">
+                                        <StackPanel>
+                                            <TextBlock Classes="label" Text="{Binding Label}" />
+                                            <TextBlock Classes="num small" Text="{Binding Value}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h" Text="History" />
+                        <TextBlock Classes="sub" Text="{Binding SparkCaption}" />
+                        <charts:SparklineChart Height="84" HorizontalAlignment="Stretch"
+                                               ItemsSource="{Binding SparkValues}"
+                                               SparklineType="Area"
+                                               LineBrush="{Binding SparkBrush}"
+                                               AreaFill="{StaticResource TealSoft}"
+                                               StrokeThickness="2" ShowMinMax="True" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="h" Text="Subsystem events" />
+                        <TextBlock Classes="sub" Text="Nothing logged for this subsystem in this session."
+                                   IsVisible="{Binding !HasSubsystemEvents}" />
+                        <ItemsControl ItemsSource="{Binding SubsystemEvents}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EventItem">
+                                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="9" Margin="2,5">
+                                        <Border Width="9" Height="9" CornerRadius="4.5" Background="{Binding Dot}"
+                                                VerticalAlignment="Top" Margin="0,4,0,0" />
+                                        <TextBlock Grid.Column="1" Classes="num" FontSize="12.5" FontWeight="SemiBold"
+                                                   Text="{Binding ClockText}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="12.5"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </c:TwoPane>
+    </ScrollViewer>
+</UserControl>
