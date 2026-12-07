@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Astrarium.Browser/Astrarium.Browser.csproj" />
+  <Project Path="Astrarium.Desktop/Astrarium.Desktop.csproj" />
+  <Project Path="Astrarium/Astrarium.csproj" />
+</Solution>

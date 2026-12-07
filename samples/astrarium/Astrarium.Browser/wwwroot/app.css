@@ -1,0 +1,3 @@
+html,body,#out{height:100%;width:100%;margin:0;overflow:hidden;background:#0d1323}
+.avalonia-splash{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;color:#e5e4df;pointer-events:none}
+.avalonia-splash span{font:42px Georgia,serif}.avalonia-splash small{color:#c6a486;font:14px sans-serif}.splash-close{display:none}

@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Astrarium.ViewModels" x:Class="Astrarium.Views.MainView" x:DataType="vm:MainViewModel"
+             FontFamily="fonts:Inter#Inter" Foreground="#E6E6DF" Background="#0C101D"
+             Container.Name="station" Container.Sizing="Width" Focusable="True">
+  <UserControl.Styles>
+    <Style Selector="TextBlock#TimelineTitle"><Setter Property="FontSize" Value="20"/></Style>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#B6C0CC"/>
+      <Setter Property="CornerRadius" Value="2"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontFamily" Value="avares://Astrarium/Assets/Fonts#Barlow Condensed"/>
+      <Setter Property="FontSize" Value="16"/><Setter Property="Padding" Value="10,5"/><Setter Property="MinHeight" Value="30"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#243044"/><Setter Property="Foreground" Value="#F0EAE1"/></Style>
+    <Style Selector="Button.selected"><Setter Property="Background" Value="#28323B"/><Setter Property="Foreground" Value="#EDC39B"/></Style>
+    <Style Selector="Button.outline"><Setter Property="BorderBrush" Value="#46505F"/><Setter Property="BorderThickness" Value="1"/></Style>
+    <Style Selector="Button.copper"><Setter Property="Foreground" Value="#DCB38F"/><Setter Property="BorderBrush" Value="#685245"/><Setter Property="BorderThickness" Value="1"/></Style>
+    <Style Selector="Button.fleet"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="7,7"/></Style>
+    <Style Selector="Button.nav"><Setter Property="Padding" Value="12,8"/><Setter Property="FontSize" Value="17"/></Style>
+    <Style Selector="Border#LeftRail"><Setter Property="Width" Value="217"/></Style>
+    <Style Selector="Border#RightRail"><Setter Property="Width" Value="260"/></Style>
+    <Style Selector="Button.compact"><Setter Property="IsVisible" Value="False"/></Style>
+    <Style Selector="Button.inspectCompact"><Setter Property="IsVisible" Value="False"/></Style>
+    <Style Selector="StackPanel#WideNav"><Setter Property="IsVisible" Value="True"/></Style>
+    <Style Selector="TextBlock#PageTitle"><Setter Property="FontSize" Value="38"/></Style>
+    <Style Selector="Border#PageHeader"><Setter Property="Padding" Value="23,13,18,11"/></Style>
+    <ContainerQuery Name="station" Query="max-width:1150">
+      <Style Selector="Border#RightRail"><Setter Property="IsVisible" Value="False"/></Style>
+      <Style Selector="Button.inspectCompact"><Setter Property="IsVisible" Value="True"/></Style>
+    </ContainerQuery>
+    <ContainerQuery Name="station" Query="max-width:850">
+      <Style Selector="Border#LeftRail"><Setter Property="IsVisible" Value="False"/></Style>
+      <Style Selector="StackPanel#WideNav"><Setter Property="IsVisible" Value="False"/></Style>
+      <Style Selector="Button.compact"><Setter Property="IsVisible" Value="True"/></Style>
+      <Style Selector="TextBlock#PageTitle"><Setter Property="FontSize" Value="31"/></Style>
+      <Style Selector="Border#PageHeader"><Setter Property="Padding" Value="13,9,10,8"/></Style>
+    </ContainerQuery>
+    <ContainerQuery Name="station" Query="max-width:410">
+      <Style Selector="TextBlock#TimelineTitle"><Setter Property="FontSize" Value="16"/></Style>
+    </ContainerQuery>
+    <ContainerQuery Name="station" Query="max-width:550">
+      <Style Selector="TextBlock.wide"><Setter Property="IsVisible" Value="False"/></Style>
+      <Style Selector="Border.mastDivider"><Setter Property="IsVisible" Value="False"/></Style>
+      <Style Selector="Button.nav"><Setter Property="Padding" Value="8,4"/></Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid x:Name="Shell" RowDefinitions="Auto,*,Auto,Auto">
+    <Border x:Name="Mast" Grid.Row="0" Background="#111522" BorderBrush="#3B404C" BorderThickness="0,0,0,1" Padding="14,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+          <ContentControl x:Name="BrandMark" Width="39" Height="41"/>
+          <TextBlock Text="Astrarium" FontFamily="avares://Astrarium/Assets/Fonts#Spectral" FontSize="30" VerticalAlignment="Center"/>
+          <Border Classes="mastDivider" Width="1" Height="22" Background="#4D4545" Margin="6,0"/>
+          <TextBlock Classes="wide" Text="ORBITAL OPERATIONS" FontFamily="avares://Astrarium/Assets/Fonts#Barlow Condensed" FontSize="13" LetterSpacing="1.6" Foreground="#C3A187" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel x:Name="WideNav" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <StackPanel x:Name="HeaderActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="6"/>
+      </Grid>
+    </Border>
+    <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+      <Border x:Name="LeftRail" Background="#141927" BorderBrush="#333A49" BorderThickness="0,0,1,0">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="FleetRail" Margin="14,22,14,14" Spacing="12"/></ScrollViewer>
+      </Border>
+      <Grid x:Name="CenterPane" Grid.Column="1" RowDefinitions="Auto,*,Auto" ClipToBounds="True">
+        <Border x:Name="PageHeader" Background="#101524" BorderBrush="#323A4B" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock x:Name="PageTitle" FontFamily="avares://Astrarium/Assets/Fonts#Spectral" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="PageSub" FontFamily="avares://Astrarium/Assets/Fonts#IBM Plex Mono" FontSize="10" Foreground="#99A6B7" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel x:Name="PageActions" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="5"/>
+          </Grid>
+        </Border>
+        <Grid x:Name="ContentArea" Grid.Row="1" ClipToBounds="True"/>
+        <Border x:Name="ToolStrip" Grid.Row="2" Background="#121827" BorderBrush="#303A4A" BorderThickness="0,1,0,0" Padding="10,5">
+          <WrapPanel x:Name="PageTools" VerticalAlignment="Center"/>
+        </Border>
+      </Grid>
+      <Border x:Name="RightRail" Grid.Column="2" Background="#141927" BorderBrush="#333A49" BorderThickness="1,0,0,0">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="InspectorRail" Margin="17,22,17,14" Spacing="9"/></ScrollViewer>
+      </Border>
+    </Grid>
+    <Border x:Name="TimeBand" Grid.Row="2" BorderBrush="#625143" BorderThickness="0,1,0,0" Background="#151A28" Padding="15,7,15,7">
+      <Grid RowDefinitions="Auto,Auto">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock x:Name="TimelineTitle" Text="Mission timeline" FontFamily="avares://Astrarium/Assets/Fonts#Spectral"/>
+            <TextBlock x:Name="DateStamp" Classes="wide" Text="18 JUN 2032" VerticalAlignment="Center" Foreground="#95A1B2" FontFamily="avares://Astrarium/Assets/Fonts#IBM Plex Mono" FontSize="10"/>
+          </StackPanel>
+          <StackPanel x:Name="Transport" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4"/>
+        </Grid>
+        <Grid x:Name="TimelineHost" Grid.Row="1" Height="70" Margin="0,4,0,0"/>
+      </Grid>
+    </Border>
+    <Border x:Name="StatusBand" Grid.Row="3" Background="#0D121E" BorderBrush="#303747" BorderThickness="0,1,0,0" Padding="15,5">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock x:Name="Status" Foreground="#8EBBAF" FontFamily="avares://Astrarium/Assets/Fonts#IBM Plex Mono" FontSize="10"/>
+        <TextBlock Grid.Column="1" Text="LOCAL SIMULATION" Foreground="#9CA8B9" FontFamily="avares://Astrarium/Assets/Fonts#Barlow Condensed" FontSize="11" LetterSpacing="1.2"/>
+      </Grid>
+    </Border>
+    <Grid x:Name="Overlay" Grid.RowSpan="4" IsVisible="False" Background="#A6080B14">
+      <Border x:Name="Sheet" Background="#171E2E" BorderBrush="#80644F" BorderThickness="1" HorizontalAlignment="Right" Width="338" MaxWidth="{Binding Bounds.Width, ElementName=Shell}" Padding="18" >
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <TextBlock x:Name="SheetTitle" FontFamily="avares://Astrarium/Assets/Fonts#Spectral" FontSize="28" VerticalAlignment="Center"/>
+            <Button x:Name="Dismiss" Grid.Column="1" Classes="outline" Content="Close"/>
+          </Grid>
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="SheetBody" Spacing="9"/></ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

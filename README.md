@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Astrarium](samples/astrarium/)
+
+An orbital observatory for four fictional spacecraft, with a rotatable Earth, synchronised ground tracks and telemetry, exploded spacecraft assemblies, and a mission journal that replays eclipses and ground contacts.
+
+[![Astrarium orbital observatory](samples/astrarium/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/astrarium/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/astrarium/)** · [Prompt and source](samples/astrarium/)
+
 ### [Lumenscope](samples/pathology-viewer/)
 
 A digital pathology atlas in parchment, plum, mauve and rose gold, working on seven procedurally generated tissue sections: inertial pan, zoom and rotation with 2–40× objectives, a navigator, a stain lab with H&E, trichrome, PAS and IHC-inspired stains, a focus knob, annotations measured in micrometres, a bench journal, split and four-pane stain comparison, nuclear morphometry with a heatmap and charts, a full-screen mode with an edge palette, guided tours and a printable report. An illustrative simulation, not for clinical use.
