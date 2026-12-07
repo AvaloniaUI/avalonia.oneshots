@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Tessel Point Refinery Console](samples/refinery-console/)
+
+A SCADA-style refinery console in mineral grey, ivory and charcoal: a zoomable process synoptic with animated flow pulses, level-of-detail labels and a minimap, an isometric site overview, a cutaway tank farm, a multi-pane historian with draggable cursors and drag-in tags, an alarm annunciator and console, an animated Sankey of material and energy flow, and five replayable simulation scenarios.
+
+[![Tessel Point Refinery Console](samples/refinery-console/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/refinery-console/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/refinery-console/)** · [Prompt and source](samples/refinery-console/)
+
 ### [Fauve · Personal Banking](samples/fauve-bank/)
 
 A challenger-bank app in lavender, aubergine and chartreuse with Swiss-poster typography: an oversized balance with a draggable history cursor, account cards that refocus the whole workspace, a searchable transaction ledger with typeset receipts, a spending wheel and calendar heatmap, illustrated savings goals, a three-step transfer with an animated finish, card controls, a 45-day recurring-payments calendar and an editorial monthly review, over fourteen months of synthetic data that persists locally.

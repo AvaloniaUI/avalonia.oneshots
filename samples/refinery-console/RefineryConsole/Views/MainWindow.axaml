@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RefineryConsole.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:RefineryConsole.Views"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="RefineryConsole.Views.MainWindow"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Tessel Point Refinery Console"
+        Width="1440" Height="900" MinWidth="360" MinHeight="520">
+        <views:MainView />
+</Window>

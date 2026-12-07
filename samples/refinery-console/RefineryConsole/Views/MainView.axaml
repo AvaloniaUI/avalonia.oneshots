@@ -1,0 +1,1170 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:RefineryConsole.ViewModels"
+             xmlns:c="using:RefineryConsole.Controls"
+             xmlns:r="using:RefineryConsole.Rendering"
+             xmlns:m="using:RefineryConsole.Models"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
+             x:Class="RefineryConsole.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource Cond}" FontSize="13"
+             Foreground="{x:Static r:Pal.Ink}" Background="{x:Static r:Pal.Bg}">
+
+    <UserControl.Resources>
+        <!-- one measurement on a trend pane, with its readings at the two cursors -->
+        <DataTemplate x:Key="SeriesChip" x:DataType="c:TrendSeriesVm">
+            <Border Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Border Width="12" Height="3" Background="{Binding Brush}" VerticalAlignment="Center" />
+                    <TextBlock Classes="mono" FontWeight="Medium" Text="{Binding Id}" />
+                    <TextBlock Classes="not-narrow" Text="{Binding Description}" Foreground="{x:Static r:Pal.Ink2}" />
+                    <TextBlock Classes="lbl" Text="NOW" />
+                    <TextBlock Classes="mono" Text="{Binding NowText}" />
+                    <TextBlock Classes="lbl" Text="{Binding Unit}" />
+                    <TextBlock Classes="lbl not-narrow" Text="A" />
+                    <TextBlock Classes="mono not-narrow" Text="{Binding AText}" />
+                    <TextBlock Classes="lbl not-narrow" Text="B" />
+                    <TextBlock Classes="mono not-narrow" Text="{Binding BText}" />
+                    <TextBlock Classes="lbl" Text="B-A" />
+                    <TextBlock Classes="mono" Text="{Binding DeltaText}" />
+                    <Button Classes="x" Content="X" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove from this pane" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SeriesChipSmall" x:DataType="c:TrendSeriesVm">
+            <Border Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Width="12" Height="3" Background="{Binding Brush}" VerticalAlignment="Center" />
+                    <TextBlock Classes="mono" FontWeight="Medium" Text="{Binding Id}" />
+                    <TextBlock Classes="mono" Text="{Binding NowText}" />
+                    <TextBlock Classes="lbl" Text="{Binding Unit}" />
+                    <Button Classes="x" Content="X" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove from the dock" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- ============================================================ type -->
+        <Style Selector="TextBlock.lbl">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="0.6" />
+            <Setter Property="Foreground" Value="{x:Static r:Pal.Ink2}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.small">
+            <Setter Property="FontSize" Value="10" />
+        </Style>
+        <Style Selector="Border.sec">
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Ink}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Margin" Value="0,14,0,7" />
+            <Setter Property="Padding" Value="0,0,0,2" />
+        </Style>
+        <Style Selector="Border.sec > TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.2" />
+        </Style>
+
+        <!-- ============================================================ buttons -->
+        <Style Selector="Button.on">
+            <Setter Property="Background" Value="{x:Static r:Pal.Ink}" />
+            <Setter Property="Foreground" Value="{x:Static r:Pal.Ivory}" />
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Ink}" />
+        </Style>
+        <Style Selector="Button.dark">
+            <Setter Property="Foreground" Value="{x:Static r:Pal.Ivory}" />
+            <Setter Property="BorderBrush" Value="#6E7073" />
+        </Style>
+        <Style Selector="Button.dark /template/ Border#PART_Hover">
+            <Setter Property="Background" Value="#26FFFFFF" />
+        </Style>
+        <Style Selector="Button.dark.on">
+            <Setter Property="Background" Value="{x:Static r:Pal.Ivory}" />
+            <Setter Property="Foreground" Value="{x:Static r:Pal.Ink}" />
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Ivory}" />
+        </Style>
+        <Style Selector="Button.tab">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="13,0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LetterSpacing" Value="0.8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.tab[(c|Responsive.Medium)=True]">
+            <Setter Property="MinHeight" Value="30" />
+        </Style>
+        <Style Selector="Button.tab[(c|Responsive.Narrow)=True]">
+            <Setter Property="Padding" Value="2,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LetterSpacing" Value="0.2" />
+        </Style>
+        <Style Selector="Button.dark[(c|Responsive.Narrow)=True]">
+            <Setter Property="Padding" Value="6,4" />
+        </Style>
+        <Style Selector="Button.dark.tab[(c|Responsive.Narrow)=True]">
+            <Setter Property="Padding" Value="2,0" />
+        </Style>
+        <Style Selector="TextBlock.brand">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="LetterSpacing" Value="1.4" />
+        </Style>
+        <Style Selector="TextBlock.brand[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LetterSpacing" Value="0.6" />
+        </Style>
+        <Style Selector="Button.row">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <Style Selector="Button.tool">
+            <Setter Property="Background" Value="{x:Static r:Pal.Ivory}" />
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Ink2}" />
+            <Setter Property="Margin" Value="0,0,-1,0" />
+        </Style>
+        <Style Selector="Button.opt">
+            <Setter Property="Margin" Value="0,0,-1,-1" />
+        </Style>
+        <Style Selector="Button.x">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="MinHeight" Value="18" />
+            <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{x:Static r:Pal.Ink2}" />
+        </Style>
+        <Style Selector="Button.tile">
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Margin" Value="0,0,-1,0" />
+            <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="ItemsControl.opts">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="ItemTemplate">
+                <DataTemplate x:DataType="vm:Option">
+                    <Button Classes="opt" Classes.on="{Binding IsActive}" Command="{Binding Command}" Content="{Binding Label}" />
+                </DataTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="WrapPanel.tools > Button">
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <Style Selector="WrapPanel.tools > ItemsControl">
+            <Setter Property="Margin" Value="0,0,12,7" />
+        </Style>
+        <Style Selector="WrapPanel.tools > TextBlock">
+            <Setter Property="Margin" Value="0,0,14,6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Thumb.grip">
+            <Setter Property="Background" Value="{x:Static r:Pal.IvoryDeep}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{x:Static r:Pal.Line}" BorderThickness="1" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Thumb.grip:pointerover">
+            <Setter Property="Background" Value="{x:Static r:Pal.Ink3}" />
+        </Style>
+
+        <!-- ============================================================ surfaces -->
+        <Style Selector="Border.bar">
+            <Setter Property="Background" Value="{x:Static r:Pal.IvoryDim}" />
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Line}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="10,8,10,2" />
+        </Style>
+        <Style Selector="Border.chip">
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="7,1,2,1" />
+            <Setter Property="Margin" Value="0,0,-1,-1" />
+        </Style>
+        <Style Selector="Border.pane">
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="10,10,10,0" />
+            <Setter Property="Padding" Value="8" />
+        </Style>
+        <Style Selector="Border.pane.active">
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Ink}" />
+        </Style>
+        <Style Selector="Border.cnt">
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Line}" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+        </Style>
+        <Style Selector="Border.cnt[(c|Responsive.Narrow)=True]">
+            <Setter Property="Padding" Value="6,0" />
+        </Style>
+        <Style Selector="StackPanel.cntp">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="6" />
+        </Style>
+        <Style Selector="StackPanel.cntp[(c|Responsive.Narrow)=True]">
+            <Setter Property="Orientation" Value="Vertical" />
+            <Setter Property="Spacing" Value="0" />
+        </Style>
+        <Style Selector="Border.cnt.crit.on">
+            <Setter Property="Background" Value="{x:Static r:Pal.Red}" />
+        </Style>
+        <Style Selector="Border.cnt.warn.on">
+            <Setter Property="Background" Value="{x:Static r:Pal.Amber}" />
+        </Style>
+        <Style Selector="Border.cnt.crit.on TextBlock">
+            <Setter Property="Foreground" Value="{x:Static r:Pal.Ivory}" />
+        </Style>
+        <Style Selector="Border.cnt.warn.on TextBlock">
+            <Setter Property="Foreground" Value="{x:Static r:Pal.Ink}" />
+        </Style>
+        <Style Selector="Border.cnt.unack.on">
+            <Setter Property="Background" Value="{x:Static r:Pal.IvoryDeep}" />
+        </Style>
+        <Style Selector="Border.overlay">
+            <Setter Property="Background" Value="{x:Static r:Pal.Ivory}" />
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Ink}" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="Border.overlay.alarms">
+            <Setter Property="Width" Value="640" />
+        </Style>
+        <Style Selector="Border.overlay.sim">
+            <Setter Property="Width" Value="340" />
+        </Style>
+        <Style Selector="Border.overlay.picker">
+            <Setter Property="Width" Value="360" />
+        </Style>
+        <Style Selector="Border.overlay[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Border.dropzone">
+            <Setter Property="Background" Value="{x:Static r:Pal.IvoryDim}" />
+            <Setter Property="BorderBrush" Value="{x:Static r:Pal.Ink}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="Border.dropzone.hot">
+            <Setter Property="Background" Value="{x:Static r:Pal.Ink}" />
+        </Style>
+        <Style Selector="Border.dropzone.hot TextBlock">
+            <Setter Property="Foreground" Value="{x:Static r:Pal.Ivory}" />
+        </Style>
+
+        <!-- ============================================================ layout: wide (default) -->
+        <Style Selector="ItemsControl.tabs">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Margin" Value="18,0,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="TextBlock.latest">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Margin" Value="12,0" />
+        </Style>
+        <Style Selector="Border.nav">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border.insp">
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Width" Value="{Binding InspectorWidth}" />
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.insp.open">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border.dock">
+            <Setter Property="Height" Value="{Binding DockHeight}" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.dock.open">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border.mini">
+            <Setter Property="Width" Value="236" />
+            <Setter Property="Height" Value="126" />
+        </Style>
+        <Style Selector="Grid.flow > Border.flowtable">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="380" />
+            <Setter Property="MaxHeight" Value="Infinity" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="Grid.flow > ScrollViewer.flowchart">
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+        <Style Selector=":is(Control).medium-only">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).narrow-only">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- ============================================================ layout: under 1100 -->
+        <Style Selector=":is(Control).wide-only[(c|Responsive.Medium)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).medium-only[(c|Responsive.Medium)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <!-- the workspace tabs and the latest event take a row of their own -->
+        <Style Selector="ItemsControl.tabs[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="8" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="TextBlock.latest[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="5" />
+            <Setter Property="Margin" Value="8,0,8,4" />
+        </Style>
+        <Style Selector="Border.nav[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.nav.open[(c|Responsive.Medium)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Grid.flow > Border.flowtable[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="MaxHeight" Value="210" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="Grid.flow > ScrollViewer.flowchart[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+
+        <!-- ============================================================ layout: under 720 -->
+        <Style Selector=":is(Control).not-narrow[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).narrow-only[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="ItemsControl.tabs[(c|Responsive.Narrow)=True]">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Border.insp[(c|Responsive.Narrow)=True]">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Height" Value="{Binding SheetHeight}" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="Border.dock[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.mini[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="136" />
+            <Setter Property="Height" Value="74" />
+        </Style>
+
+        <!-- ============================================================ panoramic control-room mode -->
+        <Style Selector=":is(Control).pano">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="Root" Container.Name="root" Container.Sizing="Width">
+
+        <!-- The container queries live on this one element. It carries the breakpoint flags; the shell copies
+             them and every control inherits the value. -->
+        <Border x:Name="Probe" Width="0" Height="0" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Border.Styles>
+                <ContainerQuery Name="root" Query="max-width:1099">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Medium" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="root" Query="max-width:719">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Narrow" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+
+        <Grid x:Name="Shell" RowDefinitions="Auto,Auto,*"
+              c:Responsive.Medium="{Binding #Probe.(c:Responsive.Medium)}"
+              c:Responsive.Narrow="{Binding #Probe.(c:Responsive.Narrow)}">
+
+            <!-- ======================================================== header -->
+            <Border Background="{x:Static r:Pal.Ink}">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" RowDefinitions="38,Auto">
+                    <Button Classes="dark medium-only" Classes.on="{Binding NavOpen}" Classes.pano="{Binding IsPanoramic}"
+                            Content="NAV" Command="{Binding ToggleNavCommand}" Margin="6,0,0,0" VerticalAlignment="Center"
+                            ToolTip.Tip="Facility navigator" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Classes="brand" Text="TESSEL POINT" FontWeight="SemiBold"
+                                   Foreground="{x:Static r:Pal.Ivory}" VerticalAlignment="Center" />
+                        <TextBlock Classes="not-narrow" Text="REFINERY CONSOLE" FontSize="13" LetterSpacing="1.4"
+                                   Foreground="{x:Static r:Pal.Ink3}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <ItemsControl Classes="tabs" Classes.pano="{Binding IsPanoramic}" ItemsSource="{Binding Tabs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Option">
+                                <Button Classes="dark tab" Classes.on="{Binding IsActive}" Command="{Binding Command}" Content="{Binding Label}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- sits in the flexible column, so it gives way before anything else in the header does -->
+                    <Grid Grid.Column="3" Classes="wide-only" ColumnDefinitions="*,Auto" HorizontalAlignment="Right" VerticalAlignment="Center"
+                          Margin="16,0,16,0" ClipToBounds="True">
+                        <TextBlock Classes="mono" FontSize="11" Text="{Binding ScenarioText}" Foreground="{x:Static r:Pal.Ink3}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                        <TextBlock Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding ThroughputText}" Foreground="{x:Static r:Pal.IvoryDeep}" />
+                    </Grid>
+
+                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Border Background="{Binding ModeBrush}" Padding="6,1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ModeText}" FontSize="11" FontWeight="SemiBold" LetterSpacing="1"
+                                       Foreground="{x:Static r:Pal.Ivory}" />
+                        </Border>
+                        <TextBlock Classes="mono not-narrow" FontSize="11" Text="{Binding DateText}" Foreground="{x:Static r:Pal.Ink3}" />
+                        <TextBlock Classes="mono" FontSize="13" FontWeight="Medium" Text="{Binding ClockText}" Foreground="{x:Static r:Pal.Ivory}" />
+                    </StackPanel>
+
+                    <Button Grid.Column="6" Classes="dark" Classes.on="{Binding SimOpen}" Classes.pano="{Binding IsPanoramic}"
+                            Content="SIM" Command="{Binding ToggleSimCommand}" VerticalAlignment="Center" Margin="0,0,-1,0"
+                            ToolTip.Tip="Simulation panel" />
+                    <Button Grid.Column="7" Classes="dark" Classes.on="{Binding IsPanoramic}"
+                            Content="{Binding PanoramaText}" Command="{Binding TogglePanoramaCommand}" VerticalAlignment="Center"
+                            Margin="0,0,6,0" ToolTip.Tip="Panoramic control-room mode" />
+                </Grid>
+            </Border>
+
+            <!-- ======================================================== alarm annunciator -->
+            <Border Grid.Row="1" Background="{x:Static r:Pal.IvoryDim}" BorderBrush="{x:Static r:Pal.Ink2}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="32,Auto">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Classes="cnt crit" Classes.on="{Binding HasCritical}">
+                            <StackPanel Classes="cntp" VerticalAlignment="Center">
+                                <TextBlock Classes="lbl" Text="CRIT" />
+                                <TextBlock Classes="mono" FontWeight="SemiBold" Text="{Binding CritText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="cnt warn" Classes.on="{Binding HasWarning}">
+                            <StackPanel Classes="cntp" VerticalAlignment="Center">
+                                <TextBlock Classes="lbl" Text="WARN" />
+                                <TextBlock Classes="mono" FontWeight="SemiBold" Text="{Binding WarnText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="cnt">
+                            <StackPanel Classes="cntp" VerticalAlignment="Center">
+                                <TextBlock Classes="lbl" Text="ADV" />
+                                <TextBlock Classes="mono" FontWeight="SemiBold" Text="{Binding AdvText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="cnt unack" Classes.on="{Binding HasUnacked}">
+                            <StackPanel Classes="cntp" VerticalAlignment="Center">
+                                <TextBlock Classes="lbl" Text="UNACK" />
+                                <TextBlock Classes="mono" FontWeight="SemiBold" Text="{Binding UnackText}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Classes="latest mono" FontSize="11" Text="{Binding LatestText}" Foreground="{Binding LatestBrush}"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <ItemsControl Grid.Column="2" Classes="not-narrow" ItemsSource="{Binding AreaTiles}" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AreaTile">
+                                <Button Classes="tile" Command="{Binding Command}" Background="{Binding Fill}" Foreground="{Binding Fore}"
+                                        Content="{Binding Id}" ToolTip.Tip="Show this area on the process diagram" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <ItemsControl Classes="wide-only" ItemsSource="{Binding Comm}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CommNode">
+                                    <StackPanel Orientation="Horizontal" Spacing="3" Margin="0,0,8,0" ToolTip.Tip="{Binding Text}">
+                                        <Border Width="6" Height="6" Background="{Binding Brush}" VerticalAlignment="Center" />
+                                        <TextBlock Classes="mono small" Text="{Binding Name}" Foreground="{x:Static r:Pal.Ink2}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="mono" FontSize="11" FontWeight="Medium" Text="{Binding CommText}" Foreground="{Binding CommBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <Button Content="ACK ALL" Command="{Binding AckAllCommand}" Margin="0,0,-1,0" MinHeight="24" />
+                        <Button Content="ALARMS" Classes.on="{Binding AlarmsOpen}" Command="{Binding ToggleAlarmsCommand}" MinHeight="24" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ======================================================== body -->
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ClipToBounds="True">
+
+                <!-- ============================== workspaces and trend dock -->
+                <Grid x:Name="MainHost" Grid.Column="1" RowDefinitions="*,Auto">
+                    <Panel x:Name="WorkspaceHost" ClipToBounds="True">
+
+                        <!-- process synoptic -->
+                        <Panel IsVisible="{Binding IsProcess}">
+                            <c:SynopticCanvas x:Name="Synoptic" Context="{Binding Context}" />
+                            <Border Classes="mini" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10"
+                                    Background="{x:Static r:Pal.Ivory}" BorderBrush="{x:Static r:Pal.Ink}" BorderThickness="1">
+                                <c:MiniMap x:Name="Mini" Context="{Binding Context}" />
+                            </Border>
+                        </Panel>
+
+                        <!-- isometric overview -->
+                        <Panel IsVisible="{Binding IsIso}">
+                            <c:IsometricCanvas x:Name="Iso" Context="{Binding Context}" />
+                        </Panel>
+
+                        <!-- diagram tools, shared by both diagrams -->
+                        <StackPanel x:Name="DiagramTools" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10">
+                            <Button Classes="tool" Content="-" Width="30" FontFamily="{StaticResource Mono}" Click="OnZoomOut" ToolTip.Tip="Zoom out" />
+                            <Button Classes="tool" Content="+" Width="30" FontFamily="{StaticResource Mono}" Click="OnZoomIn" ToolTip.Tip="Zoom in" />
+                            <Button Classes="tool" Content="FIT" Click="OnFit" ToolTip.Tip="Show the whole facility" />
+                            <Button Classes="tool not-narrow" Classes.pano="{Binding IsPanoramic}" Content="{Binding DockToggleText}"
+                                    Command="{Binding ToggleDockCommand}" Margin="8,0,0,0" />
+                        </StackPanel>
+
+                        <!-- tank farm -->
+                        <Grid IsVisible="{Binding IsTanks}" RowDefinitions="Auto,*,Auto" Background="{x:Static r:Pal.Ivory}">
+                            <Border Classes="bar">
+                                <WrapPanel Classes="tools">
+                                    <ItemsControl Classes="opts" ItemsSource="{Binding Tanks.Views}" />
+                                    <TextBlock Classes="lbl" Text="INVENTORY" Margin="0,0,6,6" />
+                                    <TextBlock Classes="mono" Text="{Binding Tanks.TotalText}" />
+                                    <TextBlock Classes="mono not-narrow" Text="{Binding Tanks.MovementText}" Foreground="{x:Static r:Pal.Ink2}" />
+                                </WrapPanel>
+                            </Border>
+
+                            <ScrollViewer Grid.Row="1" IsVisible="{Binding Tanks.Illustrated}" HorizontalScrollBarVisibility="Disabled">
+                                <c:TankFarmCanvas Context="{Binding Context}" />
+                            </ScrollViewer>
+
+                            <ScrollViewer Grid.Row="1" IsVisible="{Binding Tanks.Comparative}" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="10,8,10,10">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" Margin="6,0,6,3">
+                                        <TextBlock Classes="lbl" Width="58" Text="TANK" />
+                                        <TextBlock Grid.Column="1" Classes="lbl not-narrow" Width="124" Text="PRODUCT CLASS" />
+                                        <TextBlock Grid.Column="2" Classes="lbl" Text="LEVEL" />
+                                        <TextBlock Grid.Column="3" Classes="lbl" Width="52" TextAlignment="Right" Text="%" />
+                                        <TextBlock Grid.Column="4" Classes="lbl" Width="76" TextAlignment="Right" Text="VOLUME m³" />
+                                        <TextBlock Grid.Column="5" Classes="lbl wide-only" Width="76" TextAlignment="Right" Text="ULLAGE m³" />
+                                        <TextBlock Grid.Column="6" Classes="lbl not-narrow" Width="104" TextAlignment="Right" Text="IN / OUT m³/h" />
+                                        <TextBlock Grid.Column="7" Classes="lbl not-narrow" Width="96" TextAlignment="Right" Text="ACTIVITY" />
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Tanks.Rows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:TankRow">
+                                                <Button Classes="row" Classes.on="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                                                        BorderThickness="0,1,0,0" Padding="6,4">
+                                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto">
+                                                        <TextBlock Classes="mono" Width="58" FontWeight="Medium" Text="{Binding Id}" />
+                                                        <StackPanel Grid.Column="1" Classes="not-narrow" Width="124" Orientation="Horizontal" Spacing="6">
+                                                            <Border Width="9" Height="9" Background="{Binding ProductBrush}" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding Product}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                        <charts:LinearGaugeChart Grid.Column="2" Height="18" MinHeight="0" MinWidth="0" Margin="0,0,10,0"
+                                                                                 Value="{Binding Level}" MinValue="0" MaxValue="100"
+                                                                                 ShowScale="False" ShowMajorTicks="False" ShowMinorTicks="False"
+                                                                                 TrackThickness="8" TrackBrush="{x:Static r:Pal.IvoryDeep}"
+                                                                                 ValueBrush="{Binding ProductBrush}" NeedleBrush="{x:Static r:Pal.Ink}"
+                                                                                 IsAnimationEnabled="False" IsTooltipEnabled="False" IsHitTestVisible="False" />
+                                                        <TextBlock Grid.Column="3" Classes="mono" Width="52" TextAlignment="Right" FontWeight="Medium"
+                                                                   Text="{Binding LevelText}" />
+                                                        <TextBlock Grid.Column="4" Classes="mono" Width="76" TextAlignment="Right" Text="{Binding VolumeText}" />
+                                                        <TextBlock Grid.Column="5" Classes="mono wide-only" Width="76" TextAlignment="Right" Text="{Binding UllageText}" />
+                                                        <TextBlock Grid.Column="6" Classes="mono not-narrow" Width="104" TextAlignment="Right" Text="{Binding FlowText}" />
+                                                        <TextBlock Grid.Column="7" Classes="not-narrow" Width="96" TextAlignment="Right" Text="{Binding StatusText}"
+                                                                   VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Border Classes="sec">
+                                        <TextBlock Text="INVENTORY BY PRODUCT CLASS  m³" />
+                                    </Border>
+                                    <charts:CartesianChart Height="210" ShowLegend="False" IsAnimationEnabled="False"
+                                                           FontFamily="{StaticResource Mono}" FontSize="10" Background="Transparent"
+                                                           PlotAreaBackground="{x:Static r:Pal.Ivory}" GridLineBrush="{x:Static r:Pal.GridMajor}"
+                                                           AxisBrush="{x:Static r:Pal.Ink3}" LabelForeground="{x:Static r:Pal.Ink2}"
+                                                           IsZoomEnabled="False" IsPanEnabled="False">
+                                        <charts:CartesianChart.HorizontalAxis>
+                                            <charts:CategoryAxis LabelFontSize="10" ShowGridLines="False" />
+                                        </charts:CartesianChart.HorizontalAxis>
+                                        <charts:CartesianChart.VerticalAxis>
+                                            <charts:NumericalAxis LabelFontSize="10" Minimum="0" />
+                                        </charts:CartesianChart.VerticalAxis>
+                                        <charts:CartesianChart.Series>
+                                            <charts:BarSeries Title="Inventory" ItemsSource="{Binding Tanks.Bars}" CategoryPath="Label" ValuePath="Value"
+                                                              PointBrushPath="Brush" Fill="{x:Static r:Pal.Ink2}" BarWidth="0.55" BarCornerRadius="0" />
+                                        </charts:CartesianChart.Series>
+                                    </charts:CartesianChart>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <Border Grid.Row="2" BorderBrush="{x:Static r:Pal.Ink2}" BorderThickness="0,1,0,0" Padding="10,6,10,6">
+                                <Grid RowDefinitions="Auto,170">
+                                    <WrapPanel>
+                                        <TextBlock Text="HISTORICAL STORAGE TRENDS  3 H" FontWeight="SemiBold" FontSize="12" LetterSpacing="1.2"
+                                                   VerticalAlignment="Center" Margin="0,0,12,4" />
+                                        <ItemsControl ItemsSource="{Binding Tanks.Trend.Series}" ItemTemplate="{StaticResource SeriesChipSmall}" Margin="0,0,0,4">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </WrapPanel>
+                                    <c:TrendChartHost Grid.Row="1" Pane="{Binding Tanks.Trend}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- process historian -->
+                        <Grid IsVisible="{Binding IsHistorian}" RowDefinitions="Auto,*" Background="{x:Static r:Pal.Ivory}">
+                            <Border Classes="bar">
+                                <StackPanel>
+                                    <WrapPanel Classes="tools">
+                                        <ItemsControl Classes="opts" ItemsSource="{Binding Historian.Ranges}" />
+                                        <Button Content="EARLIER" Command="{Binding Historian.ShiftBackCommand}" Margin="0,0,-1,6" />
+                                        <Button Content="LATER" Command="{Binding Historian.ShiftForwardCommand}" Margin="0,0,-1,6" />
+                                        <Button Content="FOLLOW" Classes.on="{Binding !Historian.IsHeld}" Command="{Binding Historian.FollowCommand}"
+                                                Margin="0,0,12,6" />
+                                        <Button Content="COMPARE PREVIOUS PERIOD" Classes.on="{Binding Historian.ComparePeriod}"
+                                                Command="{Binding Historian.ToggleCompareCommand}" />
+                                        <Button Content="NORMALISE" Classes.on="{Binding Historian.Normalise}"
+                                                Command="{Binding Historian.ToggleNormaliseCommand}" />
+                                        <Button Content="ADD PANE" Command="{Binding Historian.AddPaneCommand}" IsEnabled="{Binding Historian.CanAddPane}" />
+                                        <Button Content="ADD MEASUREMENT" Classes.on="{Binding Historian.PickerOpen}"
+                                                Command="{Binding Historian.TogglePickerCommand}" />
+                                    </WrapPanel>
+                                    <WrapPanel Classes="tools">
+                                        <TextBlock Classes="lbl" Text="PRESETS" Margin="0,0,8,6" />
+                                        <ItemsControl Classes="opts" ItemsSource="{Binding Historian.Presets}" />
+                                    </WrapPanel>
+                                    <WrapPanel Classes="tools">
+                                        <TextBlock Classes="mono" FontSize="11" Text="{Binding Historian.WindowText}" />
+                                        <TextBlock Classes="mono" FontSize="11" Text="{Binding Historian.CursorText}" Foreground="{x:Static r:Pal.Ink2}" />
+                                        <TextBlock Classes="mono not-narrow" FontSize="11" Text="{Binding Historian.ActiveText}" Foreground="{x:Static r:Pal.Ink3}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding Historian.Panes}" Margin="0,0,0,10">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PaneHost">
+                                            <Border Classes="pane" Classes.active="{Binding Pane.IsActive}">
+                                                <Grid RowDefinitions="Auto,Auto,200">
+                                                    <DockPanel Margin="0,0,0,6">
+                                                        <Button DockPanel.Dock="Right" Content="REMOVE" Command="{Binding RemoveCommand}"
+                                                                ToolTip.Tip="Remove this pane, or clear it when it is the last one" />
+                                                        <Button DockPanel.Dock="Left" Classes.on="{Binding Pane.IsActive}" Content="{Binding Pane.Title}"
+                                                                Command="{Binding ActivateCommand}" ToolTip.Tip="New measurements and presets go to the selected pane" />
+                                                        <TextBlock Classes="mono" FontSize="11" Text="{Binding Pane.ScaleText}" Margin="12,0"
+                                                                   Foreground="{x:Static r:Pal.Ink2}" TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Pane.Series}" ItemTemplate="{StaticResource SeriesChip}"
+                                                                  Margin="0,0,0,6">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                    </ItemsControl>
+                                                    <c:TrendChartHost Grid.Row="2" Pane="{Binding Pane}" />
+                                                    <TextBlock Grid.Row="2" IsVisible="{Binding Pane.IsEmpty}" Classes="lbl" TextWrapping="Wrap"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="30,0"
+                                                               Text="NO MEASUREMENTS ON THIS PANE. USE ADD MEASUREMENT, LOAD A PRESET, OR PRESS TREND IN THE INSPECTION PANEL." />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <!-- measurement picker -->
+                            <Border Grid.Row="1" Classes="overlay picker" IsVisible="{Binding Historian.PickerOpen}">
+                                <Grid RowDefinitions="Auto,Auto,*">
+                                    <DockPanel Margin="10,8,8,6">
+                                        <Button DockPanel.Dock="Right" Content="CLOSE" Command="{Binding Historian.TogglePickerCommand}" />
+                                        <StackPanel>
+                                            <TextBlock Text="ADD MEASUREMENT" FontWeight="SemiBold" FontSize="14" LetterSpacing="1.2" />
+                                            <TextBlock Classes="mono small" Text="{Binding Historian.ActiveText}" Foreground="{x:Static r:Pal.Ink2}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <ItemsControl Grid.Row="1" Classes="opts" ItemsSource="{Binding Historian.PickerAreas}" Margin="10,0,10,8" />
+                                    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsControl ItemsSource="{Binding Historian.PickerItems}" Margin="10,0,10,10">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:PickerEquipment">
+                                                    <StackPanel Margin="0,0,0,8">
+                                                        <TextBlock Classes="mono" FontSize="11" FontWeight="Medium" Text="{Binding Title}" Margin="0,0,0,2" />
+                                                        <ItemsControl ItemsSource="{Binding Tags}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:PickerTag">
+                                                                    <Button Classes="row" Command="{Binding Command}" BorderThickness="0,1,0,0">
+                                                                        <Grid ColumnDefinitions="74,*,Auto">
+                                                                            <TextBlock Classes="mono" Text="{Binding Id}" />
+                                                                            <TextBlock Grid.Column="1" Text="{Binding Text}" TextTrimming="CharacterEllipsis"
+                                                                                       VerticalAlignment="Center" />
+                                                                            <TextBlock Grid.Column="2" Classes="lbl" Text="ADD" />
+                                                                        </Grid>
+                                                                    </Button>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- energy and material flows -->
+                        <Grid IsVisible="{Binding IsFlows}" RowDefinitions="Auto,*" Background="{x:Static r:Pal.Ivory}">
+                            <Border Classes="bar">
+                                <WrapPanel Classes="tools">
+                                    <ItemsControl Classes="opts" ItemsSource="{Binding Flows.Modes}" />
+                                    <TextBlock Text="{Binding Flows.Title}" FontWeight="SemiBold" LetterSpacing="1.2" />
+                                    <TextBlock Classes="mono" Text="{Binding Flows.TotalText}" Foreground="{x:Static r:Pal.Ink2}" />
+                                </WrapPanel>
+                            </Border>
+                            <Grid Grid.Row="1" Classes="flow" ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+                                <ScrollViewer Classes="flowchart" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <charts:SankeyChart MinWidth="760" Margin="12,10,12,10"
+                                                        ItemsSource="{Binding Flows.Links}" SourcePath="Source" TargetPath="Target" ValuePath="Value"
+                                                        NodeWidth="12" NodePadding="13" ShowLegend="False" IsAnimationEnabled="False"
+                                                        FontFamily="{StaticResource Cond}" FontSize="12" Background="Transparent"
+                                                        LabelForeground="{x:Static r:Pal.Ink}" Palette="{x:Static r:Pal.Flow}" />
+                                </ScrollViewer>
+                                <Border Classes="flowtable" BorderBrush="{x:Static r:Pal.Line}">
+                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                        <StackPanel Margin="10,8,10,10">
+                                            <TextBlock Text="STREAM TABLE" FontWeight="SemiBold" FontSize="12" LetterSpacing="1.2" Margin="0,0,0,4" />
+                                            <ItemsControl ItemsSource="{Binding Flows.Rows}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:FlowRow">
+                                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,3,0,0">
+                                                            <TextBlock Text="{Binding Stream}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding ValueText}" Margin="8,0,0,0" />
+                                                            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="{Binding Share}"
+                                                                         Height="3" MinHeight="3" CornerRadius="0"
+                                                                         Foreground="{x:Static r:Pal.Blue}" Background="{x:Static r:Pal.IvoryDeep}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </Border>
+                            </Grid>
+                        </Grid>
+
+                        <!-- where a dragged measurement is dropped -->
+                        <Border x:Name="DropZone" Classes="dropzone" Classes.hot="{Binding DropHot}" IsVisible="{Binding IsDragging}"
+                                VerticalAlignment="Bottom" Height="40" IsHitTestVisible="False">
+                            <TextBlock Text="DROP HERE TO TREND IN THE HISTORIAN" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       FontWeight="SemiBold" LetterSpacing="1.4" />
+                        </Border>
+                    </Panel>
+
+                    <!-- historian dock under the diagrams -->
+                    <Border Grid.Row="1" Classes="dock" Classes.open="{Binding DockVisible}" Classes.pano="{Binding IsPanoramic}"
+                            Background="{x:Static r:Pal.Ivory}" BorderBrush="{x:Static r:Pal.Ink2}" BorderThickness="0,1,0,0">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <Thumb Classes="grip" Height="6" Cursor="SizeNorthSouth" DragDelta="OnDockDrag" ToolTip.Tip="Drag to resize the dock" />
+                            <DockPanel Grid.Row="1" Margin="10,5,8,2">
+                                <Button DockPanel.Dock="Right" Content="OPEN HISTORIAN" Command="{Binding Tabs[3].Command}" MinHeight="22" />
+                                <TextBlock DockPanel.Dock="Left" Text="HISTORIAN DOCK" FontWeight="SemiBold" FontSize="12" LetterSpacing="1.2"
+                                           VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <ItemsControl ItemsSource="{Binding Historian.DockPane.Series}" ItemTemplate="{StaticResource SeriesChipSmall}"
+                                              VerticalAlignment="Center" ToolTip.Tip="Drag a reading from the process diagram onto this dock to trend it">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </DockPanel>
+                            <c:TrendChartHost Grid.Row="2" Pane="{Binding Historian.DockPane}" Margin="4,0,6,2" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ============================== facility navigator -->
+                <Border Classes="nav" Classes.open="{Binding NavOpen}" Classes.pano="{Binding IsPanoramic}" Width="232"
+                        Background="{x:Static r:Pal.IvoryDim}" BorderBrush="{x:Static r:Pal.Ink2}" BorderThickness="0,0,1,0">
+                    <Grid RowDefinitions="Auto,*">
+                        <DockPanel Margin="10,8,8,6">
+                            <Button DockPanel.Dock="Right" Content="OVERVIEW" Command="{Binding OverviewCommand}" MinHeight="22"
+                                    ToolTip.Tip="Back to the whole facility" />
+                            <TextBlock Text="FACILITY" FontWeight="SemiBold" FontSize="12" LetterSpacing="1.2" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Areas}" Margin="0,0,0,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AreaNode">
+                                        <StackPanel>
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Button Classes="row" Width="26" Padding="0,3" HorizontalContentAlignment="Center"
+                                                        FontFamily="{StaticResource Mono}" Content="{Binding ExpandText}" Command="{Binding ToggleCommand}"
+                                                        VerticalAlignment="Stretch" ToolTip.Tip="Show or hide the equipment of this area" />
+                                                <Button Grid.Column="1" Classes="row" Command="{Binding GoCommand}" Padding="2,4,8,4">
+                                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                                                        <Border Width="8" Height="8" Background="{Binding StatusBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7">
+                                                            <TextBlock Classes="mono" FontWeight="Medium" Text="{Binding Id}" />
+                                                            <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono small" Text="{Binding KeyText}"
+                                                                   Foreground="{x:Static r:Pal.Ink2}" />
+                                                    </Grid>
+                                                </Button>
+                                            </Grid>
+                                            <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}" Margin="26,0,0,4">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:EqNode">
+                                                        <Button Classes="row" Classes.on="{Binding IsSelected}" Command="{Binding SelectCommand}" Padding="2,2,6,2"
+                                                                MinHeight="22">
+                                                            <Grid ColumnDefinitions="Auto,60,*">
+                                                                <Border Width="6" Height="6" Background="{Binding StateBrush}" VerticalAlignment="Center"
+                                                                        Margin="1,0,8,0" />
+                                                                <TextBlock Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding Id}" />
+                                                                <TextBlock Grid.Column="2" FontSize="12" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                                           VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- ============================== inspection panel -->
+                <Border Classes="insp" Classes.open="{Binding InspectorOpen}" Classes.pano="{Binding IsPanoramic}"
+                        Background="{x:Static r:Pal.Ivory}" BorderBrush="{x:Static r:Pal.Ink2}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,*">
+                        <Thumb Classes="grip not-narrow" Grid.RowSpan="3" Width="6" Cursor="SizeWestEast" DragDelta="OnInspectorWidthDrag"
+                               ToolTip.Tip="Drag to resize the inspection panel" />
+                        <Thumb Classes="grip narrow-only" Grid.ColumnSpan="2" Height="10" Cursor="SizeNorthSouth" DragDelta="OnInspectorHeightDrag" />
+
+                        <DockPanel Grid.Row="1" Grid.Column="1" Margin="12,8,8,6">
+                            <Button DockPanel.Dock="Right" Content="CLOSE" Command="{Binding CloseInspectorCommand}" VerticalAlignment="Top" />
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Classes="mono" FontSize="19" FontWeight="SemiBold" Text="{Binding Inspector.Id}" />
+                                    <Border Background="{Binding Inspector.StateBrush}" Padding="6,1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Inspector.StateText}" FontSize="11" FontWeight="SemiBold" LetterSpacing="1"
+                                                   Foreground="{x:Static r:Pal.Ivory}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Inspector.Name}" FontSize="14" FontWeight="Medium" LetterSpacing="0.6" TextWrapping="Wrap" />
+                                <TextBlock Classes="mono small" Text="{Binding Inspector.AreaText}" Foreground="{x:Static r:Pal.Ink2}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ScrollViewer Grid.Row="2" Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="12,0,14,16">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="mono" FontSize="11" FontWeight="Medium" Text="{Binding Inspector.AlarmText}"
+                                               Foreground="{Binding Inspector.AlarmBrush}" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Classes="lbl" Text="RUN HOURS" />
+                                        <TextBlock Classes="mono" FontSize="11" Text="{Binding Inspector.RunHoursText}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border BorderBrush="{x:Static r:Pal.Line}" BorderThickness="1" Margin="0,8,0,0" Height="196">
+                                    <c:CrossSectionView Context="{Binding Context}" />
+                                </Border>
+
+                                <Border Classes="sec">
+                                    <TextBlock Text="HEALTH" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Inspector.Health}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:HealthItem">
+                                            <Grid ColumnDefinitions="104,*,Auto" Height="22">
+                                                <TextBlock Classes="lbl" Text="{Binding Label}" />
+                                                <charts:LinearGaugeChart Grid.Column="1" Height="18" MinHeight="0" MinWidth="0" Value="{Binding Value}" MinValue="0" MaxValue="100"
+                                                                         ShowScale="False" ShowMajorTicks="False" ShowMinorTicks="False"
+                                                                         TrackThickness="6" TrackBrush="{x:Static r:Pal.IvoryDeep}"
+                                                                         ValueBrush="{Binding Brush}" NeedleBrush="{x:Static r:Pal.Ink}"
+                                                                         IsAnimationEnabled="False" IsTooltipEnabled="False" IsHitTestVisible="False" />
+                                                <TextBlock Grid.Column="2" Classes="mono" FontSize="11" Width="94" TextAlignment="Right" Text="{Binding Text}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Classes="sec">
+                                    <TextBlock Text="CURRENT MEASUREMENTS  LAST HOUR" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Inspector.Measures}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MeasureRow">
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,9">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Left" Classes="mono" FontWeight="Medium" Text="{Binding Id}" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" Margin="8,0,0,0">
+                                                    <TextBlock Classes="mono" FontSize="14" FontWeight="SemiBold" Text="{Binding ValueText}"
+                                                               Foreground="{Binding ValueBrush}" />
+                                                    <TextBlock Classes="lbl" Text="{Binding Unit}" />
+                                                </StackPanel>
+                                                <charts:SparklineChart Grid.Row="1" Height="28" MinHeight="0" MinWidth="0" Margin="0,2,0,2" ItemsSource="{Binding Spark}"
+                                                                       SparklineType="Line" LineBrush="{x:Static r:Pal.Ink2}" StrokeThickness="1.2"
+                                                                       ShowMarkers="False" ShowMinMax="False" IsAnimationEnabled="False"
+                                                                       IsTooltipEnabled="False" IsHitTestVisible="False" Background="Transparent" />
+                                                <Button Grid.Row="1" Grid.Column="1" Content="TREND" Command="{Binding AddCommand}" MinHeight="22"
+                                                        VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0"
+                                                        ToolTip.Tip="Add this measurement to the selected historian pane" />
+                                                <TextBlock Grid.Row="2" Classes="mono small" Text="{Binding RangeText}" Foreground="{x:Static r:Pal.Ink2}" />
+                                                <TextBlock Grid.Row="2" Grid.Column="1" Classes="mono small" Text="{Binding LimitText}" TextAlignment="Right"
+                                                           Foreground="{x:Static r:Pal.Ink3}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Classes="sec">
+                                    <TextBlock Text="SPECIFICATION" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Inspector.Specs}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:SpecItem">
+                                            <Grid ColumnDefinitions="118,*" Margin="0,1">
+                                                <TextBlock Classes="lbl" Text="{Binding Key}" VerticalAlignment="Top" />
+                                                <TextBlock Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding Value}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Classes="sec">
+                                    <TextBlock Text="OPERATING HISTORY" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Inspector.History}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:HistoryRow">
+                                            <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,1">
+                                                <Border Width="6" Height="6" Background="{Binding Brush}" VerticalAlignment="Top" Margin="0,5,7,0" />
+                                                <TextBlock Grid.Column="1" Classes="mono" FontSize="11" Text="{Binding Time}" VerticalAlignment="Top" Margin="0,0,8,0" />
+                                                <TextBlock Grid.Column="2" FontSize="12" Text="{Binding Text}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Classes="sec">
+                                    <TextBlock Text="MAINTENANCE RECORDS" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Inspector.Maintenance}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:MaintenanceRecord">
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,6">
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <TextBlock Classes="mono" FontSize="11" Text="{Binding Date}" />
+                                                    <TextBlock Classes="mono" FontSize="11" Text="{Binding Order}" Foreground="{x:Static r:Pal.Ink2}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Classes="lbl" Text="{Binding Status}" />
+                                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" FontSize="12" Text="{Binding Work}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- ============================== alarm console -->
+                <Border Grid.ColumnSpan="3" Classes="overlay alarms" IsVisible="{Binding AlarmsOpen}">
+                    <Grid RowDefinitions="Auto,Auto,*">
+                        <DockPanel Margin="12,8,8,6">
+                            <Button DockPanel.Dock="Right" Content="CLOSE" Command="{Binding ToggleAlarmsCommand}" />
+                            <Button DockPanel.Dock="Right" Content="ACKNOWLEDGE ALL" Command="{Binding AckAllCommand}" Margin="0,0,-1,0" />
+                            <StackPanel>
+                                <TextBlock Text="ALARM CONSOLE" FontWeight="SemiBold" FontSize="14" LetterSpacing="1.2" />
+                                <TextBlock Classes="mono small" Text="{Binding AlarmCountText}" Foreground="{x:Static r:Pal.Ink2}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <ItemsControl Grid.Row="1" Classes="opts" ItemsSource="{Binding Filters}" Margin="12,0,12,8" />
+                        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Alarms}" Margin="0,0,0,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AlarmRow">
+                                        <Border Background="{Binding RowBrush}" BorderBrush="{x:Static r:Pal.Line}" BorderThickness="0,1,0,0" Padding="12,5,8,5">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Border Width="42" Background="{Binding SevBrush}" VerticalAlignment="Top" Margin="0,1,10,0" Padding="0,1">
+                                                    <TextBlock Text="{Binding SevText}" FontSize="11" FontWeight="SemiBold" LetterSpacing="0.8"
+                                                               Foreground="{x:Static r:Pal.Ivory}" HorizontalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <WrapPanel>
+                                                        <TextBlock Classes="mono" FontSize="11" Text="{Binding TimeText}" Margin="0,0,10,0" />
+                                                        <TextBlock Classes="mono" FontSize="11" FontWeight="Medium" Text="{Binding Source}" Margin="0,0,10,0" />
+                                                        <TextBlock Classes="lbl" Text="{Binding StateText}" Margin="0,0,10,0" />
+                                                        <TextBlock Classes="lbl" Text="{Binding AckText}" />
+                                                    </WrapPanel>
+                                                    <TextBlock Text="{Binding Message}" Foreground="{Binding TextBrush}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                    <Button Content="ACK" IsVisible="{Binding CanAck}" Command="{Binding AckCommand}" Margin="0,0,-1,0" MinHeight="24"
+                                                            ToolTip.Tip="Acknowledge this alarm" />
+                                                    <Button Content="GO TO" IsVisible="{Binding HasTarget}" Command="{Binding GoCommand}" MinHeight="24"
+                                                            ToolTip.Tip="Show the equipment on the process diagram" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- ============================== simulation panel -->
+                <Border Grid.ColumnSpan="3" Classes="overlay sim" IsVisible="{Binding SimOpen}">
+                    <Grid RowDefinitions="Auto,*">
+                        <DockPanel Margin="12,8,8,6">
+                            <Button DockPanel.Dock="Right" Content="CLOSE" Command="{Binding ToggleSimCommand}" />
+                            <StackPanel>
+                                <TextBlock Text="SIMULATION" FontWeight="SemiBold" FontSize="14" LetterSpacing="1.2" />
+                                <TextBlock Classes="mono small" Text="SYNTHETIC DATA  NO PLANT CONNECTION" Foreground="{x:Static r:Pal.Ink2}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="12,0,12,14">
+                                <Border Classes="sec" Margin="0,4,0,5">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Classes="mono small" Text="{Binding ScenarioClock}" FontWeight="Normal" LetterSpacing="0" />
+                                        <TextBlock Text="SCENARIO" FontSize="12" FontWeight="SemiBold" LetterSpacing="1.2" />
+                                    </DockPanel>
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Scenarios}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ScenarioRow">
+                                            <Button Classes="row" Classes.on="{Binding IsActive}" Command="{Binding Command}" Padding="6,5"
+                                                    BorderThickness="0,0,0,1">
+                                                <Grid ColumnDefinitions="30,*" RowDefinitions="Auto,Auto">
+                                                    <TextBlock Classes="mono" FontWeight="Medium" Text="{Binding Code}" VerticalAlignment="Top" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" LetterSpacing="0.6" />
+                                                    <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Description}" FontSize="12" TextWrapping="Wrap"
+                                                               Opacity="0.82" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Classes="sec">
+                                    <TextBlock Text="PLAYBACK SPEED" />
+                                </Border>
+                                <WrapPanel>
+                                    <ItemsControl Classes="opts" ItemsSource="{Binding Speeds}" Margin="0,0,12,6" />
+                                    <Button Content="{Binding PauseText}" Classes.on="{Binding Paused}" Command="{Binding TogglePauseCommand}" Margin="0,0,-1,6" />
+                                    <Button Content="RESET" Command="{Binding ResetCommand}" Margin="0,0,0,6" ToolTip.Tip="Rebuild the history and start again" />
+                                </WrapPanel>
+
+                                <Border Classes="sec">
+                                    <TextBlock Text="HISTORICAL PLAYBACK" />
+                                </Border>
+                                <Slider Minimum="{Binding ReplayMin}" Maximum="{Binding ReplayMax}" Value="{Binding ReplayValue}" />
+                                <TextBlock Classes="mono" FontSize="11" Text="{Binding ReplayText}" Margin="0,0,0,8" />
+                                <WrapPanel>
+                                    <Button Content="BACK 5 MIN" Command="{Binding StepBackCommand}" Margin="0,0,-1,6" />
+                                    <Button Content="FORWARD 5 MIN" Command="{Binding StepForwardCommand}" Margin="0,0,10,6" />
+                                    <Button Content="GO LIVE" Classes.on="{Binding !IsReplay}" Command="{Binding GoLiveCommand}" Margin="0,0,0,6" />
+                                </WrapPanel>
+                                <TextBlock Classes="lbl" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Text="DURING REPLAY THE DIAGRAMS, ALARMS AND TRENDS SHOW THE RECORDED STATE. THE SIMULATION HOLDS UNTIL GO LIVE." />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ======================================================== messages and drag ghost -->
+            <Border Grid.Row="2" IsVisible="{Binding ToastVisible}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,12,54"
+                    Background="{x:Static r:Pal.Ink}" Padding="14,6" IsHitTestVisible="False">
+                <TextBlock Classes="mono" FontSize="11" Text="{Binding ToastText}" Foreground="{x:Static r:Pal.Ivory}" TextWrapping="Wrap" />
+            </Border>
+
+            <Canvas Grid.RowSpan="3" IsHitTestVisible="False" IsVisible="{Binding IsDragging}">
+                <Border Canvas.Left="{Binding DragLeft}" Canvas.Top="{Binding DragTop}" Background="{x:Static r:Pal.Ivory}"
+                        BorderBrush="{x:Static r:Pal.Ink}" BorderThickness="1" Padding="8,3">
+                    <TextBlock Classes="mono" FontSize="11" Text="{Binding DragText}" />
+                </Border>
+            </Canvas>
+        </Grid>
+    </Grid>
+</UserControl>
