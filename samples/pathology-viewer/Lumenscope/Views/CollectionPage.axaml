@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lumenscope.ViewModels"
+             xmlns:c="using:Lumenscope.Controls"
+             x:Class="Lumenscope.Views.CollectionPage"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <!-- Narrow: the detail sheet sits above the cabinet. Wide: it docks on the right. -->
+        <Style Selector="Border#Detail">
+            <Setter Property="DockPanel.Dock" Value="Top" />
+            <Setter Property="Margin" Value="0,0,0,18" />
+        </Style>
+        <Style Selector="Border#Detail[(c|Breakpoints.Wide)=True]">
+            <Setter Property="DockPanel.Dock" Value="Right" />
+            <Setter Property="Width" Value="400" />
+            <Setter Property="Margin" Value="24,0,0,0" />
+        </Style>
+        <Style Selector="StackPanel#Page">
+            <Setter Property="Margin" Value="14,18,14,28" />
+        </Style>
+        <Style Selector="StackPanel#Page[(c|Breakpoints.Mid)=True]">
+            <Setter Property="Margin" Value="32,28,32,36" />
+        </Style>
+        <Style Selector="Button.slide">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.slide:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource MauveBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Name="Page" MaxWidth="1500">
+            <TextBlock Classes="eyebrow" Text="TEACHING COLLECTION · SEVEN SECTIONS" />
+            <TextBlock Classes="display" Text="The slide cabinet" Margin="0,6,0,4" TextWrapping="Wrap" />
+            <TextBlock Classes="serifbody muted" MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,0,22"
+                       Text="Seven glass slides, each a tissue grown from code rather than cut from a patient. Pick one to read its label, then put it on the stage. Everything you see is an illustrative, non-clinical simulation." />
+
+            <DockPanel Name="Body">
+                <Border Name="Detail" Classes="sheet" Padding="20" VerticalAlignment="Top" BoxShadow="{StaticResource SheetShadow}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="eyebrow" Text="ON THE LABEL" />
+                        <c:SlideView Specimen="{Binding SelectedSpecimen.Specimen}" IsSelected="True" HorizontalAlignment="Left" MaxWidth="360" />
+                        <TextBlock Classes="h1" Text="{Binding SelectedSpecimen.Name}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="mono muted" Text="{Binding SelectedSpecimen.Accession}" />
+                            <TextBlock Classes="serifbody muted" FontStyle="Italic" Text="{Binding SelectedSpecimen.Latin}" />
+                        </StackPanel>
+                        <TextBlock Classes="hand" Text="{Binding SelectedSpecimen.Note}" TextWrapping="Wrap" />
+                        <TextBlock Classes="serifbody" Text="{Binding SelectedSpecimen.Description}" />
+                        <Border Classes="rule" Margin="0,4" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Classes="accent" Command="{Binding OpenSpecimenCommand}" CommandParameter="{Binding SelectedSpecimen}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Glyph Kind="microscope" Foreground="White" Width="16" Height="16" />
+                                    <TextBlock Text="Place on the stage" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="line" Click="OnTourClick">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <c:Glyph Kind="tour" Width="16" Height="16" />
+                                    <TextBlock Text="Guided tour" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <ItemsControl Name="Cabinet" ItemsSource="{Binding Specimens}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SpecimenItem">
+                            <Button Classes="slide" Width="300" MaxWidth="{Binding $parent[ItemsControl].Bounds.Width}"
+                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).PreviewCommand}" CommandParameter="{Binding}"
+                                    DoubleTapped="OnSlideDoubleTapped">
+                                <StackPanel Spacing="8">
+                                    <c:SlideView Specimen="{Binding Specimen}" IsSelected="{Binding IsSelected}" />
+                                    <Grid ColumnDefinitions="*,Auto" Margin="2,0">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="{Binding Name}" />
+                                            <TextBlock Classes="mono muted" Text="{Binding Accession}" FontSize="10.5" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="hand" Text="{Binding Latin}" FontSize="15" VerticalAlignment="Top" />
+                                    </Grid>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+            </DockPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

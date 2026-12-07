@@ -1,0 +1,235 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lumenscope.ViewModels"
+             xmlns:m="using:Lumenscope.Models"
+             xmlns:c="using:Lumenscope.Controls"
+             x:Class="Lumenscope.Views.ReportPage"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <!-- Narrow: settings above the page. Wide: settings in a column beside it. -->
+        <Style Selector="DockPanel#Body">
+            <Setter Property="Margin" Value="10,14,10,28" />
+        </Style>
+        <Style Selector="DockPanel#Body[(c|Breakpoints.Wide)=True]">
+            <Setter Property="Margin" Value="28,24,28,40" />
+        </Style>
+        <Style Selector="Border#Settings">
+            <Setter Property="DockPanel.Dock" Value="Top" />
+            <Setter Property="Margin" Value="0,0,0,16" />
+        </Style>
+        <Style Selector="Border#Settings[(c|Breakpoints.Wide)=True]">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+            <Setter Property="Width" Value="330" />
+            <Setter Property="Margin" Value="0,0,26,0" />
+        </Style>
+        <Style Selector="Border#ReportSheet">
+            <Setter Property="Padding" Value="20,24" />
+        </Style>
+        <Style Selector="Border#ReportSheet[(c|Breakpoints.Mid)=True]">
+            <Setter Property="Padding" Value="56,52" />
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+            <Setter Property="Margin" Value="0,10,0,2" />
+        </Style>
+        <Style Selector="TextBlock.cap">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="18" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <DockPanel Name="Body" MaxWidth="1400">
+            <!-- Composition settings -->
+            <Border Name="Settings" Classes="sheet" Padding="18" VerticalAlignment="Top" BoxShadow="{StaticResource FloatShadow}">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="eyebrow" Text="REPORT PREVIEW" />
+                    <TextBlock Classes="h2" Text="Compose the page" />
+                    <TextBlock Classes="label" Text="Title" />
+                    <TextBox Text="{Binding Report.Title}" />
+                    <TextBlock Classes="label" Text="Observer" />
+                    <TextBox Text="{Binding Report.Author}" />
+                    <TextBlock Classes="label" Text="Summary" />
+                    <TextBox Text="{Binding Report.Summary}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="84" />
+
+                    <Border Classes="rule" Margin="0,4" />
+                    <TextBlock Classes="label" Text="Sections" />
+                    <WrapPanel ItemSpacing="14" LineSpacing="2">
+                        <CheckBox Content="Specimen label" IsChecked="{Binding Report.IncludeSpecimen}" />
+                        <CheckBox Content="Figures" IsChecked="{Binding Report.IncludeFigures}" />
+                        <CheckBox Content="Measurements" IsChecked="{Binding Report.IncludeMeasurements}" />
+                        <CheckBox Content="Morphometry" IsChecked="{Binding Report.IncludeAnalysis}" />
+                        <CheckBox Content="Figure notes" IsChecked="{Binding Report.IncludeNotes}" />
+                        <CheckBox Content="Two-column figures" IsChecked="{Binding Report.TwoColumnFigures}" />
+                    </WrapPanel>
+
+                    <Border Classes="rule" Margin="0,4" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="label" Text="Figure order" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="ghost" Padding="8,4" Command="{Binding Report.IncludeAllCommand}" ToolTip.Tip="Put every journal entry for this slide in the report">
+                            <StackPanel Orientation="Horizontal" Spacing="5"><c:Glyph Kind="plus" Width="13" Height="13" /><TextBlock Text="All entries" FontSize="12" VerticalAlignment="Center" /></StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock Classes="body muted small" IsVisible="{Binding !Report.HasFigures}" TextWrapping="Wrap"
+                               Text="No figures yet. Add regions or captures from the Journal tab at the microscope." />
+                    <ItemsControl ItemsSource="{Binding Report.Figures}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:JournalEntry">
+                                <Border Background="{StaticResource ParchmentBrush}" CornerRadius="6" Padding="6">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Width="54" Height="38" CornerRadius="3" ClipToBounds="True" Background="{StaticResource MauveBrush}">
+                                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
+                                            <TextBlock FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                                                <Run Text="Fig. " /><Run Text="{Binding FigureNumber}" /><Run Text=" " /><Run Text="{Binding Title}" FontWeight="Normal" />
+                                            </TextBlock>
+                                            <TextBlock Classes="mono muted" FontSize="10" Text="{Binding Magnification}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Classes="ghost icon" Padding="4" ToolTip.Tip="Move up"
+                                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).Report.MoveUpCommand}" CommandParameter="{Binding}">
+                                                <c:Glyph Kind="up" Width="14" Height="14" />
+                                            </Button>
+                                            <Button Classes="ghost icon" Padding="4" ToolTip.Tip="Move down"
+                                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).Report.MoveDownCommand}" CommandParameter="{Binding}">
+                                                <c:Glyph Kind="down" Width="14" Height="14" />
+                                            </Button>
+                                            <Button Classes="ghost icon" Padding="4" ToolTip.Tip="Leave out of the report"
+                                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).Report.ExcludeCommand}" CommandParameter="{Binding}">
+                                                <c:Glyph Kind="close" Width="14" Height="14" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border Classes="rule" Margin="0,4" />
+                    <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OnExportClick">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:Glyph Kind="download" Foreground="White" Width="16" Height="16" />
+                            <TextBlock Text="Save the page as an image" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Name="ExportStatus" Classes="body muted small" TextWrapping="Wrap" IsVisible="False" />
+                </StackPanel>
+            </Border>
+
+            <!-- The printable page -->
+            <Panel Name="PageHost">
+                <Border Name="ReportSheet" Background="#FFFDF8" MaxWidth="860" HorizontalAlignment="Center" VerticalAlignment="Top"
+                        BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" BoxShadow="{StaticResource SheetShadow}">
+                    <StackPanel Spacing="14">
+                        <!-- Masthead -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="eyebrow" Text="LUMENSCOPE · BENCH JOURNAL" />
+                            <TextBlock Grid.Column="1" Classes="mono muted" FontSize="10.5" Text="{Binding Report.Date}" />
+                        </Grid>
+                        <Border Height="2" Background="{StaticResource PlumBrush}" />
+                        <TextBlock Classes="display" Text="{Binding Report.Title}" TextWrapping="Wrap" />
+                        <TextBlock FontFamily="{StaticResource SerifFont}" FontStyle="Italic" FontSize="14" Foreground="{StaticResource PlumSoftBrush}">
+                            <Run Text="Observed by " /><Run Text="{Binding Report.Author}" />
+                        </TextBlock>
+                        <TextBlock Classes="serifbody" FontSize="15" LineHeight="23" Text="{Binding Report.Summary}" />
+                        <Border Classes="rule" />
+
+                        <!-- Specimen -->
+                        <StackPanel Spacing="8" IsVisible="{Binding Report.IncludeSpecimen}">
+                            <TextBlock Classes="section" Text="Specimen" />
+                            <WrapPanel ItemSpacing="20" LineSpacing="10">
+                                <c:SlideView Specimen="{Binding Report.Specimen}" IsSelected="False" Width="280" MaxWidth="{Binding $parent[WrapPanel].Bounds.Width}" />
+                                <StackPanel Spacing="4" MaxWidth="400">
+                                    <TextBlock Classes="h2" Text="{Binding Report.Specimen.Name}" />
+                                    <TextBlock Classes="serifbody muted" FontStyle="Italic" Text="{Binding Report.Specimen.Latin}" />
+                                    <TextBlock Classes="mono muted" FontSize="11">
+                                        <Run Text="{Binding Report.Specimen.Accession}" /><Run Text=" · block " /><Run Text="{Binding Report.Specimen.Block}" />
+                                    </TextBlock>
+                                    <TextBlock Classes="cap" Text="{Binding Report.Specimen.Description}" Margin="0,4,0,0" />
+                                    <TextBlock Classes="hand" Text="{Binding Report.Specimen.Note}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <!-- Figures -->
+                        <StackPanel Spacing="8" IsVisible="{Binding Report.IncludeFigures}">
+                            <TextBlock Classes="section" Text="Figures" />
+                            <TextBlock Classes="cap muted" IsVisible="{Binding !Report.HasFigures}" Text="No figures are included." />
+                            <ItemsControl Name="FigureList" ItemsSource="{Binding Report.Figures}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Columns="{Binding Report.FigureColumns}" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:JournalEntry">
+                                        <StackPanel Margin="0,0,14,16" Spacing="6">
+                                            <Border CornerRadius="2" ClipToBounds="True" Background="{StaticResource MauveBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1">
+                                                <Viewbox Stretch="Uniform">
+                                                    <Image Source="{Binding Thumbnail}" Width="320" Height="220" Stretch="UniformToFill" />
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Classes="cap">
+                                                <Run Text="Figure " FontWeight="SemiBold" /><Run Text="{Binding FigureNumber}" FontWeight="SemiBold" /><Run Text=". " FontWeight="SemiBold" /><Run Text="{Binding Title}" />
+                                            </TextBlock>
+                                            <TextBlock Classes="mono muted" FontSize="10" TextWrapping="Wrap">
+                                                <Run Text="{Binding Magnification}" /><Run Text=" · " /><Run Text="{Binding StainLabel}" /><Run Text=" · " /><Run Text="{Binding Coordinates}" />
+                                            </TextBlock>
+                                            <TextBlock Classes="cap muted" FontSize="12.5" Text="{Binding Notes}"
+                                                       IsVisible="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).Report.IncludeNotes}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Measurements -->
+                        <StackPanel Spacing="6" IsVisible="{Binding Report.IncludeMeasurements}">
+                            <TextBlock Classes="section" Text="Measurements" />
+                            <TextBlock Classes="cap muted" IsVisible="{Binding !Report.HasMeasurements}" Text="No annotations on this slide." />
+                            <ItemsControl ItemsSource="{Binding Scope.SpecimenAnnotations}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:Annotation">
+                                        <Border BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Ellipse Width="9" Height="9" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                <TextBlock Grid.Column="1" Classes="cap" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                                                    <Run Text="{Binding Label}" /><Run Text="  " /><Run Text="{Binding KindLabel}" Foreground="{StaticResource PlumSoftBrush}" FontStyle="Italic" />
+                                                </TextBlock>
+                                                <TextBlock Grid.Column="2" Classes="mono" FontSize="11.5" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Measurement}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Morphometry -->
+                        <StackPanel Spacing="6" IsVisible="{Binding Report.IncludeAnalysis}">
+                            <TextBlock Classes="section" Text="Morphometry" />
+                            <TextBlock Classes="cap" Text="{Binding Report.AnalysisText}" />
+                            <TextBlock Classes="cap muted" FontSize="12" FontStyle="Italic"
+                                       Text="Descriptive counts from simulated tissue. Nothing on this page classifies, grades or diagnoses." />
+                        </StackPanel>
+
+                        <!-- Colophon -->
+                        <Border Classes="rule" Margin="0,10,0,0" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="body muted small" TextWrapping="Wrap" Margin="0,0,12,0"
+                                       Text="Illustrative, non-clinical simulation. Every specimen is generated procedurally on this device." />
+                            <TextBlock Grid.Column="1" Classes="mono muted" FontSize="10.5" Text="p. 1" VerticalAlignment="Top" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Panel>
+        </DockPanel>
+    </ScrollViewer>
+</UserControl>

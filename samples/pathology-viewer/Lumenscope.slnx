@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Lumenscope.Browser/Lumenscope.Browser.csproj" />
+  <Project Path="Lumenscope.Desktop/Lumenscope.Desktop.csproj" />
+  <Project Path="Lumenscope/Lumenscope.csproj" />
+</Solution>

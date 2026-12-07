@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Lumenscope](samples/pathology-viewer/)
+
+A digital pathology atlas in parchment, plum, mauve and rose gold, working on seven procedurally generated tissue sections: inertial pan, zoom and rotation with 2–40× objectives, a navigator, a stain lab with H&E, trichrome, PAS and IHC-inspired stains, a focus knob, annotations measured in micrometres, a bench journal, split and four-pane stain comparison, nuclear morphometry with a heatmap and charts, a full-screen mode with an edge palette, guided tours and a printable report. An illustrative simulation, not for clinical use.
+
+[![Lumenscope](samples/pathology-viewer/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/pathology-viewer/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/pathology-viewer/)** · [Prompt and source](samples/pathology-viewer/)
+
 ### [Kōrin Optical Lab](samples/korin-optical-lab/)
 
 A synthetic optometry workstation for 16 fictional patients, with linked retinal viewers, visual-field simulation, OCT scans, a rotary phoropter, slit-lamp imaging and illustrated examination reports.
