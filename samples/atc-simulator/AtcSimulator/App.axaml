@@ -1,0 +1,121 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AtcSimulator.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <FontFamily x:Key="MonoFont">avares://AtcSimulator/Assets/Fonts#IBM Plex Mono</FontFamily>
+        <FontFamily x:Key="UiFont">avares://AtcSimulator/Assets/Fonts#Barlow Condensed</FontFamily>
+        <FontFamily x:Key="HandFont">avares://AtcSimulator/Assets/Fonts#Patrick Hand</FontFamily>
+
+        <SolidColorBrush x:Key="DeskBrush" Color="#1B2023" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#272C31" />
+        <SolidColorBrush x:Key="PanelHeadBrush" Color="#2F353B" />
+        <SolidColorBrush x:Key="WellBrush" Color="#20252A" />
+        <SolidColorBrush x:Key="DividerBrush" Color="#434C54" />
+        <SolidColorBrush x:Key="IvoryBrush" Color="#EDE6D3" />
+        <SolidColorBrush x:Key="IvoryDimBrush" Color="#A8A493" />
+        <SolidColorBrush x:Key="MintBrush" Color="#B9F2D4" />
+        <SolidColorBrush x:Key="SlateBrush" Color="#8894A0" />
+        <SolidColorBrush x:Key="PaperBrush" Color="#EBE2C8" />
+        <SolidColorBrush x:Key="PaperLineBrush" Color="#B9AF92" />
+        <SolidColorBrush x:Key="InkBrush" Color="#23272B" />
+        <SolidColorBrush x:Key="InkDimBrush" Color="#5C5F5E" />
+        <SolidColorBrush x:Key="PenBlueBrush" Color="#234684" />
+
+        <!-- Square, hairline-bordered button used throughout the workstation. -->
+        <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+            <Setter Property="Background" Value="#2C3238" />
+            <Setter Property="Foreground" Value="{StaticResource IvoryBrush}" />
+            <Setter Property="BorderBrush" Value="#4D565F" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="#3A424A" />
+                <Setter Property="BorderBrush" Value="#8894A0" />
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="#454E57" />
+            </Style>
+            <Style Selector="^.active /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="#31443C" />
+                <Setter Property="BorderBrush" Value="#8FC4AA" />
+                <Setter Property="Foreground" Value="{StaticResource MintBrush}" />
+            </Style>
+            <Style Selector="^.flat /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style Selector="^.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="#333A41" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.4" />
+            </Style>
+        </ControlTheme>
+
+        <!-- On/off switch for layers and overlays: dim when off, mint when on. -->
+        <ControlTheme x:Key="{x:Type ToggleButton}" TargetType="ToggleButton">
+            <Setter Property="Background" Value="#262B30" />
+            <Setter Property="Foreground" Value="{StaticResource SlateBrush}" />
+            <Setter Property="BorderBrush" Value="#434C54" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="BorderBrush" Value="#8894A0" />
+            </Style>
+            <Style Selector="^:checked /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="#31443C" />
+                <Setter Property="BorderBrush" Value="#8FC4AA" />
+                <Setter Property="Foreground" Value="{StaticResource MintBrush}" />
+            </Style>
+        </ControlTheme>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+    </Application.Styles>
+</Application>

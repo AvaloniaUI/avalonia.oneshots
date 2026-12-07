@@ -1,0 +1,800 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AtcSimulator.ViewModels"
+             xmlns:ctl="using:AtcSimulator.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="AtcSimulator.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource UiFont}"
+             FontSize="13"
+             Foreground="{StaticResource IvoryBrush}"
+             Background="{StaticResource DeskBrush}">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="ChoiceTemplate" x:DataType="vm:ChoiceViewModel">
+            <Button Content="{Binding Label}" Classes.active="{Binding IsActive}" Command="{Binding PickCommand}" Margin="0,0,-1,0" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="FieldTemplate" x:DataType="vm:FieldViewModel">
+            <Grid ColumnDefinitions="84,*" Margin="0,1">
+                <TextBlock Classes="lbl" Text="{Binding Label}" />
+                <TextBlock Grid.Column="1" Classes="val" Text="{Binding Value}" TextWrapping="Wrap" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- A flight progress strip: ivory paper, printed data in mono, controller notes in pen. -->
+        <DataTemplate x:Key="StripTemplate" x:DataType="vm:FlightStripViewModel">
+            <Border Classes="strip" Classes.sel="{Binding IsSelected}" Classes.done="{Binding IsDone}"
+                    PointerPressed="Strip_PointerPressed" PointerMoved="Strip_PointerMoved"
+                    PointerReleased="Strip_PointerReleased" PointerCaptureLost="Strip_PointerCaptureLost">
+                <Grid ColumnDefinitions="12,80,*,44,48" Height="42">
+                    <Border Classes="grip" Background="{Binding MarkerBrush}" ToolTip.Tip="Drag to move this strip" />
+                    <StackPanel Grid.Column="1" Margin="6,3,2,0">
+                        <TextBlock Text="{Binding Callsign}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource InkBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="{Binding TypeText}" FontFamily="{StaticResource MonoFont}" FontSize="9.5" Foreground="{StaticResource InkBrush}" />
+                            <TextBlock Text="{Binding Squawk}" FontFamily="{StaticResource MonoFont}" FontSize="9.5" Foreground="{StaticResource InkDimBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Border Grid.Column="2" BorderBrush="{StaticResource PaperLineBrush}" BorderThickness="1,0,1,0" Padding="5,3,3,0">
+                        <Panel>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{Binding Dep}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Medium" Foreground="{StaticResource InkBrush}" />
+                                    <TextBlock Text="&gt;" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{StaticResource InkDimBrush}" />
+                                    <TextBlock Text="{Binding Arr}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Medium" Foreground="{StaticResource InkBrush}" />
+                                    <Border Background="{Binding MarkerBrush}" Padding="3,0" Margin="3,1,0,1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Status}" FontFamily="{StaticResource MonoFont}" FontSize="8.5" FontWeight="SemiBold" Foreground="#F4EEDC" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding RouteText}" FontFamily="{StaticResource MonoFont}" FontSize="9" Foreground="{StaticResource InkDimBrush}"
+                                           TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Note}" FontFamily="{StaticResource HandFont}" FontSize="15" Foreground="{StaticResource PenBlueBrush}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,-1" IsHitTestVisible="False">
+                                <TextBlock.RenderTransform>
+                                    <RotateTransform Angle="-5" />
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Panel>
+                    </Border>
+                    <Panel Grid.Column="3">
+                        <TextBlock Text="{Binding Level}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="Medium"
+                                   Foreground="{StaticResource InkBrush}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+                        <TextBlock Text="{Binding Cleared}" FontFamily="{StaticResource HandFont}" FontSize="15" Foreground="{StaticResource PenBlueBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-1">
+                            <TextBlock.RenderTransform>
+                                <RotateTransform Angle="-4" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                    </Panel>
+                    <Border Grid.Column="4" BorderBrush="{StaticResource PaperLineBrush}" BorderThickness="1,0,0,0">
+                        <StackPanel Margin="0,4,0,0">
+                            <TextBlock Text="{Binding Fix}" FontFamily="{StaticResource MonoFont}" FontSize="9.5" Foreground="{StaticResource InkBrush}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Eta}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="Medium"
+                                       Foreground="{StaticResource InkBrush}" HorizontalAlignment="Center" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Panel x:Name="Root" Container.Name="root" Container.Sizing="Width">
+        <Panel.Styles>
+            <Style Selector="TextBlock.mono">
+                <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            </Style>
+            <Style Selector="TextBlock.lbl">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{StaticResource IvoryDimBrush}" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+            <Style Selector="TextBlock.val">
+                <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+                <Setter Property="FontSize" Value="11" />
+            </Style>
+            <Style Selector="TextBlock.h">
+                <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+                <Setter Property="FontSize" Value="10" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Foreground" Value="{StaticResource SlateBrush}" />
+            </Style>
+            <Style Selector="Border.sec">
+                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                <Setter Property="Padding" Value="0,0,0,3" />
+                <Setter Property="Margin" Value="0,12,0,5" />
+            </Style>
+            <Style Selector="Border.bar">
+                <Setter Property="Background" Value="{StaticResource PanelHeadBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            </Style>
+            <Style Selector="ItemsControl.choices">
+                <Setter Property="ItemTemplate" Value="{StaticResource ChoiceTemplate}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter>
+            </Style>
+            <Style Selector="ItemsControl.tabs">
+                <Setter Property="ItemTemplate" Value="{StaticResource ChoiceTemplate}" />
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </Setter>
+            </Style>
+            <Style Selector="ItemsControl.tabs Button">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="MinHeight" Value="26" />
+            </Style>
+            <Style Selector="ItemsControl.fields">
+                <Setter Property="ItemTemplate" Value="{StaticResource FieldTemplate}" />
+            </Style>
+            <Style Selector="WrapPanel.top > :is(Control)">
+                <Setter Property="Margin" Value="0,3,14,3" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!-- Strips -->
+            <Style Selector="Border.strip">
+                <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+                <Setter Property="BorderBrush" Value="#1B2023" />
+                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                <Setter Property="Cursor" Value="Hand" />
+            </Style>
+            <Style Selector="Border.strip.sel">
+                <Setter Property="Background" Value="#FBF5E2" />
+                <Setter Property="BorderBrush" Value="{StaticResource MintBrush}" />
+                <Setter Property="BorderThickness" Value="0,0,0,2" />
+            </Style>
+            <Style Selector="Border.strip.done">
+                <Setter Property="Opacity" Value="0.66" />
+            </Style>
+            <Style Selector="Border.grip">
+                <Setter Property="Cursor" Value="SizeAll" />
+            </Style>
+            <Style Selector="Border.bayhead">
+                <Setter Property="Background" Value="{StaticResource WellBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+                <Setter Property="BorderThickness" Value="0,1,0,1" />
+                <Setter Property="Padding" Value="8,3" />
+            </Style>
+            <Style Selector="ItemsControl.bay">
+                <Setter Property="ItemTemplate" Value="{StaticResource StripTemplate}" />
+                <Setter Property="MinHeight" Value="12" />
+            </Style>
+
+            <!-- Narrow first: side panels and the analysis panel are sheets above the playback bar. -->
+            <Style Selector="Border.side">
+                <Setter Property="DockPanel.Dock" Value="Bottom" />
+                <Setter Property="Height" Value="300" />
+                <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+            </Style>
+            <Style Selector="Border.analysis">
+                <Setter Property="IsVisible" Value="False" />
+                <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+            </Style>
+            <Style Selector="Border.analysis.open">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="TextBlock.wideonly">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+
+            <ContainerQuery Name="root" Query="min-width:1000">
+                <Style Selector="Border.side.left">
+                    <Setter Property="DockPanel.Dock" Value="Left" />
+                    <Setter Property="Width" Value="288" />
+                    <Setter Property="Height" Value="NaN" />
+                    <Setter Property="BorderThickness" Value="0,0,1,0" />
+                </Style>
+                <Style Selector="Border.side.right">
+                    <Setter Property="DockPanel.Dock" Value="Right" />
+                    <Setter Property="Width" Value="308" />
+                    <Setter Property="Height" Value="NaN" />
+                    <Setter Property="BorderThickness" Value="1,0,0,0" />
+                </Style>
+                <Style Selector="Border.analysis">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="TextBlock.wideonly">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </ContainerQuery>
+        </Panel.Styles>
+
+        <DockPanel>
+            <!-- ───────────── top bar ───────────── -->
+            <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" Padding="10,2,0,2">
+                <WrapPanel Classes="top">
+                    <StackPanel>
+                        <TextBlock Classes="mono" Text="VALMERE ACC · EN-ROUTE WORKSTATION" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Text="ILLUSTRATIVE SIMULATION · NOT FOR OPERATIONAL USE" FontSize="11.5"
+                                   Foreground="{StaticResource IvoryDimBrush}" />
+                    </StackPanel>
+                    <Button Command="{Binding ToggleScenarioMenuCommand}" Classes.active="{Binding IsScenarioMenuOpen}"
+                            ToolTip.Tip="Choose a demonstration scenario">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="SCENARIO" Foreground="{StaticResource SlateBrush}" />
+                            <TextBlock Text="{Binding ScenarioName}" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="mono" Text="{Binding ClockText}" FontSize="17" FontWeight="Medium" VerticalAlignment="Center" />
+                        <TextBlock Text="SIM" Foreground="{StaticResource SlateBrush}" VerticalAlignment="Bottom" Margin="0,0,0,3" FontSize="11" />
+                    </StackPanel>
+                    <ItemsControl Classes="choices" ItemsSource="{Binding Speeds}" ToolTip.Tip="Simulation speed" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{Binding PauseText}" Command="{Binding TogglePauseCommand}" Classes.active="{Binding IsPaused}"
+                                MinWidth="62" Margin="0,0,-1,0" />
+                        <Button Content="RESET" Command="{Binding ResetCommand}" ToolTip.Tip="Restart the current scenario" />
+                    </StackPanel>
+                    <ItemsControl Classes="choices" ItemsSource="{Binding Modes}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="FLIGHT" Command="{Binding ToggleLeftCommand}" Classes.active="{Binding IsLeftOpen}" Margin="0,0,-1,0"
+                                ToolTip.Tip="Flight information, display and weather panel" />
+                        <Button Content="STRIPS" Command="{Binding ToggleStripsCommand}" Classes.active="{Binding IsStripsOpen}" Margin="0,0,-1,0"
+                                ToolTip.Tip="Flight progress strip board" />
+                        <Button Content="ANALYSIS" Command="{Binding ToggleAnalysisCommand}" Classes.active="{Binding IsAnalysisOpen}"
+                                ToolTip.Tip="Airspace analysis panel" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Classes="mono" Text="{Binding TrafficText}" FontSize="11" VerticalAlignment="Center" />
+                        <TextBlock Classes="mono" Text="{Binding AlertText}" Foreground="{Binding AlertBrush}" FontSize="11" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </WrapPanel>
+            </Border>
+
+            <!-- ───────────── playback bar ───────────── -->
+            <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" Padding="8,3">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <Button Content="LIVE" Command="{Binding GoLiveCommand}" Classes.active="{Binding IsLive}"
+                            ToolTip.Tip="Return to the live picture" />
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding PlaybackText}" FontSize="11" VerticalAlignment="Center"
+                               Margin="10,0,6,0" MinWidth="92" />
+                    <ctl:ScrubBar Grid.Column="2" Minimum="{Binding PlaybackMin}" Maximum="{Binding PlaybackMax}"
+                                  Value="{Binding PlaybackValue}" VerticalAlignment="Center"
+                                  ToolTip.Tip="Drag to replay recorded traffic" />
+                    <TextBlock Grid.Column="3" Classes="mono wideonly" Text="{Binding HistoryText}" FontSize="10.5"
+                               Foreground="{StaticResource IvoryDimBrush}" VerticalAlignment="Center" Margin="8,0,2,0" />
+                </Grid>
+            </Border>
+
+            <!-- ───────────── left panel: flight / display / weather ───────────── -->
+            <Border Classes="side left" IsVisible="{Binding IsLeftOpen}">
+                <DockPanel>
+                    <ItemsControl DockPanel.Dock="Top" Classes="tabs" ItemsSource="{Binding LeftTabs}" Margin="0,0,1,0" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <Panel Margin="10,2,12,14">
+                            <!-- FLIGHT -->
+                            <StackPanel IsVisible="{Binding IsFlightTab}">
+                                <StackPanel IsVisible="{Binding !HasSelection}" Margin="0,12,0,0">
+                                    <TextBlock Classes="h" Text="NO AIRCRAFT SELECTED" />
+                                    <TextBlock Text="Select a target on the radar, a flight strip or an event to see its route, state, aircraft data and history."
+                                               TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{StaticResource IvoryDimBrush}" />
+                                    <Border Classes="sec">
+                                        <TextBlock Classes="h" Text="ACTIVE SCENARIO" />
+                                    </Border>
+                                    <TextBlock Classes="mono" Text="{Binding ScenarioName}" FontSize="11.5" FontWeight="Medium" />
+                                    <TextBlock Text="{Binding ScenarioBlurb}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                               Foreground="{StaticResource IvoryDimBrush}" />
+                                    <TextBlock Text="All airports, callsigns, aircraft types, airways and weather are fictional and generated locally."
+                                               TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{StaticResource IvoryDimBrush}" />
+                                </StackPanel>
+
+                                <StackPanel IsVisible="{Binding HasSelection}">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                                        <TextBlock Classes="mono" Text="{Binding SelCallsign}" FontSize="21" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding SelStatus}" Foreground="{Binding SelStatusBrush}"
+                                                   FontSize="10.5" FontWeight="Medium" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding SelOperator}" Foreground="{StaticResource IvoryDimBrush}" TextTrimming="CharacterEllipsis" />
+
+                                    <Grid ColumnDefinitions="*,Auto,*" Margin="0,10,0,0">
+                                        <StackPanel>
+                                            <TextBlock Classes="lbl" Text="DEPARTURE" FontSize="11" />
+                                            <TextBlock Classes="mono" Text="{Binding SelDepCode}" FontSize="17" FontWeight="Medium" />
+                                            <TextBlock Text="{Binding SelDepName}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="&gt;" FontSize="15" Foreground="{StaticResource SlateBrush}"
+                                                   VerticalAlignment="Center" Margin="6,6,6,0" />
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Classes="lbl" Text="ARRIVAL" FontSize="11" HorizontalAlignment="Right" />
+                                            <TextBlock Classes="mono" Text="{Binding SelArrCode}" FontSize="17" FontWeight="Medium" HorizontalAlignment="Right" />
+                                            <TextBlock Text="{Binding SelArrName}" FontSize="12" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ctl:ScrubBar IsReadOnly="True" Value="{Binding SelProgress, Mode=OneWay}" Margin="-4,6,-4,2" />
+                                    <TextBlock Classes="mono" Text="{Binding SelProgressText}" FontSize="10" Foreground="{StaticResource IvoryDimBrush}" />
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                                        <Button Content="{Binding PinText}" Command="{Binding TogglePinCommand}" MinWidth="58" Margin="0,0,-1,0"
+                                                ToolTip.Tip="Keep this aircraft in the monitor stack on the radar" />
+                                        <Button Content="CENTRE" Command="{Binding CentreSelectedCommand}" Margin="0,0,-1,0" />
+                                        <Button Content="DESELECT" Command="{Binding ClearSelectionCommand}" />
+                                    </StackPanel>
+
+                                    <Border Classes="sec">
+                                        <TextBlock Classes="h" Text="FLIGHT STATE" />
+                                    </Border>
+                                    <ItemsControl Classes="fields" ItemsSource="{Binding StateFields}" />
+
+                                    <Border Classes="sec">
+                                        <TextBlock Classes="h" Text="PLANNED ROUTE" />
+                                    </Border>
+                                    <TextBlock Classes="mono" Text="{Binding SelRoute}" FontSize="10.5" TextWrapping="Wrap" />
+
+                                    <Border Classes="sec">
+                                        <TextBlock Classes="h" Text="ALTITUDE HISTORY · FL" />
+                                    </Border>
+                                    <charts:CartesianChart Height="112" IsAnimationEnabled="False" ShowLegend="False"
+                                                           FontFamily="{StaticResource MonoFont}" LabelForeground="#A8A493"
+                                                           IsZoomEnabled="False" IsPanEnabled="False" TrackballMode="Vertical">
+                                        <charts:CartesianChart.HorizontalAxis>
+                                            <charts:CategoryAxis LabelFontSize="9" LabelFitMode="Hide" ShowGridLines="False" ShowTickLines="False"
+                                                                 AxisLineStroke="#59636C" LabelForeground="#A8A493" />
+                                        </charts:CartesianChart.HorizontalAxis>
+                                        <charts:CartesianChart.VerticalAxis>
+                                            <charts:NumericalAxis LabelFormat="N0" LabelFontSize="9" GridLineBrush="#394148" AxisLineStroke="#59636C"
+                                                                  ShowTickLines="False" LabelForeground="#A8A493" />
+                                        </charts:CartesianChart.VerticalAxis>
+                                        <charts:CartesianChart.Series>
+                                            <charts:LineSeries Title="FL" ItemsSource="{Binding AltHistory}" ValuePath="Value" CategoryPath="Label"
+                                                               Stroke="#B9F2D4" StrokeThickness="1.5" IsSelectionEnabled="False" ShowLabels="False" />
+                                        </charts:CartesianChart.Series>
+                                    </charts:CartesianChart>
+
+                                    <Border Classes="sec">
+                                        <TextBlock Classes="h" Text="GROUND SPEED HISTORY · KT" />
+                                    </Border>
+                                    <charts:CartesianChart Height="112" IsAnimationEnabled="False" ShowLegend="False"
+                                                           FontFamily="{StaticResource MonoFont}" LabelForeground="#A8A493"
+                                                           IsZoomEnabled="False" IsPanEnabled="False" TrackballMode="Vertical">
+                                        <charts:CartesianChart.HorizontalAxis>
+                                            <charts:CategoryAxis LabelFontSize="9" LabelFitMode="Hide" ShowGridLines="False" ShowTickLines="False"
+                                                                 AxisLineStroke="#59636C" LabelForeground="#A8A493" />
+                                        </charts:CartesianChart.HorizontalAxis>
+                                        <charts:CartesianChart.VerticalAxis>
+                                            <charts:NumericalAxis LabelFormat="N0" LabelFontSize="9" GridLineBrush="#394148" AxisLineStroke="#59636C"
+                                                                  ShowTickLines="False" LabelForeground="#A8A493" />
+                                        </charts:CartesianChart.VerticalAxis>
+                                        <charts:CartesianChart.Series>
+                                            <charts:AreaSeries Title="KT" ItemsSource="{Binding SpeedHistory}" ValuePath="Value" CategoryPath="Label"
+                                                               Fill="#337FA0B8" Stroke="#7FA0B8" StrokeThickness="1.5" IsSelectionEnabled="False"
+                                                               ShowLabels="False" />
+                                        </charts:CartesianChart.Series>
+                                    </charts:CartesianChart>
+
+                                    <Border Classes="sec">
+                                        <TextBlock Classes="h" Text="AIRCRAFT" />
+                                    </Border>
+                                    <ItemsControl Classes="fields" ItemsSource="{Binding AircraftFields}" />
+
+                                    <Border Classes="sec">
+                                        <TextBlock Classes="h" Text="SIMULATED CONDITIONS AT AIRCRAFT" />
+                                    </Border>
+                                    <ItemsControl Classes="fields" ItemsSource="{Binding WeatherFields}" />
+                                    <TextBlock Classes="lbl" Text="DESTINATION REPORT" Margin="0,6,0,1" />
+                                    <TextBlock Classes="mono" Text="{Binding SelDestReport}" FontSize="10.5" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- DISPLAY -->
+                            <StackPanel IsVisible="{Binding IsDisplayTab}">
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="MAP LAYERS" />
+                                </Border>
+                                <WrapPanel>
+                                    <ToggleButton Content="COAST" IsChecked="{Binding ShowCoast}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="WATER" IsChecked="{Binding ShowWater}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="AIRPORTS" IsChecked="{Binding ShowAirports}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="FIXES" IsChecked="{Binding ShowFixes}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="AIRWAYS" IsChecked="{Binding ShowAirways}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="SECTORS" IsChecked="{Binding ShowSectors}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="TMA" IsChecked="{Binding ShowZones}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="RINGS" IsChecked="{Binding ShowRings}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="LAT/LON" IsChecked="{Binding ShowGrid}" Margin="0,0,-1,-1" />
+                                    <ToggleButton Content="COMPASS" IsChecked="{Binding ShowCompass}" Margin="0,0,-1,-1" />
+                                </WrapPanel>
+
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="RANGE RINGS AND DISTANCE SCALE" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ItemsControl Classes="choices" ItemsSource="{Binding RingSpacings}" />
+                                    <ItemsControl Classes="choices" ItemsSource="{Binding Units}" />
+                                </StackPanel>
+
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="MOVEMENT VECTORS · MINUTES AHEAD" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ToggleButton Content="VECTORS" IsChecked="{Binding ShowVectors}" />
+                                    <ItemsControl Classes="choices" ItemsSource="{Binding VectorTimes}" />
+                                </StackPanel>
+
+                                <Border Classes="sec">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="h" Text="TRAIL LENGTH · POSITIONS" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding TrailDots, StringFormat='{}{0:0}'}" FontSize="10.5" />
+                                    </Grid>
+                                </Border>
+                                <ctl:ScrubBar Minimum="0" Maximum="12" Step="1" TickCount="13" Value="{Binding TrailDots}" Margin="-4,0" />
+
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="DATA BLOCK DENSITY" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ItemsControl Classes="choices" ItemsSource="{Binding Densities}" />
+                                    <Button Content="RESET POSITIONS" Click="ResetLabels_Click"
+                                            ToolTip.Tip="Return manually placed data blocks to automatic placement" />
+                                </StackPanel>
+                                <TextBlock Text="Drag a data block to place it by hand. Double-click it to release it."
+                                           TextWrapping="Wrap" Foreground="{StaticResource IvoryDimBrush}" Margin="0,6,0,0" />
+
+                                <Border Classes="sec">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="h" Text="MAP BRIGHTNESS" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding BrightnessPct, StringFormat='{}{0:0} %'}" FontSize="10.5" />
+                                    </Grid>
+                                </Border>
+                                <ctl:ScrubBar Minimum="30" Maximum="150" Step="5" Value="{Binding BrightnessPct}" Margin="-4,0" />
+
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="RADAR TOOLS" />
+                                </Border>
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource IvoryDimBrush}"
+                                           Text="SEL selects aircraft. RBL measures range and bearing between two points or aircraft. SEC inspects sector and TMA boundaries. PRJ shows projected positions at +2, +5 and +10 minutes. RTE draws every planned route. CLR removes measurements." />
+                            </StackPanel>
+
+                            <!-- WEATHER -->
+                            <StackPanel IsVisible="{Binding IsWeatherTab}">
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="WEATHER OVERLAYS" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton Content="PRECIPITATION" IsChecked="{Binding ShowPrecip}" Margin="0,0,-1,0" />
+                                    <ToggleButton Content="STORM CORES" IsChecked="{Binding ShowStorms}" Margin="0,0,-1,0" />
+                                    <ToggleButton Content="WIND" IsChecked="{Binding ShowWind}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,8,0,0">
+                                    <Border Width="12" Height="8" Background="#4C8A93" VerticalAlignment="Center" />
+                                    <TextBlock Classes="lbl" Text="LIGHT" Margin="0,0,5,0" />
+                                    <Border Width="12" Height="8" Background="#5B8FBF" VerticalAlignment="Center" />
+                                    <TextBlock Classes="lbl" Text="MOD" Margin="0,0,5,0" />
+                                    <Border Width="12" Height="8" Background="#8A8FD2" VerticalAlignment="Center" />
+                                    <TextBlock Classes="lbl" Text="HEAVY" Margin="0,0,5,0" />
+                                    <Border Width="12" Height="8" Background="#D6D2F2" VerticalAlignment="Center" />
+                                    <TextBlock Classes="lbl" Text="CB CORE" />
+                                </StackPanel>
+
+                                <Border Classes="sec">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="h" Text="OVERLAY OPACITY" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding WxOpacityPct, StringFormat='{}{0:0} %'}" FontSize="10.5" />
+                                    </Grid>
+                                </Border>
+                                <ctl:ScrubBar Minimum="0" Maximum="100" Step="5" Value="{Binding WxOpacityPct}" Margin="-4,0" />
+
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="WEATHER TIMELINE · MINUTES FROM NOW" />
+                                </Border>
+                                <ctl:ScrubBar Minimum="-60" Maximum="60" Step="5" Origin="0" TickCount="13" Value="{Binding WxOffsetMin}" Margin="-4,0" />
+                                <Grid ColumnDefinitions="*,*,*">
+                                    <TextBlock Classes="mono" Text="-60" FontSize="9.5" Foreground="{StaticResource IvoryDimBrush}" />
+                                    <TextBlock Grid.Column="1" Classes="mono" Text="NOW" FontSize="9.5" Foreground="{StaticResource IvoryDimBrush}"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Classes="mono" Text="+60" FontSize="9.5" Foreground="{StaticResource IvoryDimBrush}"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                                    <TextBlock Classes="mono" Text="{Binding WxTimeText}" FontSize="10.5" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    <Button Grid.Column="1" Content="NOW" Command="{Binding WxNowCommand}" />
+                                </Grid>
+                                <TextBlock Text="Historical and projected weather is synthetic. Aircraft are always shown at the display time."
+                                           TextWrapping="Wrap" Foreground="{StaticResource IvoryDimBrush}" Margin="0,6,0,0" />
+
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="AIRSPACE SUMMARY AT SELECTED TIME" />
+                                </Border>
+                                <ItemsControl Classes="fields" ItemsSource="{Binding WxSummary}" />
+
+                                <Border Classes="sec">
+                                    <TextBlock Classes="h" Text="VALMERE REPORT · SYNTHETIC" />
+                                </Border>
+                                <TextBlock Classes="mono" Text="{Binding HubReport}" FontSize="10.5" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Panel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- ───────────── right panel: strip board ───────────── -->
+            <Border Classes="side right" IsVisible="{Binding IsStripsOpen}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" Padding="8,4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h" Text="FLIGHT PROGRESS STRIPS" Foreground="{StaticResource IvoryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="DRAG BETWEEN BAYS" FontSize="11" Foreground="{StaticResource SlateBrush}" />
+                        </Grid>
+                    </Border>
+                    <ScrollViewer x:Name="StripScroll" HorizontalScrollBarVisibility="Disabled" Background="{StaticResource WellBrush}">
+                        <StackPanel>
+                            <StackPanel x:Name="BayArrival" Background="Transparent">
+                                <Border Classes="bayhead" BorderThickness="0,0,0,1">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Width="8" Height="8" Background="#5B83A6" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Grid.Column="1" Classes="h" Text="ARRIVALS" Foreground="{StaticResource IvoryBrush}" />
+                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding ArrivalStrips.Count}" FontSize="10.5" />
+                                    </Grid>
+                                </Border>
+                                <ItemsControl x:Name="ItemsArrival" Classes="bay" ItemsSource="{Binding ArrivalStrips}" />
+                            </StackPanel>
+                            <StackPanel x:Name="BayDeparture" Background="Transparent">
+                                <Border Classes="bayhead">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Width="8" Height="8" Background="#5C9A78" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Grid.Column="1" Classes="h" Text="DEPARTURES" Foreground="{StaticResource IvoryBrush}" />
+                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding DepartureStrips.Count}" FontSize="10.5" />
+                                    </Grid>
+                                </Border>
+                                <ItemsControl x:Name="ItemsDeparture" Classes="bay" ItemsSource="{Binding DepartureStrips}" />
+                            </StackPanel>
+                            <StackPanel x:Name="BayTransit" Background="Transparent">
+                                <Border Classes="bayhead">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Width="8" Height="8" Background="#8882AE" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Grid.Column="1" Classes="h" Text="TRANSIT" Foreground="{StaticResource IvoryBrush}" />
+                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding TransitStrips.Count}" FontSize="10.5" />
+                                    </Grid>
+                                </Border>
+                                <ItemsControl x:Name="ItemsTransit" Classes="bay" ItemsSource="{Binding TransitStrips}" />
+                            </StackPanel>
+                            <StackPanel x:Name="BayCompleted" Background="Transparent">
+                                <Border Classes="bayhead">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Width="8" Height="8" Background="#8E8C7E" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Grid.Column="1" Classes="h" Text="COMPLETED" Foreground="{StaticResource IvoryBrush}" />
+                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding CompletedStrips.Count}" FontSize="10.5" />
+                                    </Grid>
+                                </Border>
+                                <ItemsControl x:Name="ItemsCompleted" Classes="bay" ItemsSource="{Binding CompletedStrips}" MinHeight="40" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- ───────────── bottom panel: airspace analysis ───────────── -->
+            <Border x:Name="AnalysisPanel" DockPanel.Dock="Bottom" Classes="analysis" Classes.open="{Binding IsAnalysisOpen}"
+                    Container.Name="analysis" Container.Sizing="Width">
+                <Border.Styles>
+                    <!-- Narrow panel: one section at a time, chosen with the tabs. -->
+                    <Style Selector="Border.asec">
+                        <Setter Property="IsVisible" Value="False" />
+                        <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+                    </Style>
+                    <Style Selector="Border.asec.cur">
+                        <Setter Property="IsVisible" Value="True" />
+                    </Style>
+                    <ContainerQuery Name="analysis" Query="min-width:780">
+                        <Style Selector="Border.asec">
+                            <Setter Property="IsVisible" Value="True" />
+                        </Style>
+                        <Style Selector="ItemsControl.atabs">
+                            <Setter Property="IsVisible" Value="False" />
+                        </Style>
+                    </ContainerQuery>
+                </Border.Styles>
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" Padding="8,0,0,0" Cursor="SizeNorthSouth"
+                            PointerPressed="Handle_PointerPressed" PointerMoved="Handle_PointerMoved"
+                            PointerReleased="Handle_PointerReleased" ToolTip.Tip="Drag to resize the analysis panel">
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                            <TextBlock Classes="h" Text="AIRSPACE ANALYSIS" Foreground="{StaticResource IvoryBrush}" VerticalAlignment="Center"
+                                       Margin="0,0,12,0" />
+                            <ItemsControl Grid.Column="1" Classes="choices atabs" ItemsSource="{Binding AnalysisTabs}" />
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2" IsHitTestVisible="False">
+                                <Border Width="34" Height="1" Background="{StaticResource SlateBrush}" />
+                                <Border Width="34" Height="1" Background="{StaticResource SlateBrush}" />
+                            </StackPanel>
+                            <Button Grid.Column="3" Content="COLLAPSE" Command="{Binding ToggleAnalysisCommand}" Classes.active="{Binding !IsAnalysisOpen}"
+                                    BorderThickness="1,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <UniformGrid Rows="1" Height="{Binding AnalysisHeight}" IsVisible="{Binding IsAnalysisOpen}">
+                        <!-- vertical profile -->
+                        <Border Classes="asec" Classes.cur="{Binding IsProfileTab}" BorderThickness="0,0,1,0" Padding="8,5,8,4">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Classes="h" Text="{Binding ProfileTitle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock DockPanel.Dock="Bottom" Classes="mono" Text="{Binding ProfileReadout}" FontSize="9.5"
+                                           Foreground="{StaticResource IvoryDimBrush}" TextTrimming="CharacterEllipsis"
+                                           IsVisible="{Binding HasSelection}" />
+                                <Panel>
+                                    <TextBlock Text="SELECT AN AIRCRAFT TO SEE ITS PLANNED AND FLOWN PROFILE" Foreground="{StaticResource SlateBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                                               IsVisible="{Binding !HasSelection}" />
+                                    <charts:CartesianChart x:Name="ProfileChart" IsVisible="{Binding HasSelection}" IsAnimationEnabled="False"
+                                                           ShowLegend="False" FontFamily="{StaticResource MonoFont}" LabelForeground="#A8A493"
+                                                           IsZoomEnabled="False" IsPanEnabled="False" TrackballMode="Vertical" CrosshairMode="Vertical">
+                                        <charts:CartesianChart.HorizontalAxis>
+                                            <charts:CategoryAxis LabelFontSize="9" LabelFitMode="Hide" ShowGridLines="False" ShowTickLines="False"
+                                                                 AxisLineStroke="#59636C" LabelForeground="#A8A493" />
+                                        </charts:CartesianChart.HorizontalAxis>
+                                        <charts:CartesianChart.VerticalAxis>
+                                            <charts:NumericalAxis LabelFormat="N0" Minimum="0" LabelFontSize="9" GridLineBrush="#394148" AxisLineStroke="#59636C"
+                                                                  ShowTickLines="False" LabelForeground="#A8A493" />
+                                        </charts:CartesianChart.VerticalAxis>
+                                        <charts:CartesianChart.Series>
+                                            <charts:AreaSeries Title="PLANNED" ItemsSource="{Binding ProfilePlanned}" ValuePath="Value" CategoryPath="Label"
+                                                               Fill="#2E7FA0B8" Stroke="#7FA0B8" StrokeThickness="1" ShowLabels="False" />
+                                            <charts:LineSeries Title="FLOWN" ItemsSource="{Binding ProfileFlown}" ValuePath="Value" CategoryPath="Label"
+                                                               Stroke="#B9F2D4" StrokeThickness="2" EmptyPointMode="Gap" IsSelectionEnabled="False"
+                                                               ShowLabels="False" />
+                                        </charts:CartesianChart.Series>
+                                    </charts:CartesianChart>
+                                </Panel>
+                            </DockPanel>
+                        </Border>
+                        <!-- sector occupancy -->
+                        <Border Classes="asec" Classes.cur="{Binding IsSectorsTab}" BorderThickness="0,0,1,0" Padding="8,5,8,4">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Classes="h" Text="SECTOR OCCUPANCY · LOAD / CAPACITY" TextTrimming="CharacterEllipsis" />
+                                <TextBlock DockPanel.Dock="Bottom" Classes="mono" Text="{Binding SectorSummary}" FontSize="9.5"
+                                           Foreground="{StaticResource IvoryDimBrush}" TextTrimming="CharacterEllipsis" />
+                                <charts:CartesianChart IsAnimationEnabled="False" ShowLegend="False" FontFamily="{StaticResource MonoFont}"
+                                                       LabelForeground="#A8A493" IsZoomEnabled="False" IsPanEnabled="False">
+                                    <charts:CartesianChart.HorizontalAxis>
+                                        <charts:CategoryAxis LabelFontSize="9.5" LabelFitMode="MultipleRows" ShowGridLines="False" ShowTickLines="False" AxisLineStroke="#59636C"
+                                                             LabelForeground="#EDE6D3" />
+                                    </charts:CartesianChart.HorizontalAxis>
+                                    <charts:CartesianChart.VerticalAxis>
+                                        <charts:NumericalAxis LabelFormat="N0" Minimum="0" LabelFontSize="9" GridLineBrush="#394148" AxisLineStroke="#59636C"
+                                                              ShowTickLines="False" LabelForeground="#A8A493" />
+                                    </charts:CartesianChart.VerticalAxis>
+                                    <charts:CartesianChart.Series>
+                                        <charts:BarSeries Title="AIRCRAFT" ItemsSource="{Binding SectorLoad}" ValuePath="Value" CategoryPath="Label"
+                                                          Fill="#8FC4AA" BarCornerRadius="0" IsSelectionEnabled="False" ShowLabels="True"
+                                                          LabelFontSize="9" LabelForeground="#EDE6D3" />
+                                        <charts:LineSeries Title="CAPACITY" ItemsSource="{Binding SectorCapacity}" ValuePath="Value" CategoryPath="Label"
+                                                           Stroke="#EDE6D3" StrokeThickness="0" ShowMarkers="True" MarkerShape="HorizontalLine"
+                                                           MarkerSize="16" MarkerStroke="#EDE6D3" MarkerFill="#EDE6D3" MarkerStrokeThickness="1.5"
+                                                           IsSelectionEnabled="False" ShowLabels="False" />
+                                    </charts:CartesianChart.Series>
+                                </charts:CartesianChart>
+                            </DockPanel>
+                        </Border>
+                        <!-- event feed -->
+                        <Border Classes="asec" Classes.cur="{Binding IsEventsTab}" Padding="8,5,0,0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Classes="h" Text="OPERATIONAL EVENTS · NEWEST FIRST" Margin="0,0,0,3" />
+                                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsControl ItemsSource="{Binding Events}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:EventViewModel">
+                                                <Button Classes="flat" Command="{Binding SelectCommand}" HorizontalAlignment="Stretch"
+                                                        HorizontalContentAlignment="Stretch" Padding="2,1,10,1" MinHeight="0" BorderThickness="0">
+                                                    <Grid ColumnDefinitions="56,36,*">
+                                                        <TextBlock Classes="mono" Text="{Binding Time}" FontSize="10" Foreground="{StaticResource IvoryDimBrush}" />
+                                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Tag}" FontSize="10" FontWeight="Medium"
+                                                                   Foreground="{Binding Brush}" />
+                                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Text}" FontSize="10" TextWrapping="Wrap"
+                                                                   Foreground="{Binding Brush}" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </UniformGrid>
+                </DockPanel>
+            </Border>
+
+            <!-- ───────────── radar workspace ───────────── -->
+            <Panel x:Name="RadarHost" ClipToBounds="True">
+                <ctl:RadarControl x:Name="Radar" IsVisible="{Binding IsRadarMode}" />
+                <ctl:SurfaceControl x:Name="SurfaceMap" IsVisible="{Binding IsSurfaceMode}" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0"
+                            IsVisible="{Binding IsRadarMode}">
+                    <ItemsControl Classes="choices" ItemsSource="{Binding Tools}"
+                                  ToolTip.Tip="SEL select · RBL range and bearing line · SEC sector inspection" />
+                    <ToggleButton Content="PRJ" IsChecked="{Binding ShowProjected}" Margin="7,0,-1,0"
+                                  ToolTip.Tip="Projected positions at +2, +5 and +10 minutes" />
+                    <ToggleButton Content="RTE" IsChecked="{Binding ShowAllRoutes}" Margin="0,0,-1,0" ToolTip.Tip="Highlight every planned route" />
+                    <Button Content="CLR" Click="ClearTools_Click" ToolTip.Tip="Clear measurements and sector inspection" />
+                </StackPanel>
+
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0">
+                    <Button Content="+" Click="ZoomIn_Click" Width="30" Padding="0" FontSize="15" Margin="0,0,0,-1" ToolTip.Tip="Zoom in" />
+                    <Button Content="-" Click="ZoomOut_Click" Width="30" Padding="0" FontSize="15" Margin="0,0,0,-1" ToolTip.Tip="Zoom out" />
+                    <Button Content="FIT" Click="ZoomHome_Click" Width="30" Padding="0" FontSize="11.5" ToolTip.Tip="Show the whole airspace" />
+                </StackPanel>
+
+                <!-- pinned aircraft monitor -->
+                <ItemsControl ItemsSource="{Binding Pinned}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,40,0,0"
+                              IsVisible="{Binding IsRadarMode}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PinnedViewModel">
+                            <Border Background="#E6232A2E" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" Margin="0,0,0,-1" Width="158">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Button Classes="flat" Command="{Binding SelectCommand}" HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Left" Padding="6,2" BorderThickness="0">
+                                        <StackPanel>
+                                            <TextBlock Classes="mono" Text="{Binding Callsign}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Brush}" />
+                                            <TextBlock Classes="mono" Text="{Binding Line1}" FontSize="9.5" Foreground="{Binding Brush}" />
+                                            <TextBlock Classes="mono" Text="{Binding Line2}" FontSize="9.5" Foreground="{StaticResource IvoryDimBrush}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="1" Classes="flat" Content="x" Command="{Binding UnpinCommand}" VerticalAlignment="Top"
+                                            Padding="6,0" MinHeight="18" BorderThickness="0" ToolTip.Tip="Unpin" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- sector inspection read-out -->
+                <Border IsVisible="{Binding HasInspect}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,40,46,0"
+                        Background="#E6232A2E" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" Padding="8,5" MaxWidth="230">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="mono" Text="{Binding InspectTitle}" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="flat" Content="x" Command="{Binding ClearInspectCommand}" Padding="6,0" MinHeight="18"
+                                    BorderThickness="0" Margin="8,0,-4,0" />
+                        </Grid>
+                        <TextBlock Classes="mono" Text="{Binding InspectText}" FontSize="10" Foreground="{StaticResource IvoryDimBrush}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+            </Panel>
+        </DockPanel>
+
+        <!-- ───────────── scenario menu (in-view overlay) ───────────── -->
+        <Panel IsVisible="{Binding IsScenarioMenuOpen}">
+            <Border Background="#66101315" PointerPressed="ScenarioBackdrop_PointerPressed" />
+            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,44,8,8" MaxWidth="400"
+                    Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource SlateBrush}" BorderThickness="1">
+                <StackPanel>
+                    <Border Classes="bar" BorderThickness="0,0,0,1" Padding="10,5">
+                        <TextBlock Classes="h" Text="DEMONSTRATION SCENARIOS" Foreground="{StaticResource IvoryBrush}" />
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Scenarios}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChoiceViewModel">
+                                <Button Classes="flat" Classes.active="{Binding IsActive}" Command="{Binding PickCommand}"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" BorderThickness="0,0,0,1">
+                                    <StackPanel>
+                                        <TextBlock Classes="mono" Text="{Binding Label}" FontSize="11.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Foreground="{StaticResource IvoryDimBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ───────────── strip drag feedback ───────────── -->
+        <Canvas IsHitTestVisible="False">
+            <Border x:Name="DropLine" Height="2" Background="{StaticResource MintBrush}" IsVisible="False" />
+            <Border x:Name="DragGhost" IsVisible="False" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource MintBrush}"
+                    BorderThickness="1" Padding="8,4" Opacity="0.92">
+                <TextBlock x:Name="DragGhostText" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource InkBrush}" />
+            </Border>
+        </Canvas>
+    </Panel>
+</UserControl>

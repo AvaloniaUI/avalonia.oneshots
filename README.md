@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Valmere ACC · Airspace Workstation](samples/atc-simulator/)
+
+An en-route air traffic control simulator over a fictional airspace: a custom-drawn radar with moving traffic, data blocks, trails and draggable labels, animated weather with a timeline, a paper-style flight strip board, vertical profile and sector charts, four scenarios with playback, and an airport surface view. Illustrative only.
+
+[![Valmere ACC · Airspace Workstation](samples/atc-simulator/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/atc-simulator/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/atc-simulator/)** · [Prompt and source](samples/atc-simulator/)
+
 ### [Halcyon HX-900 Glass Cockpit](samples/glass-cockpit/)
 
 A business-jet glass cockpit in a champagne-grey enclosure: a custom-drawn primary flight display with synthetic vision, a moving terrain map with flight planning and a vertical profile, engine gauges and animated systems diagrams, rotary encoders driving a simulated autopilot, five flight scenarios, display reversion and night lighting. Illustrative only.
