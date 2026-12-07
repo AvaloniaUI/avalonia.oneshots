@@ -46,5 +46,4 @@ Generate all signal data locally and ensure the application operates without phy
 ## Notes
 
 - Every signal is synthetic and generated in code; no hardware or network is involved. The decoders read the sampled edges, not the generator's data.
-- The run was interrupted partway through and resumed with the single word "continue". That message said nothing about the app; the prompt above was not changed or added to.
 - Wheel zoom and hover measurements need a mouse or trackpad. On a touch screen use the ZOOM, FIT and TXN keys and drag to pan.

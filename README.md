@@ -40,8 +40,6 @@ A business-jet glass cockpit in a champagne-grey enclosure: a custom-drawn prima
 
 **[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/glass-cockpit/)** · [Prompt and source](samples/glass-cockpit/)
 
-*The run was interrupted once and resumed with the single word "continue". [Details](samples/glass-cockpit/README.md#notes).*
-
 ### [Nightscope LA-16 Logic Analyser](samples/logic-analyser/)
 
 A sixteen-channel logic analyser in midnight blue: a custom-drawn waveform timeline with wheel zoom from seconds to nanoseconds, SPI, I²C and UART decoding derived from the synthetic signals, snapping timing cursors with pulse measurements, buses, bookmarks, a movable trigger, an overview navigator and a sortable transaction table linked to the traces.
