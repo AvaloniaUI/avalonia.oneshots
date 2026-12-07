@@ -1,0 +1,48 @@
+/* Splash shown while the runtime loads: the app's own ivory and ink, no dark variant. */
+.avalonia-splash {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background: #F7F2E5;
+    color: #1C2A4E;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    pointer-events: none;
+}
+
+.atrium-splash {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    padding: 0 24px;
+}
+
+.atrium-name {
+    margin-top: 10px;
+    font-size: 2rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.atrium-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #4A5677;
+}
+
+.atrium-note {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: #8A90A5;
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

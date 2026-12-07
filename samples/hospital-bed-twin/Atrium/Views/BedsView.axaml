@@ -1,0 +1,172 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:c="using:Atrium.Controls"
+             x:Class="Atrium.Views.BedsView"
+             x:DataType="vm:BedTableViewModel">
+    <UserControl.Styles>
+        <Style Selector="WrapPanel.filters > :is(Control)">
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+        <Style Selector="ToggleButton.status">
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="9,2" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Background" Value="{StaticResource Paper}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.status:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ButterPale}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ButterDeep}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+        <Style Selector="ToggleButton.status:unchecked">
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="TreeDataGrid">
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        <Style Selector="ComboBox.cell">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,1" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="14,12,6,4">
+            <StackPanel>
+                <WrapPanel Classes="filters">
+                    <StackPanel Margin="0,0,18,8">
+                        <TextBlock Classes="label" Text="BED TABLE" />
+                        <TextBlock Classes="h2" Text="{Binding ResultText}" />
+                    </StackPanel>
+                    <TextBox Text="{Binding Search}" PlaceholderText="Bed code, patient or record" Width="220">
+                        <TextBox.InnerLeftContent>
+                            <Path Classes="ic" Data="{StaticResource IcSearch}" Width="14" Height="14" Margin="8,0,0,0" Opacity="0.6" />
+                        </TextBox.InnerLeftContent>
+                    </TextBox>
+                    <ComboBox ItemsSource="{Binding DepartmentFilters}" SelectedItem="{Binding Department}" Width="200" />
+                    <Button Classes="small" Content="Expand all" Command="{Binding ExpandAllCommand}" />
+                    <Button Classes="small" Content="Collapse all" Command="{Binding CollapseAllCommand}" />
+                    <Button Classes="small" Classes.on="{Binding ColumnsOpen}" Content="Columns" Command="{Binding ToggleColumnsCommand}" />
+                    <Button Classes="small" Content="Clear filters" Command="{Binding ClearFiltersCommand}" />
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding StatusFilters}" Margin="0,0,0,6">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StatusFilter">
+                            <ToggleButton Classes="status" IsChecked="{Binding IsOn}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Border Classes="dot" Background="{Binding Marker}" />
+                                    <TextBlock Text="{Binding Label}" />
+                                </StackPanel>
+                            </ToggleButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel IsVisible="{Binding ColumnsOpen}" Margin="0,0,0,8" ItemSpacing="14">
+                    <CheckBox Content="Floor" IsChecked="{Binding ShowFloor}" />
+                    <CheckBox Content="Room" IsChecked="{Binding ShowRoom}" />
+                    <CheckBox Content="Patient" IsChecked="{Binding ShowPatient}" />
+                    <CheckBox Content="Since" IsChecked="{Binding ShowSince}" />
+                    <CheckBox Content="Expected" IsChecked="{Binding ShowExpected}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+            <TreeDataGrid x:Name="Table" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                          CanUserSortColumns="True" CanUserResizeColumns="True" GridLinesVisibility="Horizontal" Background="{StaticResource Paper}">
+                <TreeDataGrid.Columns>
+                    <TreeDataGridHierarchicalExpanderColumn Header="Department · ward · bed" Width="250" x:DataType="vm:TableRow"
+                                                            ChildrenBinding="{Binding Children}"
+                                                            HasChildrenBinding="{Binding HasChildren}"
+                                                            IsExpandedBinding="{Binding IsExpanded}">
+                        <TreeDataGridTemplateColumn>
+                            <TreeDataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:TableRow">
+                                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                        <Border Width="10" Height="10" CornerRadius="2" Background="{Binding Tint}" BorderBrush="{Binding Deep}" BorderThickness="1" />
+                                        <TextBlock Text="{Binding Name}" FontWeight="{Binding Weight}" FontFeatures="+tnum" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </TreeDataGridTemplateColumn.CellTemplate>
+                        </TreeDataGridTemplateColumn>
+                    </TreeDataGridHierarchicalExpanderColumn>
+                    <TreeDataGridTextColumn Header="Floor" Width="80" Binding="{Binding Floor}" x:DataType="vm:TableRow" />
+                    <TreeDataGridTextColumn Header="Room" Width="170" Binding="{Binding RoomText}" x:DataType="vm:TableRow" />
+                    <TreeDataGridTemplateColumn Header="Status" Width="168">
+                        <TreeDataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:TableRow">
+                                <Panel Margin="6,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsBed}" VerticalAlignment="Center">
+                                        <Border Width="14" Height="10" CornerRadius="2" Background="{Binding Bedding}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
+                                        <Border Classes="dot" Background="{Binding Marker}" Width="6" Height="6" />
+                                        <TextBlock Text="{Binding StatusLabel}" IsVisible="{Binding !CanEdit}" VerticalAlignment="Center" />
+                                        <ComboBox Classes="cell" IsVisible="{Binding CanEdit}" ItemsSource="{x:Static vm:BedTableViewModel.StatusChoices}"
+                                                  SelectedItem="{Binding StatusChoice}" Width="124" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding CountsText}" IsVisible="{Binding IsGroup}" Foreground="{StaticResource Ink2}" VerticalAlignment="Center" FontFeatures="+tnum" />
+                                </Panel>
+                            </DataTemplate>
+                        </TreeDataGridTemplateColumn.CellTemplate>
+                    </TreeDataGridTemplateColumn>
+                    <TreeDataGridTemplateColumn Header="Occupancy" Width="130">
+                        <TreeDataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:TableRow">
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsGroup}" Margin="6,0" VerticalAlignment="Center">
+                                    <Panel Width="72" Height="6" VerticalAlignment="Center">
+                                        <Border Background="{StaticResource Wash}" CornerRadius="3" />
+                                        <Border Background="{Binding Deep}" CornerRadius="3" Width="{Binding OccupancyBar}" HorizontalAlignment="Left" />
+                                    </Panel>
+                                    <TextBlock Text="{Binding OccupancyText}" FontFeatures="+tnum" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </TreeDataGridTemplateColumn.CellTemplate>
+                    </TreeDataGridTemplateColumn>
+                    <TreeDataGridTextColumn Header="Patient" Width="220" Binding="{Binding Patient}" x:DataType="vm:TableRow" />
+                    <TreeDataGridTextColumn Header="Since" Width="96" Binding="{Binding Since}" x:DataType="vm:TableRow" />
+                    <TreeDataGridTextColumn Header="Expected" Width="96" Binding="{Binding Expected}" x:DataType="vm:TableRow" />
+                </TreeDataGrid.Columns>
+            </TreeDataGrid>
+
+            <!-- locator -->
+            <Border Grid.Column="1" Classes="wide-only" Width="360" Background="{StaticResource Ivory}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <StackPanel Margin="14,12,14,6">
+                        <TextBlock Classes="label" Text="LOCATOR" />
+                        <TextBlock Classes="h2" Text="{Binding Main.FocusText}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <c:HospitalModel Grid.Row="1" x:Name="Locator" ShowLabels="False" AllowTransferDrag="False"
+                                     Simulation="{Binding Main.Sim}"
+                                     FocusLevel="{Binding Main.FocusLevel}"
+                                     SelectedBed="{Binding Main.SelectedBed}"
+                                     SelectedRoom="{Binding Main.SelectedRoom}" />
+                    <StackPanel Grid.Row="2" Margin="14,8,14,14" Spacing="6">
+                        <TextBlock Classes="small wrap" Text="Select a bed in the table to find it in the building." IsVisible="{Binding !HasBedSelected}" />
+                        <Button Classes="primary" HorizontalAlignment="Stretch" IsVisible="{Binding HasBedSelected}" Command="{Binding OpenInModelCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="ic" Data="{StaticResource IcPin}" Width="14" Height="14" />
+                                <TextBlock Text="Open in the model" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Button Grid.Column="0" Classes="primary medium-only" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="14"
+                    Command="{Binding OpenInModelCommand}" IsEnabled="{Binding HasBedSelected}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Classes="ic" Data="{StaticResource IcPin}" Width="14" Height="14" />
+                    <TextBlock Text="Open in model" />
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>

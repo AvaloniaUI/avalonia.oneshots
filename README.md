@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Atrium · St Aurelia General Bed & Patient Flow](samples/hospital-bed-twin/)
+
+A hospital bed management digital twin drawn like an architectural scale model in ivory, ink blue, butter yellow and departmental pastels: an isometric cutaway of a seven-storey, 309-bed fictional hospital with an exploded floor view, plan view, rotation and illustrated beds in six animated states, a building-directory floor navigator, a transfer workspace with drag-and-drop reservations and dotted routes through lifts and corridors, a room inspector, a bed turnover track, an arrivals and departures board, a grouped TreeDataGrid bed table, a patient-flow Sankey that lights up the model, six weeks of occupancy history with a shared cursor, a cycling wallboard cross-section and five live scenarios. All patients are fictional.
+
+[![Atrium](samples/hospital-bed-twin/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/hospital-bed-twin/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/hospital-bed-twin/)** · [Prompt and source](samples/hospital-bed-twin/)
+
 ### [Etalon CW-6 Sensor Calibration Workstation](samples/calibration-workstation/)
 
 A sensor calibration workstation styled as a Swiss metrology report in mint grey, warm white, burgundy and graphite: an interactive calibration graph with linear, polynomial and piecewise fits, draggable points, crosshairs and a loupe, a synchronised residual plot with tolerance bands, an illustrated instrument bench with rotary knobs and simulated noise, lag, drift and hysteresis, a guided capture worksheet, an editable, multi-sorted measurement table, an uncertainty workspace with convolved distributions, a draggable coverage interval and a budget ledger, an animated hysteresis loop, six instruments compared on one sheet, a calibration history with drift projection, and a typeset certificate exported as PNG, HTML or CSV, all marked synthetic.
