@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.ConnectorPicker"
+             x:DataType="vm:MainViewModel">
+    <!-- The illustrated station. Each half is one big touch target for its connector. -->
+    <Grid ColumnDefinitions="*,*" MaxWidth="640">
+        <c:StationArt Grid.ColumnSpan="2" Margin="0,0,0,104" HorizontalAlignment="Center"
+                      StatusA="{Binding ConnectorA.Status}" StatusB="{Binding ConnectorB.Status}"
+                      IsASelected="{Binding ConnectorA.IsSelected}" IsBSelected="{Binding ConnectorB.IsSelected}" />
+
+        <Button Grid.Column="0" Classes="k bare" Command="{Binding SelectConnectorCommand}" CommandParameter="A"
+                VerticalAlignment="Stretch" VerticalContentAlignment="Bottom" HorizontalContentAlignment="Left">
+            <StackPanel DataContext="{Binding ConnectorA}" Spacing="3" Margin="4,0,0,4">
+                <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="Bold" />
+                <TextBlock FontSize="14" Opacity="0.8" TextWrapping="Wrap">
+                    <Run Text="{Binding TypeName}" /><Run Text=" · " /><Run Text="{Binding RatedText}" />
+                </TextBlock>
+                <TextBlock Text="{Binding StatusText}" FontSize="14" FontWeight="SemiBold"
+                           Classes.acid="{Binding IsAvailable}" Classes.coral="{Binding IsUnavailable}" />
+            </StackPanel>
+        </Button>
+
+        <Button Grid.Column="1" Classes="k bare" Command="{Binding SelectConnectorCommand}" CommandParameter="B"
+                VerticalAlignment="Stretch" VerticalContentAlignment="Bottom" HorizontalContentAlignment="Right">
+            <StackPanel DataContext="{Binding ConnectorB}" Spacing="3" Margin="0,0,4,4">
+                <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="Bold" TextAlignment="Right" />
+                <TextBlock FontSize="14" Opacity="0.8" TextAlignment="Right" TextWrapping="Wrap">
+                    <Run Text="{Binding TypeName}" /><Run Text=" · " /><Run Text="{Binding RatedText}" />
+                </TextBlock>
+                <TextBlock Text="{Binding StatusText}" FontSize="14" FontWeight="SemiBold" TextAlignment="Right"
+                           Classes.acid="{Binding IsAvailable}" Classes.coral="{Binding IsUnavailable}" />
+            </StackPanel>
+        </Button>
+    </Grid>
+</UserControl>

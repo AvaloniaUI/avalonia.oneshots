@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Volthavn · EV Charging Kiosk](samples/ev-charging-kiosk/)
+
+A public charging kiosk in ultramarine, cream and acid green: an animated welcome with an illustrated two-connector station, a guided journey from connector to simulated payment, a live charging screen with a battery ring around a top-down vehicle, energy particles and a tappable charging curve, plus tariff, station and session-history screens and a demo panel with four vehicles and fault injection.
+
+[![Volthavn · EV Charging Kiosk](samples/ev-charging-kiosk/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/ev-charging-kiosk/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/ev-charging-kiosk/)** · [Prompt and source](samples/ev-charging-kiosk/)
+
 ### [Bottega Olivastro · Point of Sale](samples/deli-pos/)
 
 A point-of-sale terminal for a fictional Italian delicatessen in limestone, olive and terracotta: an illustrated catalogue of 82 products, a simulated scale for by-weight items, a paper-receipt basket with discounts and tax, a full-screen checkout with card, cash, voucher and split payments, loyalty rewards, held tickets, refunds, an end-of-day report and a customer-facing display. No real payments.

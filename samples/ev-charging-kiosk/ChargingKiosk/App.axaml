@@ -1,0 +1,142 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ChargingKiosk.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <Color x:Key="UltraColor">#1C2BE6</Color>
+            <Color x:Key="DeepColor">#0B1173</Color>
+            <Color x:Key="InkColor">#080C4A</Color>
+            <Color x:Key="CreamColor">#F7EFDC</Color>
+            <Color x:Key="AcidColor">#C8FF2E</Color>
+            <Color x:Key="CoralColor">#FF5C3D</Color>
+            <Color x:Key="SkyColor">#3447FF</Color>
+
+            <SolidColorBrush x:Key="Ultra" Color="{StaticResource UltraColor}" />
+            <SolidColorBrush x:Key="Deep" Color="{StaticResource DeepColor}" />
+            <SolidColorBrush x:Key="Ink" Color="{StaticResource InkColor}" />
+            <SolidColorBrush x:Key="Cream" Color="{StaticResource CreamColor}" />
+            <SolidColorBrush x:Key="Acid" Color="{StaticResource AcidColor}" />
+            <SolidColorBrush x:Key="Coral" Color="{StaticResource CoralColor}" />
+            <SolidColorBrush x:Key="Sky" Color="{StaticResource SkyColor}" />
+            <SolidColorBrush x:Key="CreamSoft" Color="{StaticResource CreamColor}" Opacity="0.72" />
+            <SolidColorBrush x:Key="CreamFaint" Color="{StaticResource CreamColor}" Opacity="0.22" />
+            <SolidColorBrush x:Key="InkSoft" Color="{StaticResource InkColor}" Opacity="0.70" />
+            <SolidColorBrush x:Key="InkFaint" Color="{StaticResource InkColor}" Opacity="0.16" />
+
+            <!-- Buttons: one flat, pill-shaped template that squeezes under the finger. -->
+            <ControlTheme x:Key="KioskButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="999" />
+                <Setter Property="Padding" Value="28,0" />
+                <Setter Property="MinHeight" Value="56" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="RenderTransform" Value="scale(1)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.13" Easing="CubicEaseOut" />
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Opacity" Value="0.92" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.955)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.38" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Slider: fat track and a thumb big enough for a gloved finger. -->
+            <ControlTheme x:Key="KioskSliderThumb" TargetType="Thumb">
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="5"
+                                CornerRadius="999" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="KioskSliderRail" TargetType="RepeatButton">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="Transparent">
+                            <Border Height="14" CornerRadius="7" VerticalAlignment="Center"
+                                    Background="{TemplateBinding Background}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+                <Setter Property="Background" Value="{StaticResource CreamFaint}" />
+                <Setter Property="Foreground" Value="{StaticResource Acid}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Cream}" />
+                <Setter Property="MinHeight" Value="56" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid Background="Transparent">
+                            <Border Height="14" CornerRadius="7" VerticalAlignment="Center"
+                                    Background="{TemplateBinding Background}" />
+                            <Track x:Name="PART_Track"
+                                   Orientation="Horizontal"
+                                   Minimum="{TemplateBinding Minimum}"
+                                   Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                   IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                                <Track.DecreaseButton>
+                                    <RepeatButton x:Name="PART_DecreaseButton"
+                                                  Theme="{StaticResource KioskSliderRail}"
+                                                  Background="{TemplateBinding Foreground}" />
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton x:Name="PART_IncreaseButton"
+                                                  Theme="{StaticResource KioskSliderRail}"
+                                                  Background="Transparent" />
+                                </Track.IncreaseButton>
+                                <Thumb Width="48" Height="48"
+                                       Theme="{StaticResource KioskSliderThumb}"
+                                       Background="{TemplateBinding Foreground}"
+                                       BorderBrush="{TemplateBinding BorderBrush}" />
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+        <StyleInclude Source="avares://ChargingKiosk/Styles/Kiosk.axaml" />
+    </Application.Styles>
+</Application>

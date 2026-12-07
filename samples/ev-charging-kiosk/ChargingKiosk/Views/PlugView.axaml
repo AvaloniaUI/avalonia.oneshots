@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.PlugView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="on-cream" HorizontalScrollBarVisibility="Disabled">
+        <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                <StackPanel Classes="colA" VerticalAlignment="Center">
+                    <TextBlock Classes="eyebrow rise" Text="STEP 2 OF 5  ·  CONNECT" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="h1 rise d1" Text="{Binding PlugHeadline}" HorizontalAlignment="Left" />
+                    <TextBlock Classes="lead rise d2" Text="{Binding PlugDetail}" Margin="0,18,0,0" MaxWidth="500"
+                               HorizontalAlignment="Left" />
+
+                    <!-- What the car told us once it answered. -->
+                    <StackPanel IsVisible="{Binding IsVehicleReady}" Margin="0,24,0,0">
+                        <Rectangle Classes="rule" Margin="0,0,0,16" />
+                        <Grid ColumnDefinitions="Auto,*">
+                            <StackPanel>
+                                <TextBlock Classes="num xl ultra" Text="{Binding ArrivalPercentText}" />
+                                <TextBlock Classes="label" Text="BATTERY ON ARRIVAL" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="24,0,0,0">
+                                <c:DisplayText Classes="h2" Text="{Binding VehicleModel}" HorizontalAlignment="Left" />
+                                <TextBlock Classes="body" Text="{Binding VehicleName}" />
+                                <TextBlock Classes="body" Text="{Binding VehicleSpecText}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <Panel Classes="rise d3" Margin="0,28,0,0">
+                        <Button Classes="k cta" HorizontalAlignment="Left" Command="{Binding PlugInCommand}"
+                                IsVisible="{Binding IsPlugWaiting}" Content="I've plugged in" />
+                        <Button Classes="k cta" HorizontalAlignment="Left" IsEnabled="False"
+                                IsVisible="{Binding IsHandshaking}" Content="Talking to your car" />
+                        <Button Classes="k cta" HorizontalAlignment="Left" Command="{Binding ContinueFromPlugCommand}"
+                                IsVisible="{Binding IsVehicleReady}" Content="Choose how much" />
+                    </Panel>
+                </StackPanel>
+
+                <c:ConnectArt Classes="colB rise d1" MinHeight="300" MaxHeight="620"
+                              Kind="{Binding VehicleKind}" Stage="{Binding PlugStageIndex}" Soc="{Binding ArrivalSoc}" />
+            </Grid>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

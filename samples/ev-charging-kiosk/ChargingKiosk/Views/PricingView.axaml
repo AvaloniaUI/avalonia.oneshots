@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:c="using:ChargingKiosk.Controls"
+             xmlns:ch="using:Avalonia.Controls.Charts"
+             x:Class="ChargingKiosk.Views.PricingView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="on-cream" HorizontalScrollBarVisibility="Disabled">
+        <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                <StackPanel Classes="colA" VerticalAlignment="Center">
+                    <TextBlock Classes="eyebrow rise" Text="ENERGY PRICES  ·  TODAY" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="h1 rise d1" Text="When you&#10;charge&#10;matters." HorizontalAlignment="Left" />
+
+                    <StackPanel Classes="rise d2" Margin="0,22,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="num xl" Classes.ultra="{Binding !IsPeakNow}" Classes.coral="{Binding IsPeakNow}">
+                                <Run Text="€" /><Run Text="{Binding PriceNowText}" />
+                            </TextBlock>
+                            <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,20">
+                                <TextBlock Classes="unit" Text="per kWh now" />
+                                <TextBlock Classes="unit" Text="{Binding PriceBandText}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Rectangle Classes="rule" Margin="0,4,0,14" />
+                        <StackPanel Orientation="Horizontal" Spacing="22">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Rectangle Width="16" Height="16" RadiusX="4" RadiusY="4" Fill="{StaticResource Coral}" />
+                                <TextBlock Text="PEAK" FontSize="15" FontWeight="Bold" LetterSpacing="1.5" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Rectangle Width="16" Height="16" RadiusX="4" RadiusY="4" Fill="{StaticResource Ultra}" />
+                                <TextBlock Text="off-peak" FontSize="15" FontWeight="Medium" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Classes="body" Text="{Binding PeakRangeText}" Margin="0,12,0,0" />
+                        <TextBlock Classes="lead" Text="{Binding CheapestText}" Margin="0,6,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Classes="colB rise d2" VerticalAlignment="Center">
+                    <!-- Twenty-four hours as one unbroken band. Tap a bar or drag the scrubber. -->
+                    <ch:CartesianChart Height="270" Margin="-6,0,0,0" IsAnimationEnabled="False" ShowLegend="False"
+                                       Background="Transparent" PlotAreaBackground="Transparent"
+                                       LabelForeground="{StaticResource Ink}">
+                        <ch:CartesianChart.HorizontalAxis>
+                            <ch:CategoryAxis ShowGridLines="False" LabelFitMode="Hide" GapLength="0.06"
+                                             LabelForeground="{StaticResource Ink}" LabelFontSize="12"
+                                             AxisLineStroke="{StaticResource InkFaint}" ShowTickLines="False" />
+                        </ch:CartesianChart.HorizontalAxis>
+                        <ch:CartesianChart.VerticalAxis>
+                            <ch:NumericalAxis Minimum="0" Maximum="{Binding TariffAxisMax}" LabelFormat="0.00"
+                                              GridLineBrush="{StaticResource InkFaint}"
+                                              LabelForeground="{StaticResource Ink}" LabelFontSize="12"
+                                              ShowAxisLine="False" ShowTickLines="False" />
+                        </ch:CartesianChart.VerticalAxis>
+                        <ch:CartesianChart.Series>
+                            <ch:BarSeries Title="Price per kWh" ItemsSource="{Binding TariffHours}"
+                                          ValuePath="Price" CategoryPath="Label" PointBrushPath="Brush"
+                                          BarCornerRadius="3" IsSelectionEnabled="True" SelectionMode="Single"
+                                          SelectionBrush="{StaticResource Ink}"
+                                          SelectedIndex="{Binding SelectedTariffIndex, Mode=TwoWay}" />
+                        </ch:CartesianChart.Series>
+                    </ch:CartesianChart>
+                    <Slider Minimum="0" Maximum="23" Value="{Binding TariffScrub}" SmallChange="1" LargeChange="1"
+                            TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,4,0,0" />
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="IF YOU START CHARGING AT" />
+                            <c:DisplayText Classes="h2" Text="{Binding PickHourText}" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="k chip" VerticalAlignment="Bottom" Command="{Binding PickHourNowCommand}"
+                                Content="Now" />
+                    </Grid>
+                    <Rectangle Classes="rule" Margin="0,14,0,12" />
+                    <Grid ColumnDefinitions="5*,7*">
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="{Binding PickBandText}" Classes.coral="{Binding PickIsPeak}"
+                                       Classes.ultra="{Binding !PickIsPeak}" FontWeight="Bold" />
+                            <TextBlock Classes="num l">
+                                <Run Text="€" /><Run Text="{Binding PickPriceText}" />
+                            </TextBlock>
+                            <TextBlock Classes="unit" Text="per kWh" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="10,22,0,0">
+                            <TextBlock Classes="num l" Text="{Binding PickCostText}" Classes.coral="{Binding PickIsPeak}"
+                                       Classes.ultra="{Binding !PickIsPeak}" />
+                            <TextBlock Classes="unit" Text="{Binding ReferenceChargeText}" TextWrapping="Wrap" />
+                            <TextBlock Classes="unit" Text="{Binding PickDurationText}" TextWrapping="Wrap" Opacity="0.6" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Classes="lead" Text="{Binding PickDeltaText}" Margin="0,14,0,0"
+                               Classes.ultra="{Binding PickIsCheaper}" />
+                </StackPanel>
+            </Grid>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

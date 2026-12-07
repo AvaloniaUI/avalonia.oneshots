@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ChargingKiosk.Browser/ChargingKiosk.Browser.csproj" />
+  <Project Path="ChargingKiosk.Desktop/ChargingKiosk.Desktop.csproj" />
+  <Project Path="ChargingKiosk/ChargingKiosk.csproj" />
+</Solution>

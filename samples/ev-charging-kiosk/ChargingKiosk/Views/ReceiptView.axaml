@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.ReceiptView"
+             x:DataType="vm:ReceiptVm">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.key">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Opacity" Value="0.66" />
+            <Setter Property="Margin" Value="0,5" />
+        </Style>
+        <Style Selector="TextBlock.val">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="12,5,0,5" />
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="Line.perf">
+            <Setter Property="StartPoint" Value="0,0" />
+            <Setter Property="EndPoint" Value="1,0" />
+            <Setter Property="Stretch" Value="Fill" />
+            <Setter Property="Stroke" Value="{StaticResource Ink}" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="StrokeDashArray" Value="1,3" />
+            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="Margin" Value="0,10" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- A till receipt, typeset: wordmark, perforations, tabular figures, one loud total. -->
+    <StackPanel Classes="on-cream">
+        <Grid ColumnDefinitions="*,Auto">
+            <c:DisplayText Classes="mark" Text="VOLTHAVN" HorizontalAlignment="Left" />
+            <TextBlock Grid.Column="1" Classes="label" Text="RECEIPT" VerticalAlignment="Center" />
+        </Grid>
+        <TextBlock Text="{Binding StationText}" FontSize="13" Opacity="0.7" Margin="0,4,0,0" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+            <TextBlock Text="{Binding Number}" FontSize="13" Opacity="0.7" FontFeatures="+tnum" />
+            <TextBlock Grid.Column="1" Text="{Binding DateText}" FontSize="13" Opacity="0.7" />
+        </Grid>
+        <Line Classes="perf" />
+
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Classes="key" Text="Vehicle" />
+            <TextBlock Grid.Row="0" Classes="val" Text="{Binding VehicleText}" />
+            <TextBlock Grid.Row="1" Classes="key" Text="Connector" />
+            <TextBlock Grid.Row="1" Classes="val" Text="{Binding ConnectorText}" />
+            <TextBlock Grid.Row="2" Classes="key" Text="Time" />
+            <TextBlock Grid.Row="2" Classes="val" Text="{Binding TimeText}" />
+            <TextBlock Grid.Row="3" Classes="key" Text="Duration" />
+            <TextBlock Grid.Row="3" Classes="val" Text="{Binding DurationText}" />
+            <TextBlock Grid.Row="4" Classes="key" Text="Battery" />
+            <TextBlock Grid.Row="4" Classes="val" Text="{Binding SocText}" />
+            <TextBlock Grid.Row="5" Classes="key" Text="Peak power" />
+            <TextBlock Grid.Row="5" Classes="val" Text="{Binding PeakText}" />
+        </Grid>
+        <Line Classes="perf" />
+
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Classes="key" Text="Energy" />
+            <TextBlock Grid.Row="0" Classes="val" Text="{Binding EnergyText}" />
+            <TextBlock Grid.Row="1" Classes="key" Text="Average price" />
+            <TextBlock Grid.Row="1" Classes="val" Text="{Binding AvgPriceText}" />
+            <TextBlock Grid.Row="2" Classes="key" Text="Added range" />
+            <TextBlock Grid.Row="2" Classes="val" Text="{Binding RangeText}" />
+            <TextBlock Grid.Row="3" Classes="key" Text="Net" />
+            <TextBlock Grid.Row="3" Classes="val" Text="{Binding NetText}" />
+            <TextBlock Grid.Row="4" Classes="key" Text="VAT 25%" />
+            <TextBlock Grid.Row="4" Classes="val" Text="{Binding VatText}" />
+        </Grid>
+        <Rectangle Height="3" Fill="{StaticResource Ink}" Margin="0,10,0,8" />
+
+        <Grid ColumnDefinitions="Auto,*">
+            <TextBlock Classes="label" Text="TOTAL PAID" VerticalAlignment="Bottom" Margin="0,0,0,10" />
+            <TextBlock Grid.Column="1" Classes="num l" Text="{Binding TotalText}" TextAlignment="Right"
+                       FontWeight="Regular" />
+        </Grid>
+        <TextBlock Text="{Binding MethodText}" FontSize="13" Opacity="0.7" TextAlignment="Right" />
+        <Line Classes="perf" />
+        <TextBlock Text="Takk for besøket. Thank you for charging with us." FontSize="13" Opacity="0.7"
+                   TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

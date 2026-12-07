@@ -1,0 +1,282 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:ChargingKiosk.Controls">
+
+    <!-- Surface context: each screen declares what it sits on and text follows. -->
+    <Style Selector=":is(Control).on-blue">
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Cream}" />
+    </Style>
+    <Style Selector=":is(Control).on-cream">
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector=":is(Control).on-green">
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- Type. Sizes here are the phone sizes; MainView scales them up with container queries. -->
+    <Style Selector="c|DisplayText.hero">
+        <Setter Property="FontSize" Value="56" />
+    </Style>
+    <Style Selector="c|DisplayText.h1">
+        <Setter Property="FontSize" Value="42" />
+    </Style>
+    <Style Selector="c|DisplayText.h2">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="Boost" Value="0.02" />
+    </Style>
+    <Style Selector="c|DisplayText.mark">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="Boost" Value="0.03" />
+    </Style>
+
+    <Style Selector="TextBlock.eyebrow">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="2.2" />
+        <Setter Property="Opacity" Value="0.78" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.body">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LineHeight" Value="24" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Opacity" Value="0.86" />
+    </Style>
+    <Style Selector="TextBlock.lead">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="LineHeight" Value="27" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="1.2" />
+        <Setter Property="Opacity" Value="0.74" />
+    </Style>
+    <Style Selector="TextBlock.num">
+        <Setter Property="FontFeatures" Value="+tnum" />
+        <Setter Property="FontWeight" Value="Light" />
+        <Setter Property="LetterSpacing" Value="-1" />
+    </Style>
+    <Style Selector="TextBlock.num.xl">
+        <Setter Property="FontSize" Value="76" />
+        <Setter Property="LetterSpacing" Value="-3" />
+    </Style>
+    <Style Selector="TextBlock.num.l">
+        <Setter Property="FontSize" Value="46" />
+        <Setter Property="LetterSpacing" Value="-1.6" />
+    </Style>
+    <Style Selector="TextBlock.num.m">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="Regular" />
+    </Style>
+    <Style Selector="TextBlock.unit">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Opacity" Value="0.8" />
+    </Style>
+    <Style Selector="TextBlock.acid">
+        <Setter Property="Foreground" Value="{StaticResource Acid}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.coral">
+        <Setter Property="Foreground" Value="{StaticResource Coral}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.ultra">
+        <Setter Property="Foreground" Value="{StaticResource Ultra}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Hairlines instead of cards. -->
+    <Style Selector="Rectangle.rule">
+        <Setter Property="Height" Value="2" />
+        <Setter Property="Fill" Value="{StaticResource CreamFaint}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector=":is(Control).on-cream Rectangle.rule">
+        <Setter Property="Fill" Value="{StaticResource InkFaint}" />
+    </Style>
+    <Style Selector=":is(Control).on-green Rectangle.rule">
+        <Setter Property="Fill" Value="{StaticResource InkFaint}" />
+    </Style>
+
+    <!-- Buttons. -->
+    <Style Selector="Button.k">
+        <Setter Property="Theme" Value="{StaticResource KioskButton}" />
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+    <Style Selector="Button.cta">
+        <Setter Property="Background" Value="{StaticResource Acid}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="MinHeight" Value="68" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Padding" Value="34,0" />
+    </Style>
+    <Style Selector=":is(Control).on-cream Button.cta">
+        <Setter Property="Background" Value="{StaticResource Ultra}" />
+        <Setter Property="Foreground" Value="{StaticResource Cream}" />
+    </Style>
+    <Style Selector=":is(Control).on-green Button.cta">
+        <Setter Property="Background" Value="{StaticResource Ink}" />
+        <Setter Property="Foreground" Value="{StaticResource Acid}" />
+    </Style>
+    <Style Selector="Button.ghost">
+        <Setter Property="BorderBrush" Value="{StaticResource Cream}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Foreground" Value="{StaticResource Cream}" />
+        <Setter Property="MinHeight" Value="60" />
+    </Style>
+    <Style Selector=":is(Control).on-cream Button.ghost, :is(Control).on-green Button.ghost">
+        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="Button.chip">
+        <Setter Property="BorderBrush" Value="{StaticResource CreamSoft}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Foreground" Value="{StaticResource Cream}" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="MinWidth" Value="84" />
+        <Setter Property="Padding" Value="22,0" />
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+    <Style Selector="Button.chip.sel">
+        <Setter Property="Background" Value="{StaticResource Acid}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Acid}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector=":is(Control).on-cream Button.chip">
+        <Setter Property="BorderBrush" Value="{StaticResource InkSoft}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector=":is(Control).on-cream Button.chip.sel">
+        <Setter Property="Background" Value="{StaticResource Ultra}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Ultra}" />
+        <Setter Property="Foreground" Value="{StaticResource Cream}" />
+    </Style>
+    <Style Selector="Button.round">
+        <Setter Property="Width" Value="52" />
+        <Setter Property="Height" Value="52" />
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.bare">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- Sliders on light surfaces. -->
+    <Style Selector=":is(Control).on-cream Slider">
+        <Setter Property="Background" Value="{StaticResource InkFaint}" />
+        <Setter Property="Foreground" Value="{StaticResource Ultra}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- Entrances: text and art rise into place, staggered. -->
+    <Style Selector=":is(Control).rise:not(.d1):not(.d2):not(.d3):not(.d4)">
+        <Style.Animations>
+            <Animation Duration="0:0:0.62" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="42" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Control).rise.d1">
+        <Style.Animations>
+            <Animation Duration="0:0:0.62" Delay="0:0:0.09" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="42" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Control).rise.d2">
+        <Style.Animations>
+            <Animation Duration="0:0:0.62" Delay="0:0:0.18" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="42" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Control).rise.d3">
+        <Style.Animations>
+            <Animation Duration="0:0:0.62" Delay="0:0:0.27" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="42" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Control).rise.d4">
+        <Style.Animations>
+            <Animation Duration="0:0:0.62" Delay="0:0:0.36" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="42" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- Bay and connector status language: green breathes, cream turns, coral is still. -->
+    <Style Selector="Border.bay">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="{StaticResource CreamSoft}" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.bay.available">
+        <Setter Property="Background" Value="{StaticResource Acid}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Acid}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Ink}" />
+        <Style.Animations>
+            <Animation Duration="0:0:1.8" IterationCount="INFINITE" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0.62" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.bay.occupied">
+        <Setter Property="Background" Value="{StaticResource CreamFaint}" />
+    </Style>
+    <Style Selector="Border.bay.unavailable">
+        <Setter Property="BorderBrush" Value="{StaticResource Coral}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Coral}" />
+    </Style>
+</Styles>

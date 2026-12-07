@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:v="using:ChargingKiosk.Views"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.ConnectorView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="on-blue" HorizontalScrollBarVisibility="Disabled">
+        <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                <StackPanel Classes="colA" VerticalAlignment="Center">
+                    <TextBlock Classes="eyebrow rise" Text="STEP 1 OF 5  ·  CONNECTOR" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="h1 rise d1" Text="Pick your&#10;connector." HorizontalAlignment="Left" />
+
+                    <!-- The chosen connector, read out large. -->
+                    <StackPanel Classes="rise d2" Margin="0,26,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Classes="num xl" Text="{Binding SelectedConnector.RatedKw}"
+                                       Classes.acid="{Binding SelectedConnector.IsAvailable}"
+                                       Classes.coral="{Binding SelectedConnector.IsUnavailable}"
+                                       VerticalAlignment="Bottom" />
+                            <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,18">
+                                <TextBlock Classes="unit" Text="kW max" />
+                                <TextBlock Classes="unit" Text="{Binding SelectedConnector.TypeName}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Rectangle Classes="rule" Margin="0,6,0,16" />
+                        <Grid ColumnDefinitions="Auto,*">
+                            <c:DisplayText Classes="h2" Text="{Binding SelectedConnector.Id}" Margin="0,0,18,0" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Classes="lead" Text="{Binding SelectedConnector.StatusText}"
+                                           Classes.acid="{Binding SelectedConnector.IsAvailable}"
+                                           Classes.coral="{Binding SelectedConnector.IsUnavailable}" />
+                                <TextBlock Classes="body" Text="{Binding SelectedConnector.StatusDetail}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Classes="body" Text="{Binding ConnectorHint}" Margin="0,16,0,0" MaxWidth="520"
+                                   HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <Panel Classes="rise d3" Margin="0,28,0,0">
+                        <Button Classes="k cta" HorizontalAlignment="Left" Command="{Binding ContinueFromConnectorCommand}"
+                                IsEnabled="{Binding CanContinueFromConnector}">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <TextBlock VerticalAlignment="Center">
+                                    <Run Text="Use connector " /><Run Text="{Binding SelectedConnector.Id}" />
+                                </TextBlock>
+                                <Path Data="M 2 12 L 26 12 M 17 3 L 26 12 L 17 21" StrokeThickness="3.4"
+                                      Stroke="{StaticResource Ink}" StrokeLineCap="Round" StrokeJoin="Round"
+                                      Width="28" Height="24" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Panel>
+                </StackPanel>
+
+                <Panel Classes="colB rise d2" VerticalAlignment="Center">
+                    <v:ConnectorPicker />
+                </Panel>
+            </Grid>
+        </Panel>
+    </ScrollViewer>
+</UserControl>
