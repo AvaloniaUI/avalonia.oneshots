@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Nordvik & Hallé Process Studio](samples/chemical-process-simulator/)
+
+A chemical process simulator drawn as a living blueprint in Prussian blue, ivory and turquoise: a zoomable process flow diagram with cutaway vessels, animated agitators, bubbles and flow pulses, floating T/P/F/V annotations, semantic zoom, layers and a minimap, a drag-and-drop editor with orthogonal pipe routing, snapping and undo, a vessel cross-section with gauges, a thermal field with probes and a compare divider, an analysis workspace you drag instrument tags onto, an animated Sankey material balance that traces streams on the drawing, four demonstration processes and a scrubbable scenario timeline. Illustrative only.
+
+[![Nordvik & Hallé Process Studio](samples/chemical-process-simulator/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/chemical-process-simulator/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/chemical-process-simulator/)** · [Prompt and source](samples/chemical-process-simulator/)
+
 ### [Linnea Dental Atelier](samples/dental-workstation/)
 
 A fictional dental practice workstation in porcelain white, sage and copper: an anatomical chart of all 32 teeth with arch, odontogram and single-tooth views, surface-level charting with drawn overlays and a per-tooth timeline, a periodontal workspace with editable markers and a draggable before-and-after divider, synthetic radiographs and photographs with zoom, annotations and side-by-side comparison, a visual treatment plan, a drag-and-drop diary by practitioner and room, a searchable clinical journal and a patient-facing consultation mode, over 160 invented patients kept in local storage.

@@ -1,0 +1,158 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ProcessStudio.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <!-- Blueprint palette -->
+        <Color x:Key="PaperColor">#0C2B48</Color>
+        <Color x:Key="PaperDeepColor">#071E34</Color>
+        <Color x:Key="InkColor">#EFE8D4</Color>
+        <SolidColorBrush x:Key="PaperBrush" Color="#0C2B48" />
+        <SolidColorBrush x:Key="PaperDeepBrush" Color="#071E34" />
+        <SolidColorBrush x:Key="PaperLiftBrush" Color="#103455" />
+        <SolidColorBrush x:Key="InkBrush" Color="#EFE8D4" />
+        <SolidColorBrush x:Key="InkSoftBrush" Color="#EFE8D4" Opacity="0.66" />
+        <SolidColorBrush x:Key="InkFaintBrush" Color="#EFE8D4" Opacity="0.42" />
+        <SolidColorBrush x:Key="RuleBrush" Color="#EFE8D4" Opacity="0.22" />
+        <SolidColorBrush x:Key="RuleStrongBrush" Color="#EFE8D4" Opacity="0.5" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#EFE8D4" Opacity="0.08" />
+        <SolidColorBrush x:Key="TurquoiseBrush" Color="#45D3CB" />
+        <SolidColorBrush x:Key="TurquoiseFillBrush" Color="#45D3CB" Opacity="0.14" />
+        <SolidColorBrush x:Key="VioletBrush" Color="#A699DD" />
+        <SolidColorBrush x:Key="AmberBrush" Color="#E7B65C" />
+        <SolidColorBrush x:Key="CoralBrush" Color="#E87C6C" />
+        <SolidColorBrush x:Key="ScrimBrush" Color="#071E34" Opacity="0.72" />
+
+        <FontFamily x:Key="SansFont">avares://ProcessStudio/Assets/Fonts#Montserrat</FontFamily>
+        <FontFamily x:Key="MonoFont">avares://ProcessStudio/Assets/Fonts#IBM Plex Mono</FontFamily>
+
+        <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+        <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+
+        <!-- Drawing-office buttons: hairline frame, uppercase lettering, no rounding. -->
+        <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource RuleStrongBrush}" />
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="RenderTransform" Value="translate(0px, 1px)" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.35" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{StaticResource TurquoiseBrush}" />
+            </Style>
+            <Style Selector="^.on">
+                <Setter Property="Background" Value="{StaticResource TurquoiseFillBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource TurquoiseBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource TurquoiseBrush}" />
+            </Style>
+            <Style Selector="^.bare">
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="6,0" />
+            </Style>
+            <Style Selector="^.tab">
+                <Setter Property="BorderThickness" Value="0,0,0,2" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Foreground" Value="{StaticResource InkSoftBrush}" />
+            </Style>
+            <Style Selector="^.tab:pointerover">
+                <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource RuleStrongBrush}" />
+            </Style>
+            <Style Selector="^.tab.on">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource TurquoiseBrush}" />
+            </Style>
+            <Style Selector="^.layer">
+                <Setter Property="Foreground" Value="{StaticResource InkFaintBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}" />
+            </Style>
+            <Style Selector="^.layer.on">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource RuleStrongBrush}" />
+            </Style>
+            <Style Selector="^.primary">
+                <Setter Property="Background" Value="{StaticResource TurquoiseBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource TurquoiseBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource PaperDeepBrush}" />
+            </Style>
+            <Style Selector="^.primary:pointerover">
+                <Setter Property="Background" Value="{StaticResource InkBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+            </Style>
+            <Style Selector="^.warn.on">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource AmberBrush}" />
+            </Style>
+        </ControlTheme>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.2" />
+            <Setter Property="Foreground" Value="{StaticResource InkSoftBrush}" />
+        </Style>
+        <Style Selector="TextBlock.soft">
+            <Setter Property="Foreground" Value="{StaticResource InkSoftBrush}" />
+        </Style>
+        <Style Selector="TextBlock.faint">
+            <Setter Property="Foreground" Value="{StaticResource InkFaintBrush}" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button TextBlock">
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+        </Style>
+        <Style Selector="ScrollViewer">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </Application.Styles>
+</Application>

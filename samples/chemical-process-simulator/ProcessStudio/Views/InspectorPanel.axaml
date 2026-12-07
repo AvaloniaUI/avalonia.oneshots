@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProcessStudio.ViewModels"
+             xmlns:v="using:ProcessStudio.Views"
+             xmlns:c="using:ProcessStudio.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ProcessStudio.Views.InspectorPanel"
+             x:DataType="vm:InspectorViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.rule">
+            <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Padding" Value="0,10,0,0" />
+        </Style>
+        <Style Selector="TextBlock.param">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="8.5" />
+            <Setter Property="Foreground" Value="{StaticResource InkSoftBrush}" />
+            <Setter Property="LetterSpacing" Value="0.8" />
+        </Style>
+        <Style Selector="TextBlock.paramvalue">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="TextBlock.lost">
+            <Setter Property="Foreground" Value="{StaticResource CoralBrush}" />
+        </Style>
+        <Style Selector="UniformGrid#HistoryTabs > Button">
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="FontSize" Value="8.5" />
+            <Setter Property="Padding" Value="4,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="18,14,18,28" Spacing="14">
+
+            <!-- Title block -->
+            <StackPanel Spacing="2" Margin="0,0,34,0">
+                <TextBlock Text="{Binding KindText}" Classes="mono" FontSize="8.5" Foreground="{StaticResource VioletBrush}" LetterSpacing="1" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Title}" Classes="heading" FontSize="24" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Subtitle}" Classes="mono soft" FontSize="9.5" TextWrapping="Wrap" />
+                <Rectangle Height="2" Width="56" Fill="{Binding Accent}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+            </StackPanel>
+
+            <WrapPanel IsVisible="{Binding !IsEmpty}">
+                <Button Content="INSPECT SECTION" Classes="primary" Margin="0,0,6,6" IsVisible="{Binding CanInspect}"
+                        Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).InspectSelectedCommand}" />
+                <Button Content="FOLLOW STREAM" Margin="0,0,6,6" IsVisible="{Binding CanFollow}"
+                        Classes.on="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).IsFollowing}"
+                        Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ToggleFollowCommand}" />
+                <Button Content="PLOT IN ANALYSIS" Margin="0,0,6,6" IsVisible="{Binding IsInstrument}" Classes.on="{Binding IsPlotted}"
+                        Command="{Binding AddPlotCommand}" />
+            </WrapPanel>
+
+            <TextBlock Text="{Binding Blurb}" Classes="mono soft" FontSize="9.5" TextWrapping="Wrap" LineHeight="15" />
+
+            <TextBlock Text="{Binding StreamRoute}" IsVisible="{Binding IsPipe}" Classes="mono" FontSize="10" TextWrapping="Wrap"
+                       Foreground="{StaticResource TurquoiseBrush}" />
+
+            <!-- Instrument reading -->
+            <Border Classes="rule" IsVisible="{Binding IsInstrument}">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="CURRENT READING" Classes="caption" />
+                    <TextBlock Text="{Binding InstrumentValue}" Classes="mono" FontSize="26" FontWeight="Medium"
+                               Classes.lost="{Binding InstrumentLost}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Live measurements with one-hour sparklines -->
+            <Border Classes="rule" IsVisible="{Binding !IsEmpty}">
+                <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="LIVE MEASUREMENTS" Classes="caption" />
+                        <TextBlock Grid.Column="1" Text="LAST 60 MIN" Classes="mono faint" FontSize="7.5" VerticalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Measures}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MeasureRow">
+                                <Grid ColumnDefinitions="*,70,92" Height="30">
+                                    <TextBlock Text="{Binding Label}" Classes="mono soft" FontSize="9" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <charts:SparklineChart Grid.Column="1" Height="18" Margin="4,0" ItemsSource="{Binding Spark}" ValuePath="Value"
+                                                           SparklineType="Line" LineBrush="{StaticResource TurquoiseBrush}" StrokeThickness="1.2"
+                                                           IsAnimationEnabled="False" IsTooltipEnabled="False" ShowLegend="False" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Value}" Classes="mono" FontSize="12.5" FontWeight="Medium" />
+                                        <TextBlock Text="{Binding Unit}" Classes="mono faint" FontSize="8.5" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+                                    </StackPanel>
+                                    <Rectangle Grid.ColumnSpan="3" Height="1" VerticalAlignment="Bottom" Fill="{StaticResource RuleBrush}" Opacity="0.5" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- History -->
+            <Border Classes="rule" IsVisible="{Binding !IsEmpty}">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="HISTORY · 2 H" Classes="caption" />
+                        <TextBlock Grid.Column="1" Text="{Binding HistoryTitle}" Classes="mono" FontSize="8" Foreground="{Binding HistoryBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                    <UniformGrid x:Name="HistoryTabs" Rows="1">
+                        <Button Content="{Binding FirstHistoryTab}" Classes.on="{Binding HistTemp}" Command="{Binding SetHistoryCommand}" CommandParameter="0" />
+                        <Button Content="PRESS" Classes.on="{Binding HistPress}" Command="{Binding SetHistoryCommand}" CommandParameter="1" IsVisible="{Binding IsNode}" />
+                        <Button Content="VOLUME" Classes.on="{Binding HistVolume}" Command="{Binding SetHistoryCommand}" CommandParameter="2" IsVisible="{Binding HasVolume}" />
+                        <Button Content="FLOW" Classes.on="{Binding HistFlow}" Command="{Binding SetHistoryCommand}" CommandParameter="3" IsVisible="{Binding !IsInstrument}" />
+                    </UniformGrid>
+                    <charts:CartesianChart x:Name="HistoryChart" Height="150" />
+                </StackPanel>
+            </Border>
+
+            <!-- Adjustable parameters -->
+            <Border Classes="rule" IsVisible="{Binding HasParameters}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="PROCESS PARAMETERS" Classes="caption" VerticalAlignment="Center" />
+                        <Button x:Name="RunToggle" Grid.Column="1" IsVisible="{Binding ShowRunning}" Classes.on="{Binding IsRunning}" IsEnabled="{Binding CanAdjust}" MinHeight="26">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="6" Height="6" Fill="{Binding $parent[Button].Foreground}" VerticalAlignment="Center" />
+                                <TextBlock Text="RUNNING" IsVisible="{Binding IsRunning}" />
+                                <TextBlock Text="STOPPED" IsVisible="{Binding !IsRunning}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <StackPanel IsVisible="{Binding ShowMixing}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding MixingLabel}" Classes="param" />
+                            <TextBlock Grid.Column="1" Text="{Binding MixingText}" Classes="paramvalue" />
+                        </Grid>
+                        <c:GraduatedSlider Value="{Binding MixingValue}" Maximum="100" MajorStep="20" IsEnabled="{Binding CanAdjust}" Accent="{StaticResource TurquoiseBrush}" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding ShowHeating}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding HeatingLabel}" Classes="param" />
+                            <TextBlock Grid.Column="1" Text="{Binding HeatingText}" Classes="paramvalue" />
+                        </Grid>
+                        <c:GraduatedSlider Value="{Binding HeatingValue}" Maximum="100" MajorStep="20" IsEnabled="{Binding CanAdjust}" Accent="{StaticResource AmberBrush}" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding ShowFeed}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="INCOMING FLOW" Classes="param" />
+                            <TextBlock Grid.Column="1" Text="{Binding FeedText}" Classes="paramvalue" />
+                        </Grid>
+                        <c:GraduatedSlider Value="{Binding FeedValue}" Maximum="150" MajorStep="30" IsEnabled="{Binding CanAdjust}" Accent="{StaticResource TurquoiseBrush}" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding ShowSetpoint}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="OUTLET SET-POINT" Classes="param" />
+                            <TextBlock Grid.Column="1" Text="{Binding SetpointText}" Classes="paramvalue" />
+                        </Grid>
+                        <c:GraduatedSlider Value="{Binding SetpointValue}" Minimum="0" Maximum="100" MajorStep="20" IsEnabled="{Binding CanAdjust}" Accent="{StaticResource AmberBrush}" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding ShowOpening}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="VALVE OPENING" Classes="param" />
+                            <TextBlock Grid.Column="1" Text="{Binding OpeningText}" Classes="paramvalue" />
+                        </Grid>
+                        <c:GraduatedSlider Value="{Binding OpeningValue}" Maximum="100" MajorStep="20" IsEnabled="{Binding CanAdjust}" Accent="{StaticResource VioletBrush}" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding EffectHint}" Classes="mono faint" FontSize="8.5" TextWrapping="Wrap" LineHeight="13" />
+                    <TextBlock Text="REVIEWING HISTORY · RETURN TO LIVE TO ADJUST" IsVisible="{Binding !CanAdjust}" Classes="mono" FontSize="8.5"
+                               Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Stream composition -->
+            <Border Classes="rule" IsVisible="{Binding IsPipe}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="STREAM COMPOSITION · MASS %" Classes="caption" />
+                    <Grid ColumnDefinitions="120,*">
+                        <charts:PieChart x:Name="CompositionChart" Width="120" Height="120" InnerRadiusFactor="0.62" />
+                        <ItemsControl x:Name="CompositionLegend" Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:Slice">
+                                    <Grid ColumnDefinitions="12,*,Auto" Height="20">
+                                        <Rectangle Width="8" Height="8" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="mono soft" FontSize="9" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Value, StringFormat='{}{0:0.0} %'}" Classes="mono" FontSize="9.5" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Specification -->
+            <Border Classes="rule">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="SPECIFICATION · FICTIONAL" Classes="caption" Margin="0,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding Specs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SpecRow">
+                                <Grid ColumnDefinitions="104,*" Margin="0,3">
+                                    <TextBlock Text="{Binding Label}" Classes="mono faint" FontSize="8.5" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Classes="mono" FontSize="9.5" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
