@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Sõnarada](samples/sonarada/)
+
+An Estonian study journal with spaced-repetition flashcards, draggable sentence exercises, fourteen grammatical cases and locally bundled pronunciation audio.
+
+[![Sõnarada Estonian study journal](samples/sonarada/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/sonarada/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/sonarada/)** · [Prompt and source](samples/sonarada/)
+
 ### [Astrarium](samples/astrarium/)
 
 An orbital observatory for four fictional spacecraft, with a rotatable Earth, synchronised ground tracks and telemetry, exploded spacecraft assemblies, and a mission journal that replays eclipses and ground contacts.
