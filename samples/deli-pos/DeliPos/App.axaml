@@ -1,0 +1,144 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.App"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Type: editorial serif, contemporary sans, monospace for anything counted. -->
+            <FontFamily x:Key="Serif">avares://DeliPos/Assets/Fonts#DM Serif Display</FontFamily>
+            <FontFamily x:Key="Mono">avares://DeliPos/Assets/Fonts#IBM Plex Mono</FontFamily>
+            <FontFamily x:Key="Sans">fonts:Inter#Inter</FontFamily>
+
+            <!-- Limestone, olive ink, terracotta. -->
+            <SolidColorBrush x:Key="Limestone" Color="#E9E3D6" />
+            <SolidColorBrush x:Key="LimestoneDeep" Color="#DCD4C2" />
+            <SolidColorBrush x:Key="Paper" Color="#F4EFE4" />
+            <SolidColorBrush x:Key="Card" Color="#FBF8F1" />
+            <SolidColorBrush x:Key="Receipt" Color="#FFFDF7" />
+            <SolidColorBrush x:Key="Ink" Color="#2F3A1F" />
+            <SolidColorBrush x:Key="Ink2" Color="#5C6645" />
+            <SolidColorBrush x:Key="Muted" Color="#767B5E" />
+            <SolidColorBrush x:Key="Terra" Color="#B5532F" />
+            <SolidColorBrush x:Key="TerraDeep" Color="#8E3F22" />
+            <SolidColorBrush x:Key="TerraSoft" Color="#EBCFC0" />
+            <SolidColorBrush x:Key="Hair" Color="#CFC6B2" />
+            <SolidColorBrush x:Key="HairSoft" Color="#E0D8C6" />
+            <SolidColorBrush x:Key="Olive" Color="#2B331D" />
+            <SolidColorBrush x:Key="OliveDeep" Color="#222917" />
+            <SolidColorBrush x:Key="OliveSoft" Color="#3A4428" />
+            <SolidColorBrush x:Key="OnOlive" Color="#F4EFE4" />
+            <SolidColorBrush x:Key="OnOlive2" Color="#B4B899" />
+            <SolidColorBrush x:Key="Good" Color="#5F8B3A" />
+            <SolidColorBrush x:Key="Warn" Color="#C0851A" />
+            <SolidColorBrush x:Key="Scrim" Color="#99222917" />
+
+            <!-- Fluent accent and text boxes, pulled into the palette. -->
+            <Color x:Key="SystemAccentColor">#B5532F</Color>
+            <Color x:Key="SystemAccentColorDark1">#A04828</Color>
+            <Color x:Key="SystemAccentColorDark2">#8E3F22</Color>
+            <Color x:Key="SystemAccentColorDark3">#7A351C</Color>
+            <Color x:Key="SystemAccentColorLight1">#C56A47</Color>
+            <Color x:Key="SystemAccentColorLight2">#D48A6C</Color>
+            <Color x:Key="SystemAccentColorLight3">#E3AE98</Color>
+            <SolidColorBrush x:Key="TextControlBackground" Color="#FBF8F1" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFDF7" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFDF7" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#CFC6B2" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#8A8F74" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#B5532F" />
+            <SolidColorBrush x:Key="TextControlForeground" Color="#2F3A1F" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#2F3A1F" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#2F3A1F" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#767B5E" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#767B5E" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#767B5E" />
+            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+            <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
+
+            <!-- Line icons on a 24 grid, stroked by c:Icon. -->
+            <StreamGeometry x:Key="IcoSearch">M 10.5 4 A 6.5 6.5 0 1 0 10.5 17 A 6.5 6.5 0 1 0 10.5 4 Z M 15.5 15.5 L 20 20</StreamGeometry>
+            <StreamGeometry x:Key="IcoBarcode">M 4 6 V 18 M 7 6 V 18 M 10 6 V 15 M 13 6 V 18 M 16 6 V 15 M 20 6 V 18 M 18 6 V 18</StreamGeometry>
+            <StreamGeometry x:Key="IcoScale">M 4 9 H 20 L 18.5 19 H 5.5 Z M 9 9 A 3 3 0 0 1 15 9 M 12 14.5 L 13.6 11.5 M 8 5 H 16</StreamGeometry>
+            <StreamGeometry x:Key="IcoNote">M 5 4 H 15 L 19 8 V 20 H 5 Z M 15 4 V 8 H 19 M 8 12 H 16 M 8 16 H 14</StreamGeometry>
+            <StreamGeometry x:Key="IcoPercent">M 6 18 L 18 6 M 7.5 5.5 A 2 2 0 1 0 7.5 9.5 A 2 2 0 1 0 7.5 5.5 Z M 16.5 14.5 A 2 2 0 1 0 16.5 18.5 A 2 2 0 1 0 16.5 14.5 Z</StreamGeometry>
+            <StreamGeometry x:Key="IcoUser">M 12 4 A 4 4 0 1 0 12 12 A 4 4 0 1 0 12 4 Z M 4.5 20 C 5.3 16 8.3 14.5 12 14.5 C 15.7 14.5 18.7 16 19.5 20</StreamGeometry>
+            <StreamGeometry x:Key="IcoPause">M 8 5 V 19 M 16 5 V 19</StreamGeometry>
+            <StreamGeometry x:Key="IcoTrash">M 5 7 H 19 M 9 7 V 4.5 H 15 V 7 M 7 7 L 8 20 H 16 L 17 7 M 10 11 V 16 M 14 11 V 16</StreamGeometry>
+            <StreamGeometry x:Key="IcoGrid">M 4 4 H 11 V 11 H 4 Z M 13 4 H 20 V 11 H 13 Z M 4 13 H 11 V 20 H 4 Z M 13 13 H 20 V 20 H 13 Z</StreamGeometry>
+            <StreamGeometry x:Key="IcoList">M 4 6 H 20 M 4 12 H 20 M 4 18 H 20</StreamGeometry>
+            <StreamGeometry x:Key="IcoClose">M 6 6 L 18 18 M 18 6 L 6 18</StreamGeometry>
+            <StreamGeometry x:Key="IcoCheck">M 5 12.5 L 9.5 17 L 19 7.5</StreamGeometry>
+            <StreamGeometry x:Key="IcoPlus">M 12 5 V 19 M 5 12 H 19</StreamGeometry>
+            <StreamGeometry x:Key="IcoMinus">M 5 12 H 19</StreamGeometry>
+            <StreamGeometry x:Key="IcoBack">M 14 6 L 8 12 L 14 18</StreamGeometry>
+            <StreamGeometry x:Key="IcoCard">M 3 6 H 21 V 18 H 3 Z M 3 10 H 21 M 6.5 14.5 H 10.5</StreamGeometry>
+            <StreamGeometry x:Key="IcoCash">M 3 7 H 21 V 17 H 3 Z M 12 9.5 A 2.5 2.5 0 1 0 12 14.5 A 2.5 2.5 0 1 0 12 9.5 Z M 6 10 V 14 M 18 10 V 14</StreamGeometry>
+            <StreamGeometry x:Key="IcoGift">M 4 10 H 20 V 20 H 4 Z M 3 7 H 21 V 10 H 3 Z M 12 7 V 20 M 12 7 C 10.5 3.5 7 3.5 7 5.5 C 7 7 9.5 7 12 7 Z M 12 7 C 13.5 3.5 17 3.5 17 5.5 C 17 7 14.5 7 12 7 Z</StreamGeometry>
+            <StreamGeometry x:Key="IcoSplit">M 12 20 V 13 M 12 13 L 6 7 M 12 13 L 18 7 M 6 11 V 7 H 10 M 18 11 V 7 H 14</StreamGeometry>
+            <StreamGeometry x:Key="IcoPrinter">M 7 9 V 4 H 17 V 9 M 7 17 H 5 V 9 H 19 V 17 H 17 M 7 14 H 17 V 20 H 7 Z</StreamGeometry>
+            <StreamGeometry x:Key="IcoRefund">M 4 12 A 8 8 0 1 0 6.5 6.2 M 4 5 V 9.5 H 8.5</StreamGeometry>
+            <StreamGeometry x:Key="IcoDisplay">M 3 5 H 21 V 16 H 3 Z M 9 20 H 15 M 12 16 V 20</StreamGeometry>
+            <StreamGeometry x:Key="IcoBackspace">M 9 6 H 20 V 18 H 9 L 4 12 Z M 12 10 L 16 14 M 16 10 L 12 14</StreamGeometry>
+            <StreamGeometry x:Key="IcoChart">M 4 20 V 10 M 9 20 V 5 M 14 20 V 12 M 19 20 V 8</StreamGeometry>
+            <StreamGeometry x:Key="IcoReceipt">M 6 3 V 21 L 8 19.5 L 10 21 L 12 19.5 L 14 21 L 16 19.5 L 18 21 V 3 Z M 9 8 H 15 M 9 12 H 15</StreamGeometry>
+            <StreamGeometry x:Key="IcoTill">M 4 20 H 20 V 14 H 4 Z M 7 14 V 6 H 17 V 14 M 10 9.5 H 14 M 11 17 H 13</StreamGeometry>
+            <StreamGeometry x:Key="IcoWave">M 8.5 8.5 A 5 5 0 0 1 8.5 15.5 M 12 6 A 8.5 8.5 0 0 1 12 18 M 15.5 3.5 A 12 12 0 0 1 15.5 20.5</StreamGeometry>
+            <StreamGeometry x:Key="IcoStar">M 12 4 L 14.4 9 L 20 9.7 L 15.9 13.5 L 16.9 19 L 12 16.3 L 7.1 19 L 8.1 13.5 L 4 9.7 L 9.6 9 Z</StreamGeometry>
+
+            <!-- Buttons: flat, square-shouldered, and they give a little when pressed. -->
+            <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="CornerRadius" Value="2" />
+                <Setter Property="FontFamily" Value="{StaticResource Sans}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.09" />
+                    </Transitions>
+                </Setter>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pressed">
+                    <Setter Property="RenderTransform" Value="scale(0.965)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.42" />
+                </Style>
+                <Style Selector="^:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="BorderBrush" Value="{StaticResource Terra}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+        <StyleInclude Source="avares://DeliPos/Styles/Deli.axaml" />
+    </Application.Styles>
+</Application>

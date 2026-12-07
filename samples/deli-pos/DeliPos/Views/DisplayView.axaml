@@ -1,0 +1,194 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeliPos.ViewModels"
+             xmlns:m="using:DeliPos.Models"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.Views.DisplayView"
+             x:DataType="vm:MainViewModel"
+             Foreground="{StaticResource OnOlive}">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.soft">
+            <Setter Property="Foreground" Value="{StaticResource OnOlive2}" />
+        </Style>
+        <Style Selector="TextBlock.kicker">
+            <Setter Property="Foreground" Value="{StaticResource OnOlive2}" />
+        </Style>
+        <Style Selector="StackPanel#DispRight">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="430" />
+            <Setter Property="Margin" Value="40,0,0,0" />
+        </Style>
+        <Style Selector="Border.pay">
+            <Setter Property="Background" Value="{StaticResource OliveSoft}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.3" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.pay.live">
+            <Setter Property="Background" Value="{StaticResource Terra}" />
+        </Style>
+        <Style Selector="TextBlock#DispName">
+            <Setter Property="FontSize" Value="68" />
+            <Setter Property="LineHeight" Value="72" />
+        </Style>
+        <Style Selector="c|RollingNumber#DispTotal">
+            <Setter Property="FontSize" Value="84" />
+        </Style>
+        <Style Selector="Grid#DispGrid">
+            <Setter Property="Margin" Value="40,18,40,30" />
+        </Style>
+        <Style Selector="TextBlock#DispInstr">
+            <Setter Property="FontSize" Value="30" />
+        </Style>
+        <ContainerQuery Name="root" Query="max-width:1099">
+            <Style Selector="StackPanel#DispRight">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Margin" Value="0,26,0,0" />
+            </Style>
+            <Style Selector="TextBlock#DispName">
+                <Setter Property="FontSize" Value="50" />
+                <Setter Property="LineHeight" Value="54" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:599">
+            <Style Selector="TextBlock#DispName">
+                <Setter Property="FontSize" Value="36" />
+                <Setter Property="LineHeight" Value="40" />
+            </Style>
+            <Style Selector="c|RollingNumber#DispTotal">
+                <Setter Property="FontSize" Value="58" />
+            </Style>
+            <Style Selector="Grid#DispGrid">
+                <Setter Property="Margin" Value="18,10,18,20" />
+            </Style>
+            <Style Selector="TextBlock#DispInstr">
+                <Setter Property="FontSize" Value="21" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Panel Background="{StaticResource OliveDeep}">
+        <c:Grain Opacity="0.5" />
+        <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="26,18,26,8">
+                <StackPanel Orientation="Horizontal" Spacing="11">
+                    <c:ProductArt Kind="mark" C1="#A9B77A" C2="#B5532F" Width="40" Height="40" />
+                    <TextBlock Classes="serif" Text="{Binding Brand}" FontSize="26" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="mono soft" Text="{Binding DisplayStep}" FontSize="13" VerticalAlignment="Center" TextAlignment="Right" />
+            </Grid>
+
+            <ScrollViewer Grid.Row="1">
+                <Grid x:Name="DispGrid" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" MaxWidth="1500">
+                    <!-- what was just rung up -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="kicker" Text="JUST ADDED" FontSize="12" IsVisible="{Binding Basket.HasLines}" />
+                        <WrapPanel>
+                            <Border Width="150" Height="150" Background="#26F4EFE4" Margin="0,0,24,10" IsVisible="{Binding Basket.HasLines}">
+                                <c:ProductArt Kind="{Binding DisplayProduct.Art}" C1="{Binding DisplayProduct.C1}" C2="{Binding DisplayProduct.C2}" Margin="10" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" MaxWidth="760">
+                                <TextBlock x:Name="DispName" Classes="serif" Text="{Binding DisplayHeadline}" TextWrapping="Wrap" />
+                                <TextBlock Classes="mono soft" Text="{Binding DisplayDetail}" FontSize="17" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                <TextBlock Classes="mono" Text="{Binding DisplayPrice}" FontSize="34" FontWeight="Medium" Foreground="#F0B79C" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <ItemsControl ItemsSource="{Binding Basket.Lines}" Margin="0,18,0,0" MaxWidth="760" HorizontalAlignment="Left">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:BasketLine">
+                                    <Grid ColumnDefinitions="*,Auto" Classes="arrive" Margin="0,4" MinWidth="260">
+                                        <TextBlock FontSize="16" TextWrapping="Wrap">
+                                            <Run Text="{Binding QtyText}" FontFamily="{StaticResource Mono}" FontSize="13" Foreground="{StaticResource OnOlive2}" /><Run Text="   " /><Run Text="{Binding Product.Name}" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding GrossText}" FontSize="16" Margin="24,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- total, and something to look at -->
+                    <StackPanel x:Name="DispRight" Spacing="18">
+                        <StackPanel>
+                            <TextBlock Classes="serif" Text="Totale" FontSize="30" />
+                            <c:RollingNumber x:Name="DispTotal" Value="{Binding Basket.Total}" FontWeight="Medium" Foreground="#EAF2CF" />
+                            <Grid ColumnDefinitions="Auto,Auto" IsVisible="{Binding Basket.HasDiscounts}">
+                                <TextBlock Classes="mono" Text="You save " FontSize="15" Foreground="#F0B79C" />
+                                <c:RollingNumber Grid.Column="1" Value="{Binding Basket.DiscountTotal}" FontSize="15" Foreground="#F0B79C" />
+                            </Grid>
+                            <TextBlock Classes="mono soft" FontSize="13" IsVisible="{Binding Basket.HasCustomer}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                <Run Text="{Binding Basket.Customer.FirstName}" /><Run Text=" · " /><Run Text="{Binding LoyaltyLine}" />
+                            </TextBlock>
+                        </StackPanel>
+
+                        <TransitioningContentControl Content="{Binding CurrentPromo}">
+                            <TransitioningContentControl.PageTransition>
+                                <CrossFade Duration="0:0:0.5" />
+                            </TransitioningContentControl.PageTransition>
+                            <TransitioningContentControl.ContentTemplate>
+                                <DataTemplate x:DataType="m:Promo">
+                                    <Border Background="{StaticResource Paper}" TextElement.Foreground="{StaticResource Ink}">
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <Border Width="124" Background="{Binding Product.TintBrush}">
+                                                <c:ProductArt Kind="{Binding Product.Art}" C1="{Binding Product.C1}" C2="{Binding Product.C2}" Margin="8" Height="120" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="16,12,14,14" Spacing="2">
+                                                <TextBlock Classes="mono" Text="{Binding Kicker}" FontSize="10.5" LetterSpacing="1.4" Foreground="{StaticResource Terra}" />
+                                                <TextBlock Classes="serif" Text="{Binding Title}" FontSize="24" LineHeight="31" TextWrapping="Wrap"
+                                                           Foreground="{StaticResource Ink}" />
+                                                <TextBlock Text="{Binding Body}" FontSize="13" Foreground="{StaticResource Ink2}" TextWrapping="Wrap" />
+                                                <TextBlock Classes="mono" FontSize="13" Margin="0,4,0,0" Foreground="{StaticResource Ink}">
+                                                    <Run Text="{Binding Product.PriceText}" /><Run Text=" " /><Run Text="{Binding Product.UnitText}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </TransitioningContentControl.ContentTemplate>
+                        </TransitioningContentControl>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- what the customer should do now -->
+            <Border Grid.Row="2" Classes="pay" Classes.live="{Binding DisplayPaying}" Padding="26,16">
+                <Grid ColumnDefinitions="Auto,*">
+                    <c:Icon Data="{StaticResource IcoWave}" Width="34" Height="34" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    <TextBlock x:Name="DispInstr" Grid.Column="1" Classes="serif" Text="{Binding DisplayInstruction}" TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- operator strip: this screen faces the customer, the till is behind it -->
+            <Border Grid.Row="3" Background="#14180D" Padding="14,8">
+                <WrapPanel>
+                    <Button Classes="onolive" Margin="0,2,8,2" Command="{Binding GoCommand}" CommandParameter="till">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:Icon Data="{StaticResource IcoBack}" Width="16" Height="16" />
+                            <TextBlock Text="Back to the till" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="onolive" Margin="0,2,8,2" Command="{Binding DisplayScanCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:Icon Data="{StaticResource IcoBarcode}" Width="16" Height="16" />
+                            <TextBlock Text="Scan an item" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="onolive" Margin="0,2,8,2" Command="{Binding DisplayPayCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:Icon Data="{StaticResource IcoCard}" Width="16" Height="16" />
+                            <TextBlock Text="Take a card payment" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Classes="mono soft" Text="operator controls · mirrors the open sale" FontSize="10.5" VerticalAlignment="Center" Margin="6,0,0,0" />
+                </WrapPanel>
+            </Border>
+        </Grid>
+    </Panel>
+</UserControl>

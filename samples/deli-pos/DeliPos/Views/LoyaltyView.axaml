@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeliPos.ViewModels"
+             xmlns:m="using:DeliPos.Models"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.Views.LoyaltyView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.cust">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="3,0,0,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.cust:pointerover">
+            <Setter Property="Background" Value="#142F3A1F" />
+        </Style>
+        <Style Selector="Button.cust.on">
+            <Setter Property="Background" Value="{StaticResource Card}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Terra}" />
+        </Style>
+        <Style Selector="Button.reward">
+            <Setter Property="Padding" Value="14,11" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Background" Value="{StaticResource Card}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style Selector="Button.reward:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource Ink2}" />
+        </Style>
+        <Style Selector="Button.reward.locked">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+        <Style Selector="Button.reward.applied">
+            <Setter Property="Background" Value="{StaticResource TerraSoft}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Terra}" />
+        </Style>
+
+        <Style Selector="Grid#LoyList">
+            <Setter Property="Width" Value="310" />
+            <Setter Property="Grid.RowSpan" Value="2" />
+        </Style>
+        <Style Selector="ScrollViewer#LoyProfile">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.RowSpan" Value="2" />
+        </Style>
+        <ContainerQuery Name="root" Query="max-width:819">
+            <Style Selector="Grid#LoyList">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Grid.RowSpan" Value="1" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Height" Value="212" />
+            </Style>
+            <Style Selector="ScrollViewer#LoyProfile">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.RowSpan" Value="1" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Border Classes="scrim" IsVisible="{Binding IsLoyaltyOpen}">
+        <Border Classes="dialog" MaxWidth="1000" MaxHeight="820" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="*,Auto" Margin="22,16,14,12">
+                    <StackPanel>
+                        <TextBlock Classes="kicker" Text="CARTA OLIVASTRO · A POINT FOR EVERY EURO" />
+                        <TextBlock Classes="serif" Text="I nostri clienti" FontSize="30" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="tool" VerticalAlignment="Top" Command="{Binding CloseLoyaltyCommand}" ToolTip.Tip="Close (Esc)">
+                        <c:Icon Data="{StaticResource IcoClose}" />
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
+                    <!-- who -->
+                    <Grid x:Name="LoyList" RowDefinitions="Auto,*" Background="#1F8A8F74">
+                        <TextBox Text="{Binding CustomerSearch}" PlaceholderText="Name, card number or street" Margin="12,12,12,8">
+                            <TextBox.InnerLeftContent>
+                                <c:Icon Data="{StaticResource IcoSearch}" Width="17" Height="17" Margin="11,0,0,0" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <ScrollViewer Grid.Row="1">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding Store.Customers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:Customer">
+                                            <Button Classes="cust" Classes.on="{Binding IsSelected}" IsVisible="{Binding IsShown}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectCustomerCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Ink}">
+                                                        <TextBlock Classes="mono" Text="{Binding Initials}" FontSize="12" Foreground="{StaticResource OnOlive}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="it" Text="{Binding Tier}" FontSize="12.5" Foreground="{StaticResource Ink2}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2" Classes="mono" FontSize="12" VerticalAlignment="Center">
+                                                        <Run Text="{Binding PointsText}" /><Run Text=" pt" />
+                                                    </TextBlock>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="it" Text="Nobody by that name on the books." FontSize="14" Foreground="{StaticResource Ink2}"
+                                           IsVisible="{Binding NoCustomers}" Margin="16,10" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- profile -->
+                    <ScrollViewer x:Name="LoyProfile">
+                        <StackPanel Margin="22,14,22,22" Spacing="12">
+                            <StackPanel Spacing="1">
+                                <TextBlock Classes="serif" Text="{Binding SelectedCustomer.Name}" FontSize="32" LineHeight="36" TextWrapping="Wrap" />
+                                <TextBlock Classes="mono" FontSize="11.5" Foreground="{StaticResource Ink2}" TextWrapping="Wrap">
+                                    <Run Text="{Binding SelectedCustomer.CardNo}" /><Run Text="  ·  member since " /><Run Text="{Binding SelectedCustomer.Since}" /><Run Text="  ·  " /><Run Text="{Binding SelectedCustomer.Town}" />
+                                </TextBlock>
+                            </StackPanel>
+
+                            <WrapPanel>
+                                <Border Classes="sheet" Padding="14,10" Margin="0,0,8,8" MinWidth="150">
+                                    <StackPanel>
+                                        <TextBlock Classes="kicker" Text="BALANCE" />
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <TextBlock Classes="mono" Text="{Binding SelectedCustomer.PointsText}" FontSize="28" FontWeight="Medium" />
+                                            <TextBlock Classes="mono" Text="pt" FontSize="12" Foreground="{StaticResource Ink2}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="sheet" Padding="14,10" Margin="0,0,8,8" MinWidth="190">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Classes="kicker" Text="TIER" />
+                                        <TextBlock Classes="it" Text="{Binding SelectedCustomer.Tier}" FontSize="22" />
+                                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding SelectedCustomer.TierProgress}" Height="4" MinWidth="150" />
+                                        <TextBlock Classes="mono" Text="{Binding SelectedCustomer.TierHint}" FontSize="10.5" Foreground="{StaticResource Ink2}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="sheet" Padding="14,10" Margin="0,0,8,8" MinWidth="150">
+                                    <StackPanel>
+                                        <TextBlock Classes="kicker" Text="SPENT WITH US" />
+                                        <TextBlock Classes="mono" Text="{Binding SelectedCustomer.LifetimeText}" FontSize="20" FontWeight="Medium" />
+                                        <TextBlock Classes="mono" FontSize="10.5" Foreground="{StaticResource Ink2}">
+                                            <Run Text="{Binding SelectedCustomer.VisitsText}" /><Run Text=" · loves " /><Run Text="{Binding SelectedCustomer.Favourite}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </WrapPanel>
+
+                            <WrapPanel>
+                                <Button Classes="primary" Margin="0,0,10,6" IsVisible="{Binding !IsSelectedAttached}" Command="{Binding AttachCustomerCommand}"
+                                        Content="Add to this sale" />
+                                <Button Classes="ghost" Padding="18,13" Margin="0,0,10,6" IsVisible="{Binding IsSelectedAttached}"
+                                        Command="{Binding DetachCustomerCommand}" Content="Remove from this sale" />
+                                <TextBlock Classes="mono" Text="{Binding PointsAfterText}" FontSize="11.5" Foreground="{StaticResource Ink2}"
+                                           VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </WrapPanel>
+
+                            <TextBlock Classes="kicker" Text="REWARDS FOR THIS BASKET" Margin="0,4,0,0" />
+                            <ItemsControl ItemsSource="{Binding RewardOffers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:RewardOffer">
+                                        <Button Classes="reward" Classes.applied="{Binding IsApplied}" Classes.locked="{Binding IsLocked}"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ToggleRewardCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <c:Icon Data="{StaticResource IcoStar}" Width="20" Height="20" TextElement.Foreground="{StaticResource Terra}"
+                                                        VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Margin="12,0,10,0">
+                                                    <TextBlock Classes="it" Text="{Binding Reward.Name}" FontSize="17" />
+                                                    <TextBlock Text="{Binding Reward.Description}" FontSize="12.5" Foreground="{StaticResource Ink2}" TextWrapping="Wrap" />
+                                                    <TextBlock Classes="mono" Text="{Binding Status}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Reward.CostText}" FontSize="13" FontWeight="Medium"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="kicker" Text="PURCHASE HISTORY" Margin="0,4,0,0" />
+                            <ItemsControl ItemsSource="{Binding SelectedCustomer.History}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:PastPurchase">
+                                        <Grid ColumnDefinitions="86,*,Auto" Margin="0,5">
+                                            <TextBlock Classes="mono" Text="{Binding DateText}" FontSize="11" Foreground="{StaticResource Ink2}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,10,0" />
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Classes="mono" Text="{Binding TotalText}" FontSize="12.5" TextAlignment="Right" />
+                                                <TextBlock Classes="mono" Text="{Binding PointsText}" FontSize="10" Foreground="{StaticResource Ink2}" TextAlignment="Right" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Border>
+    </Border>
+</UserControl>

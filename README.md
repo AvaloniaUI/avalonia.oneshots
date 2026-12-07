@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Bottega Olivastro · Point of Sale](samples/deli-pos/)
+
+A point-of-sale terminal for a fictional Italian delicatessen in limestone, olive and terracotta: an illustrated catalogue of 82 products, a simulated scale for by-weight items, a paper-receipt basket with discounts and tax, a full-screen checkout with card, cash, voucher and split payments, loyalty rewards, held tickets, refunds, an end-of-day report and a customer-facing display. No real payments.
+
+[![Bottega Olivastro · Point of Sale](samples/deli-pos/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/deli-pos/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/deli-pos/)** · [Prompt and source](samples/deli-pos/)
+
 ### [Valmere ACC · Airspace Workstation](samples/atc-simulator/)
 
 An en-route air traffic control simulator over a fictional airspace: a custom-drawn radar with moving traffic, data blocks, trails and draggable labels, animated weather with a timeline, a paper-style flight strip board, vertical profile and sector charts, four scenarios with playback, and an airport surface view. Illustrative only.
