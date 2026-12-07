@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Ferro Due](samples/ferro-due/)
+
+A two-group espresso machine console with live extraction curves, programmable drink recipes, steam wands and service controls.
+
+[![Ferro Due barista console](samples/ferro-due/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/ferro-due/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/ferro-due/)** · [Prompt and source](samples/ferro-due/)
+
 ### [RelayDesk](samples/api-client-webhook-inspector/)
 
 An API client and webhook inspector with editable requests, side-by-side response comparisons, a five-stage latency waterfall and replayable local deliveries.
