@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Quartermaster.Browser/Quartermaster.Browser.csproj" />
+  <Project Path="Quartermaster.Desktop/Quartermaster.Desktop.csproj" />
+  <Project Path="Quartermaster/Quartermaster.csproj" />
+</Solution>

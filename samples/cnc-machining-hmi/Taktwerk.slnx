@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Taktwerk.Browser/Taktwerk.Browser.csproj" />
+  <Project Path="Taktwerk.Desktop/Taktwerk.Desktop.csproj" />
+  <Project Path="Taktwerk/Taktwerk.csproj" />
+</Solution>

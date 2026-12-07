@@ -1,0 +1,40 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="FerroDue.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <FontFamily x:Key="Display">avares://FerroDue/Assets/Fonts#Instrument Serif</FontFamily>
+    <FontFamily x:Key="Mono">avares://FerroDue/Assets/Fonts#IBM Plex Mono</FontFamily>
+    <SolidColorBrush x:Key="Copper">#E5AD83</SolidColorBrush>
+    <SolidColorBrush x:Key="Mint">#A9C9A4</SolidColorBrush>
+    <SolidColorBrush x:Key="Ink">#F2EDE3</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#B0B2A9</SolidColorBrush>
+    <SolidColorBrush x:Key="Edge">#3A3D37</SolidColorBrush>
+  </Application.Resources>
+  <Application.Styles>
+    <Fluent2Theme/>
+    <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml"/>
+    <Style Selector="UserControl"><Setter Property="FontFamily" Value="fonts:Inter#Inter"/><Setter Property="Foreground" Value="{StaticResource Ink}"/></Style>
+    <Style Selector="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <Style Selector="TextBlock.micro"><Setter Property="FontFamily" Value="{StaticResource Mono}"/><Setter Property="FontSize" Value="11"/><Setter Property="LetterSpacing" Value="1.15"/><Setter Property="Foreground" Value="{StaticResource Muted}"/></Style>
+    <Style Selector="TextBlock.serif"><Setter Property="FontFamily" Value="{StaticResource Display}"/></Style>
+    <Style Selector="TextBlock.mono"><Setter Property="FontFamily" Value="{StaticResource Mono}"/></Style>
+    <Style Selector="TextBlock.soft"><Setter Property="Foreground" Value="{StaticResource Muted}"/></Style>
+    <Style Selector="TextBlock.copper"><Setter Property="Foreground" Value="{StaticResource Copper}"/></Style>
+    <Style Selector="TextBlock.section"><Setter Property="FontSize" Value="21"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="Border.panel"><Setter Property="Background" Value="#20231F"/><Setter Property="BorderBrush" Value="{StaticResource Edge}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="7"/><Setter Property="ClipToBounds" Value="True"/></Style>
+    <Style Selector="Border.rule"><Setter Property="Background" Value="{StaticResource Edge}"/><Setter Property="Height" Value="1"/></Style>
+    <Style Selector="Button"><Setter Property="MinHeight" Value="42"/><Setter Property="CornerRadius" Value="4"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="13,7"/><Setter Property="Background" Value="#2B2E29"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="BorderBrush" Value="#464940"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><ControlTemplate><Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"><ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/></Border></ControlTemplate></Setter>
+    </Style>
+    <Style Selector="Button:pointerover /template/ Border#Chrome"><Setter Property="BorderBrush" Value="#BDA589"/></Style>
+    <Style Selector="Button:pressed /template/ Border#Chrome"><Setter Property="Opacity" Value="0.75"/></Style>
+    <Style Selector="Button:focus-visible /template/ Border#Chrome"><Setter Property="BorderBrush" Value="#FFE0A8"/><Setter Property="BoxShadow" Value="0 0 0 1 #FFE0A8"/></Style>
+    <Style Selector="Button:disabled"><Setter Property="Opacity" Value="0.45"/></Style>
+    <Style Selector="Button.primary"><Setter Property="Background" Value="#DDA47C"/><Setter Property="Foreground" Value="#211B16"/><Setter Property="BorderBrush" Value="#E5B08B"/></Style>
+    <Style Selector="Button.stop"><Setter Property="Background" Value="#3C2E25"/><Setter Property="Foreground" Value="#F0BD96"/><Setter Property="BorderBrush" Value="#7B5A42"/></Style>
+    <Style Selector="Button.nav"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Foreground" Value="#C5C5BA"/></Style>
+    <Style Selector="Button.nav.chosen"><Setter Property="Background" Value="#34312B"/><Setter Property="Foreground" Value="#F0C29C"/><Setter Property="BorderBrush" Value="#524638"/></Style>
+    <Style Selector="Button.segment"><Setter Property="Padding" Value="10,3"/><Setter Property="MinHeight" Value="34"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="Button.segment.chosen"><Setter Property="Background" Value="#41433C"/><Setter Property="BorderBrush" Value="#656459"/></Style>
+    <Style Selector="TextBox"><Setter Property="MinHeight" Value="42"/></Style>
+    <Style Selector="NumericUpDown"><Setter Property="MinHeight" Value="42"/></Style>
+  </Application.Styles>
+</Application>

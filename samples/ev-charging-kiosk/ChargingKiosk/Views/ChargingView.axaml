@@ -1,0 +1,209 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:c="using:ChargingKiosk.Controls"
+             xmlns:ch="using:Avalonia.Controls.Charts"
+             x:Class="ChargingKiosk.Views.ChargingView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.fault">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="RenderTransform" Value="translateY(60px)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.35" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.45" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.fault.show">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+            <Setter Property="RenderTransform" Value="translateY(0px)" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <ScrollViewer Classes="on-blue" HorizontalScrollBarVisibility="Disabled">
+            <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+                <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+
+                    <!-- The dial: battery ring, the car inside it, energy streaming in. -->
+                    <StackPanel Classes="colA" VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,-22" ZIndex="2">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <c:RollingNumber Classes="num xl acid" Value="{Binding SocPercent}" Format="0" FontWeight="Regular" />
+                                <TextBlock Classes="num l acid" Text="%" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,0,0">
+                                <TextBlock Classes="eyebrow" Text="{Binding ChargeStatus}" TextAlignment="Right" />
+                                <TextBlock Classes="unit" Text="{Binding GoalText}" TextAlignment="Right" Margin="0,4,0,0" />
+                                <TextBlock Classes="unit" Text="{Binding VehicleModel}" TextAlignment="Right" />
+                            </StackPanel>
+                        </Grid>
+                        <Panel MaxWidth="560" Height="{Binding $self.Bounds.Width}">
+                            <ch:ProgressDonutChart Value="{Binding SocPercent}" MaxValue="100" StartAngle="-90"
+                                                   RingThickness="22" ShowPercentage="False" ShowGlow="True"
+                                                   IsAnimationEnabled="False" IsValueAnimationEnabled="True"
+                                                   Background="Transparent"
+                                                   TrackBrush="{StaticResource CreamFaint}"
+                                                   ValueBrush="{StaticResource Acid}" />
+                            <c:ChargingStage Kind="{Binding VehicleKind}" Soc="{Binding SocFraction}"
+                                             PowerFraction="{Binding PowerFraction}" IsFlowing="{Binding IsFlowing}" />
+                        </Panel>
+                    </StackPanel>
+
+                    <!-- Readings, set at different scales and offsets instead of a grid of tiles. -->
+                    <StackPanel Classes="colB" VerticalAlignment="Center">
+                        <Border Background="{StaticResource Coral}" CornerRadius="18" Padding="18,14" Margin="0,0,0,18"
+                                IsVisible="{Binding ShowReductionBanner}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="POWER REDUCED" FontSize="12" FontWeight="Bold" LetterSpacing="2"
+                                               Foreground="{StaticResource Ink}" />
+                                    <TextBlock Text="{Binding ReductionText}" FontSize="15" TextWrapping="Wrap"
+                                               Foreground="{StaticResource Ink}" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="k" Background="{StaticResource Ink}"
+                                        Foreground="{StaticResource Cream}" MinHeight="48" Padding="20,0" Margin="12,0,0,0"
+                                        Command="{Binding KeepChargingCommand}" Content="OK" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Classes="label" Text="POWER NOW" />
+                        <Grid ColumnDefinitions="Auto,Auto,*">
+                            <c:RollingNumber Classes="num xl" Value="{Binding PowerKw}" Format="0" />
+                            <TextBlock Grid.Column="1" Classes="num l" Text="kW" VerticalAlignment="Bottom" Margin="8,0,0,12"
+                                       Opacity="0.7" />
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,18">
+                                <TextBlock Classes="label" Text="ELAPSED" TextAlignment="Right" />
+                                <TextBlock Classes="num m" Text="{Binding ElapsedText}" TextAlignment="Right" />
+                            </StackPanel>
+                        </Grid>
+                        <Rectangle Classes="rule" Margin="0,2,0,14" />
+
+                        <Grid ColumnDefinitions="5*,7*">
+                            <StackPanel>
+                                <TextBlock Classes="num l acid" Text="{Binding RemainingValue}" />
+                                <TextBlock Classes="unit" Text="{Binding RemainingUnit}" />
+                                <TextBlock Classes="unit" Text="{Binding FinishClockText}" Opacity="0.6" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,30,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:RollingNumber Classes="num l" Value="{Binding EnergyKwh}" Format="0.0" />
+                                    <TextBlock Classes="unit" Text="kWh" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                                </StackPanel>
+                                <TextBlock Classes="unit" Text="energy delivered" Opacity="0.6" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="7*,5*" Margin="0,18,0,0">
+                            <StackPanel Margin="26,0,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <TextBlock Classes="num l" Text="€" Opacity="0.7" />
+                                    <c:RollingNumber Classes="num l" Value="{Binding Cost}" Format="0.00" />
+                                </StackPanel>
+                                <TextBlock Classes="unit" Text="{Binding ProjectedCostText}" Opacity="0.6" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,26,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <TextBlock Classes="num l acid" Text="+" />
+                                    <c:RollingNumber Classes="num l acid" Value="{Binding RangeAddedKm}" Format="0" />
+                                </StackPanel>
+                                <TextBlock Classes="unit" Text="km of range" Opacity="0.6" />
+                            </StackPanel>
+                        </Grid>
+
+                        <WrapPanel Margin="0,26,0,0">
+                            <Button Classes="k ghost" Margin="0,0,12,12" Command="{Binding ToggleCurveCommand}"
+                                    Content="{Binding CurveToggleText}" />
+                            <Button Classes="k ghost" Margin="0,0,12,12" BorderBrush="{StaticResource Coral}"
+                                    Foreground="{StaticResource Coral}" Command="{Binding StopChargingCommand}"
+                                    Content="Stop charging" />
+                        </WrapPanel>
+
+                        <!-- Expandable charging curve: what was delivered, and what is still to come. -->
+                        <StackPanel IsVisible="{Binding IsCurveExpanded}" Margin="0,6,0,0">
+                            <Rectangle Classes="rule" Margin="0,0,0,12" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="lead" Text="{Binding CurveInspectTitle}" />
+                                    <TextBlock Classes="body" Text="{Binding CurveInspectDetail}" FontSize="14" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="12,4,0,0" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Rectangle Width="18" Height="4" Fill="{StaticResource Acid}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Delivered" FontSize="13" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Rectangle Width="18" Height="4" Fill="{StaticResource Cream}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Projected" FontSize="13" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                            <ch:CartesianChart Height="240" Margin="-6,8,0,0" IsAnimationEnabled="False" ShowLegend="False"
+                                               Background="Transparent" PlotAreaBackground="Transparent"
+                                               LabelForeground="{StaticResource Cream}" TrackballMode="Vertical">
+                                <ch:CartesianChart.HorizontalAxis>
+                                    <ch:CategoryAxis Title="Minutes" ShowGridLines="False" LabelFitMode="Hide"
+                                                     LabelForeground="{StaticResource Cream}" LabelFontSize="12"
+                                                     AxisLineStroke="{StaticResource CreamFaint}" ShowTickLines="False" />
+                                </ch:CartesianChart.HorizontalAxis>
+                                <ch:CartesianChart.VerticalAxis>
+                                    <ch:NumericalAxis Minimum="0" Maximum="{Binding CurveAxisMax}" Title="kW"
+                                                      GridLineBrush="{StaticResource CreamFaint}"
+                                                      LabelForeground="{StaticResource Cream}" LabelFontSize="12"
+                                                      ShowAxisLine="False" ShowTickLines="False" />
+                                </ch:CartesianChart.VerticalAxis>
+                                <ch:CartesianChart.Series>
+                                    <ch:LineSeries Title="Projected" ItemsSource="{Binding CurvePoints}"
+                                                   ValuePath="Projected" CategoryPath="Label" EmptyPointMode="Gap"
+                                                   Stroke="{StaticResource Cream}" StrokeThickness="2.5"
+                                                   IsSelectionEnabled="True" SelectionMode="Single"
+                                                   SelectionBrush="{StaticResource Cream}"
+                                                   SelectedIndex="{Binding CurveSelectedIndex, Mode=TwoWay}">
+                                        <ch:LineSeries.StrokeDashStyle>
+                                            <DashStyle Dashes="3,2.5" />
+                                        </ch:LineSeries.StrokeDashStyle>
+                                    </ch:LineSeries>
+                                    <ch:AreaSeries Title="Delivered" ItemsSource="{Binding CurvePoints}"
+                                                   ValuePath="Delivered" CategoryPath="Label" EmptyPointMode="Gap"
+                                                   Fill="{StaticResource Acid}" FillOpacity="0.32"
+                                                   Stroke="{StaticResource Acid}" StrokeThickness="3"
+                                                   IsSelectionEnabled="True" SelectionMode="Single"
+                                                   SelectionBrush="{StaticResource Cream}"
+                                                   SelectedIndex="{Binding CurveSelectedIndex, Mode=TwoWay}" />
+                                </ch:CartesianChart.Series>
+                            </ch:CartesianChart>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Panel>
+        </ScrollViewer>
+
+        <!-- Disconnection and interruption take over the whole screen in coral. -->
+        <Border Classes="fault on-green" Classes.show="{Binding IsFaulted}" Background="{StaticResource Coral}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Classes="page" VerticalAlignment="Center" MaxWidth="760">
+                    <TextBlock Classes="eyebrow" Text="CHARGING STOPPED  ·  NOTHING IS BEING BILLED" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="hero" Text="{Binding FaultTitle}" HorizontalAlignment="Left" />
+                    <TextBlock Classes="lead" Text="{Binding FaultBody}" Margin="0,20,0,0" />
+                    <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,20,0,0">
+                        <TextBlock Classes="num l" FontWeight="Regular">
+                            <Run Text="{Binding SocPercent, StringFormat={}{0:0}}" /><Run Text="%" />
+                        </TextBlock>
+                        <TextBlock Classes="unit" Text="in the battery&#10;so far" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                    </StackPanel>
+                    <WrapPanel Margin="0,26,0,0">
+                        <Button Classes="k cta" Margin="0,0,12,12" Command="{Binding RecoverCommand}"
+                                Foreground="{StaticResource Cream}" IsEnabled="{Binding !IsRecovering}"
+                                Content="{Binding FaultAction}" />
+                        <Button Classes="k ghost" MinHeight="68" Margin="0,0,12,12" Command="{Binding StopChargingCommand}"
+                                Content="End and pay" />
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Panel>
+</UserControl>

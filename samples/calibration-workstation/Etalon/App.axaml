@@ -1,0 +1,262 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Etalon.App"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <FontFamily x:Key="SerifFont">avares://Etalon/Assets/Fonts#IBM Plex Serif</FontFamily>
+            <FontFamily x:Key="SansFont">avares://Etalon/Assets/Fonts#IBM Plex Sans Condensed</FontFamily>
+            <FontFamily x:Key="MonoFont">avares://Etalon/Assets/Fonts#IBM Plex Mono</FontFamily>
+            <FontFamily x:Key="ContentControlThemeFontFamily">avares://Etalon/Assets/Fonts#IBM Plex Sans Condensed</FontFamily>
+
+            <Color x:Key="Mint">#DCE4DF</Color>
+            <SolidColorBrush x:Key="MintBrush" Color="#DCE4DF" />
+            <SolidColorBrush x:Key="MintLightBrush" Color="#E9EEEA" />
+            <SolidColorBrush x:Key="MintDeepBrush" Color="#C9D4CD" />
+            <SolidColorBrush x:Key="PaperBrush" Color="#FBF8F1" />
+            <SolidColorBrush x:Key="PaperShadeBrush" Color="#F3EFE4" />
+            <SolidColorBrush x:Key="RuleBrush" Color="#AEBBB3" />
+            <SolidColorBrush x:Key="RuleDarkBrush" Color="#7F8E86" />
+            <SolidColorBrush x:Key="GraphiteBrush" Color="#22272B" />
+            <SolidColorBrush x:Key="Ink2Brush" Color="#454C52" />
+            <SolidColorBrush x:Key="Ink3Brush" Color="#6E767C" />
+            <SolidColorBrush x:Key="Ink4Brush" Color="#A3AAAE" />
+            <SolidColorBrush x:Key="BurgundyBrush" Color="#7A1D2C" />
+            <SolidColorBrush x:Key="BurgundyDarkBrush" Color="#5E1421" />
+            <SolidColorBrush x:Key="BurgundyTintBrush" Color="#F1E3E3" />
+            <SolidColorBrush x:Key="OkBrush" Color="#3D6B57" />
+            <SolidColorBrush x:Key="WarnBrush" Color="#B07B22" />
+            <SolidColorBrush x:Key="FailBrush" Color="#A3202F" />
+
+            <!-- Fluent theme tokens: square corners, burgundy accent, paper surfaces -->
+            <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+            <Color x:Key="SystemAccentColor">#7A1D2C</Color>
+            <Color x:Key="SystemAccentColorDark1">#6A1826</Color>
+            <Color x:Key="SystemAccentColorDark2">#5E1421</Color>
+            <Color x:Key="SystemAccentColorDark3">#4A0F1A</Color>
+            <Color x:Key="SystemAccentColorLight1">#934050</Color>
+            <Color x:Key="SystemAccentColorLight2">#B07580</Color>
+            <Color x:Key="SystemAccentColorLight3">#D8B9BE</Color>
+            <SolidColorBrush x:Key="TextControlBackground" Color="#FBF8F1" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#7F8E86" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#22272B" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#7A1D2C" />
+            <SolidColorBrush x:Key="TextControlForeground" Color="#22272B" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#22272B" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#22272B" />
+            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+            <x:Double x:Key="TextControlThemeMinHeight">26</x:Double>
+            <Thickness x:Key="TextControlThemePadding">6,3,6,3</Thickness>
+
+            <SolidColorBrush x:Key="TreeDataGridGridLinesBrush" Color="#D6DCD7" />
+            <SolidColorBrush x:Key="TreeDataGridSelectedCellBackgroundBrush" Color="#F1E3E3" />
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml" />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+
+        <!-- ================================================================ type -->
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="Foreground" Value="{StaticResource GraphiteBrush}" />
+        </Style>
+        <Style Selector="TextBlock.cap">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="LetterSpacing" Value="1.1" />
+            <Setter Property="Foreground" Value="{StaticResource Ink3Brush}" />
+        </Style>
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="20" />
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="TextBlock.h3">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="TextBlock.sec">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontStyle" Value="Italic" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource BurgundyBrush}" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.val">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{StaticResource Ink3Brush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.burg">
+            <Setter Property="Foreground" Value="{StaticResource BurgundyBrush}" />
+        </Style>
+
+        <!-- ================================================================ sheets -->
+        <Style Selector="Border.sheet">
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RuleDarkBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{StaticResource MintLightBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+        <Style Selector="Border.rule">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{StaticResource RuleBrush}" />
+        </Style>
+        <Style Selector="Border.workspace">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.28" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.32" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================ buttons -->
+        <Style Selector="Button, ToggleButton, RadioButton.seg">
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RuleDarkBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource GraphiteBrush}" />
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button:pointerover, ToggleButton:pointerover, RadioButton.seg:pointerover">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{StaticResource GraphiteBrush}" />
+        </Style>
+        <Style Selector="Button:pressed, ToggleButton:pressed, RadioButton.seg:pressed">
+            <Setter Property="Background" Value="{StaticResource MintDeepBrush}" />
+        </Style>
+        <Style Selector="Button:disabled, ToggleButton:disabled, RadioButton.seg:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="ToggleButton:checked, RadioButton.seg:checked">
+            <Setter Property="Background" Value="{StaticResource GraphiteBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource GraphiteBrush}" />
+            <Setter Property="Foreground" Value="#FBF8F1" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{StaticResource BurgundyBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BurgundyBrush}" />
+            <Setter Property="Foreground" Value="#FBF8F1" />
+        </Style>
+        <Style Selector="Button.primary:pointerover">
+            <Setter Property="Background" Value="{StaticResource BurgundyDarkBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BurgundyDarkBrush}" />
+        </Style>
+        <Style Selector="Button.small, ToggleButton.small, RadioButton.seg.small">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="MinHeight" Value="22" />
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource BurgundyBrush}" />
+            <Setter Property="Padding" Value="4,0" />
+        </Style>
+
+        <!-- ================================================================ checkboxes, sliders -->
+        <Style Selector="CheckBox">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource GraphiteBrush}" />
+            <Setter Property="MinHeight" Value="24" />
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="Foreground" Value="{StaticResource BurgundyBrush}" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- ================================================================ lists -->
+        <Style Selector="ListBox.plain">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem:selected /template/ Border#SelectionIndicator, ListBox.plain ListBoxItem /template/ Rectangle#SelectionIndicator">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- ================================================================ tables -->
+        <Style Selector="TreeDataGrid">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+        </Style>
+        <Style Selector="TreeDataGrid TreeDataGridColumnHeader">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{StaticResource Ink3Brush}" />
+            <Setter Property="Background" Value="{StaticResource MintLightBrush}" />
+        </Style>
+        <Style Selector="TreeDataGrid TreeDataGridRow:selected">
+            <Setter Property="Background" Value="{StaticResource BurgundyTintBrush}" />
+        </Style>
+    </Application.Styles>
+</Application>

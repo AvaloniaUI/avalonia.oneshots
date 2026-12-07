@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Etalon.ViewModels"
+             xmlns:c="using:Etalon.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Etalon.Views.CompareView"
+             x:DataType="vm:MainViewModel">
+
+    <StackPanel Spacing="12">
+        <Border Classes="sheet">
+            <StackPanel>
+                <Border Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="sec" Text="§ 1" VerticalAlignment="Center" />
+                            <TextBlock Classes="h2" Text="Six instruments against one reference" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <WrapPanel>
+                            <Button Classes="primary small" Content="{Binding Compare.RunLabel}" Command="{Binding Compare.RunCommand}" Margin="0,0,4,6" />
+                            <Button Classes="small" Content="Show all / solo first" Command="{Binding Compare.ToggleAllCommand}" Margin="0,0,14,6" />
+                            <TextBlock Classes="cap" Text="SHARED REFERENCE" VerticalAlignment="Center" Margin="0,0,6,6" />
+                            <TextBlock Classes="mono" Text="{Binding Compare.SharedText}" Foreground="{StaticResource BurgundyBrush}" VerticalAlignment="Center" Margin="0,0,0,6" />
+                        </WrapPanel>
+                        <!-- Sensor identities -->
+                        <ItemsControl ItemsSource="{Binding Compare.Entries}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CompareEntry">
+                                    <Border Width="160" Margin="0,0,6,6" Padding="6,4" Background="{StaticResource PaperBrush}" BorderBrush="{Binding Brush}" BorderThickness="0,0,0,3">
+                                        <DockPanel>
+                                            <CheckBox DockPanel.Dock="Right" IsChecked="{Binding Included}" MinWidth="0" Padding="0" VerticalAlignment="Center" ToolTip.Tip="Include in the comparison" />
+                                            <c:SensorGlyph DockPanel.Dock="Left" Kind="{Binding Spec.Kind}" Accent="{Binding Spec.Color}" Width="30" Height="30" Margin="0,0,6,0" />
+                                            <StackPanel VerticalAlignment="Center" Spacing="0">
+                                                <TextBlock Text="{Binding Code}" FontFamily="{StaticResource SerifFont}" FontWeight="SemiBold" FontSize="12" />
+                                                <TextBlock Text="{Binding Name}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <c:AdaptiveColumns Weights="1.3,1" Gap="0" Breakpoint="Medium" StretchHeight="True">
+                    <c:ComparePlot Model="{Binding Compare}" Deviation="True" Height="400" />
+                    <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="1,0,0,0">
+                        <c:ComparePlot Model="{Binding Compare}" Deviation="False" Height="400" />
+                    </Border>
+                </c:AdaptiveColumns>
+                <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,1,0,0" Padding="12,6">
+                    <TextBlock Classes="note" FontSize="11"
+                               Text="Every instrument is normalised to percent of its own span, so a thermometer, a load cell and an encoder share one sheet. Hover a curve to bring it forward; hover the sheet to read all six at one reference." />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="sheet">
+            <StackPanel>
+                <Border Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Classes="note" Text="click a row to include or exclude" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="sec" Text="§ 2" VerticalAlignment="Center" />
+                            <TextBlock Classes="h2" Text="Characteristics" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <c:CharacteristicMatrix Model="{Binding Compare}" />
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="sheet" Padding="14,12">
+            <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Classes="sec" Text="§ 3" VerticalAlignment="Center" />
+                    <TextBlock Classes="h2" Text="Maximum error, % of span" VerticalAlignment="Center" />
+                </StackPanel>
+                <charts:CartesianChart Height="230" IsAnimationEnabled="True" ShowLegend="False">
+                    <charts:CartesianChart.HorizontalAxis>
+                        <charts:CategoryAxis ShowGridLines="False" />
+                    </charts:CartesianChart.HorizontalAxis>
+                    <charts:CartesianChart.VerticalAxis>
+                        <charts:NumericalAxis Title="% FS" Minimum="0" />
+                    </charts:CartesianChart.VerticalAxis>
+                    <charts:CartesianChart.Series>
+                        <charts:BarSeries Title="Max error" ItemsSource="{Binding Compare.ErrorBars}" ValuePath="Value" CategoryPath="Label"
+                                          PointBrushPath="Brush" ShowLabels="True" LabelFormat="0.000" />
+                    </charts:CartesianChart.Series>
+                </charts:CartesianChart>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

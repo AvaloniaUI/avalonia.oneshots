@@ -1,0 +1,58 @@
+/* Parchment splash shown while the runtime loads */
+.avalonia-splash {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background: #F4EDE1;
+    color: #3B1F3A;
+    font-family: Georgia, 'Times New Roman', serif;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    pointer-events: none;
+}
+
+.lumen-splash {
+    text-align: center;
+}
+
+.lumen-splash h1 {
+    font-weight: 600;
+    font-size: 2.4rem;
+    margin: 18px 0 4px;
+    letter-spacing: 0.01em;
+}
+
+.lumen-splash p {
+    font-style: italic;
+    margin: 0 0 14px;
+    color: #6E4F6A;
+}
+
+.lumen-splash small {
+    font-family: system-ui, sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9A5A4C;
+}
+
+.lumen-ring {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: 2px solid #E6CFC4;
+    border-top-color: #B76E5D;
+    animation: lumen-spin 1.1s linear infinite;
+}
+
+@keyframes lumen-spin {
+    to { transform: rotate(360deg); }
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

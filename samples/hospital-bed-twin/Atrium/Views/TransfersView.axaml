@@ -1,0 +1,270 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:c="using:Atrium.Controls"
+             x:Class="Atrium.Views.TransfersView"
+             x:DataType="vm:TransfersViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.pane0"><Setter Property="Width" Value="300" /><Setter Property="BorderThickness" Value="0,0,1,0" /></Style>
+        <Style Selector="Border.pane2"><Setter Property="Width" Value="360" /></Style>
+        <Style Selector="Border.pane1"><Setter Property="Grid.Column" Value="1" /></Style>
+        <Style Selector="Border.pane2"><Setter Property="Grid.Column" Value="2" /><Setter Property="BorderThickness" Value="1,0,0,0" /></Style>
+        <Style Selector="Border.pane[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Border.pane.off[(c|Responsive.Medium)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Button.patient">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineSoft}" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="FontFamily" Value="{StaticResource Hum}" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Cursor" Value="SizeAll" />
+        </Style>
+        <Style Selector="ListBox.plain">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineSoft}" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ButterPale}" />
+        </Style>
+        <Style Selector="Grid.kv > TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Grid.kv > TextBlock.k">
+            <Setter Property="Foreground" Value="{StaticResource Ink3}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- pane switch on smaller screens -->
+        <Border Classes="medium-only" Background="{StaticResource Paper}" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="8,6">
+            <UniformGrid Columns="3" ColumnSpacing="6">
+                <Button Classes="small" Classes.on="{Binding !PaneOff0}" Content="1 · Patient" Command="{Binding ShowPaneCommand}" CommandParameter="0" HorizontalAlignment="Stretch" />
+                <Button Classes="small" Classes.on="{Binding !PaneOff1}" Content="2 · Model" Command="{Binding ShowPaneCommand}" CommandParameter="1" HorizontalAlignment="Stretch" />
+                <Button Classes="small" Classes.on="{Binding !PaneOff2}" Content="3 · Plan" Command="{Binding ShowPaneCommand}" CommandParameter="2" HorizontalAlignment="Stretch" />
+            </UniformGrid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+            <!-- ================================================= patients -->
+            <Border Classes="pane pane0" Classes.off="{Binding PaneOff0}" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="12,12,12,8" Spacing="8">
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="IN-HOUSE PATIENTS" />
+                            <TextBlock Classes="h2" Text="Choose who is moving" />
+                        </StackPanel>
+                        <TextBox Text="{Binding Search}" PlaceholderText="Search name, record or bed">
+                            <TextBox.InnerLeftContent>
+                                <Path Classes="ic" Data="{StaticResource IcSearch}" Width="14" Height="14" Margin="8,0,0,0" Opacity="0.6" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <TextBlock Classes="small wrap" FontSize="11" Text="Tap a patient to plan their move, or drag the card on to a highlighted bed in the model." />
+                    </StackPanel>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="PatientList" ItemsSource="{Binding Patients}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PatientRow">
+                                    <Button Classes="patient" Command="{Binding $parent[UserControl].((vm:TransfersViewModel)DataContext).SelectPatientCommand}" CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Border Width="30" Height="30" CornerRadius="15" Background="{Binding Tint}" Margin="0,0,9,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource Geo}" FontWeight="SemiBold" FontSize="11"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{Binding Deep}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="small" Text="{Binding WardText}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Classes="num" Text="{Binding BedText}" FontWeight="Medium" FontSize="12.5" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- ================================================= model -->
+            <Border Classes="pane pane1" Classes.off="{Binding PaneOff1}">
+                <Panel>
+                    <c:HospitalModel x:Name="Model"
+                                     Simulation="{Binding Main.Sim}"
+                                     FocusLevel="{Binding Main.FocusLevel}"
+                                     PlanView="{Binding Main.PlanView}"
+                                     SelectedBed="{Binding Main.SelectedBed}"
+                                     SelectedRoom="{Binding Main.SelectedRoom}"
+                                     HighlightDepartment="{Binding Main.HighlightDepartment}" />
+                    <Border Classes="sheet" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Padding="12,8">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="label" Text="DESTINATION EXPLORER" />
+                            <TextBlock Classes="h2" Text="{Binding Main.FocusText}" />
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                                <Button Classes="small" Command="{Binding Main.OverviewCommand}">Building</Button>
+                                <Button Classes="small" Command="{Binding Main.FloorDownCommand}"><Path Classes="ic" Data="{StaticResource IcDown}" Width="13" Height="13" /></Button>
+                                <Button Classes="small" Command="{Binding Main.FloorUpCommand}"><Path Classes="ic" Data="{StaticResource IcUp}" Width="13" Height="13" /></Button>
+                                <Button Classes="small" Classes.on="{Binding Main.PlanView}" Command="{Binding Main.TogglePlanCommand}">Plan</Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="sheet not-narrow" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14" Padding="10,6">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Ellipse Width="10" Height="10" Stroke="#2E9E7E" StrokeThickness="2" />
+                                <TextBlock Classes="small" Text="Free beds you can choose" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Line StartPoint="0,5" EndPoint="18,5" Stroke="#D99A2B" StrokeThickness="2" StrokeDashArray="2,2" />
+                                <TextBlock Classes="small" Text="Route preview" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Line StartPoint="0,5" EndPoint="18,5" Stroke="{StaticResource Ink}" StrokeThickness="2" StrokeDashArray="2,2" />
+                                <TextBlock Classes="small" Text="Moves under way" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Panel>
+            </Border>
+
+            <!-- ================================================= plan -->
+            <Border Classes="pane pane2" Classes.off="{Binding PaneOff2}" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="14,12,14,18" Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="TRANSFER PLAN" />
+                                <TextBlock Classes="h2" Text="{Binding PatientTitle}" />
+                                <TextBlock Classes="small wrap" Text="{Binding PatientLine}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="ghost icon" IsVisible="{Binding HasPatient}" Command="{Binding ClearPatientCommand}" ToolTip.Tip="Clear" VerticalAlignment="Top">
+                                <Path Classes="ic" Data="{StaticResource IcClose}" />
+                            </Button>
+                        </Grid>
+
+                        <!-- confirmation -->
+                        <Border IsVisible="{Binding ShowConfirmation}" Classes="sheet" BoxShadow="none" Background="{StaticResource Ivory}" Padding="12">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto,*">
+                                    <Border Background="{Binding OriginTint}" CornerRadius="5" Padding="10,7">
+                                        <StackPanel>
+                                            <TextBlock Classes="label" Text="FROM" Foreground="{StaticResource Ink2}" />
+                                            <TextBlock Classes="num h2" Text="{Binding OriginCode}" />
+                                            <TextBlock Classes="small" Text="{Binding OriginPlace}" FontSize="11" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Path Grid.Column="1" Classes="ic" Data="{StaticResource IcArrow}" Margin="6,0" />
+                                    <Border Grid.Column="2" Background="{Binding DestinationTint}" CornerRadius="5" Padding="10,7">
+                                        <StackPanel>
+                                            <TextBlock Classes="label" Text="TO" Foreground="{StaticResource Ink2}" />
+                                            <TextBlock Classes="num h2" Text="{Binding DestinationCode}" />
+                                            <TextBlock Classes="small" Text="{Binding DestinationPlace}" FontSize="11" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                                <Grid Classes="kv" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                                    <TextBlock Classes="k" Text="Route" /><TextBlock Grid.Column="1" Text="{Binding RouteText}" />
+                                    <TextBlock Grid.Row="1" Classes="k" Text="Reservation" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ReservationText}" />
+                                    <TextBlock Grid.Row="2" Classes="k" Text="Escort" /><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EscortText}" />
+                                    <TextBlock Grid.Row="3" Classes="k" Text="Handover from" /><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding HandoverFrom}" />
+                                    <TextBlock Grid.Row="4" Classes="k" Text="Handover to" /><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding HandoverTo}" />
+                                    <TextBlock Grid.Row="5" Classes="k" Text="Duration" /><TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DurationText}" />
+                                </Grid>
+                                <StackPanel Spacing="6" IsVisible="{Binding CanReserve}">
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                        <ComboBox ItemsSource="{Binding Escorts}" SelectedItem="{Binding Escort}" HorizontalAlignment="Stretch" />
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Reasons}" SelectedItem="{Binding Reason}" HorizontalAlignment="Stretch" />
+                                    </Grid>
+                                    <TextBox Text="{Binding HandoverNotes}" PlaceholderText="Handover note (administrative)" />
+                                </StackPanel>
+                                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                    <Button Classes="primary" Content="Reserve bed" Command="{Binding ReserveCommand}" IsVisible="{Binding CanReserve}" />
+                                    <Button Classes="primary" Content="Start the move" Command="{Binding StartCommand}" IsVisible="{Binding CanStart}" />
+                                    <Button Content="Cancel transfer" Command="{Binding CancelCommand}" IsVisible="{Binding CanCancel}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Classes="small wrap" Text="{Binding Message}" />
+
+                        <!-- destinations -->
+                        <StackPanel IsVisible="{Binding HasPatient}" Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="label" Text="FREE BEDS" VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding DepartmentFilters}" SelectedItem="{Binding DestinationFilter}" MinWidth="150" />
+                            </Grid>
+                            <ListBox Classes="plain" ItemsSource="{Binding Destinations}" SelectedItem="{Binding SelectedDestination}" MaxHeight="300">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DestinationRow">
+                                        <Grid ColumnDefinitions="6,60,*">
+                                            <Border Background="{Binding Tint}" CornerRadius="2" Margin="0,1,0,1" />
+                                            <TextBlock Grid.Column="1" Classes="num" Text="{Binding Code}" FontWeight="Medium" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{Binding Ward}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="small" FontSize="11" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding Level}" /><Run Text=" · " /><Run Text="{Binding Room}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+
+                        <!-- moves -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="label" Text="MOVES TODAY" />
+                            <TextBlock Classes="small" Text="No moves yet." IsVisible="{Binding NoMoves}" />
+                            <ItemsControl ItemsSource="{Binding Active}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TransferRow">
+                                        <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1" Padding="0,7">
+                                            <StackPanel Spacing="4">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <Border Classes="dot" Background="{Binding StateBrush}" Margin="0,0,7,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Patient}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Classes="num small" Text="{Binding Id}" />
+                                                </Grid>
+                                                <TextBlock Classes="small num" FontSize="11.5">
+                                                    <Run Text="{Binding From}" /><Run Text=" → " /><Run Text="{Binding To}" /><Run Text="  ·  " /><Run Text="{Binding StateText}" />
+                                                </TextBlock>
+                                                <ProgressBar Value="{Binding Progress}" Maximum="1" Height="3" MinHeight="3" IsVisible="{Binding IsActive}" />
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <Button Classes="small" Content="Show" Command="{Binding $parent[UserControl].((vm:TransfersViewModel)DataContext).ShowRowCommand}" CommandParameter="{Binding}" />
+                                                    <Button Classes="small primary" Content="Start" IsVisible="{Binding CanStart}" Command="{Binding $parent[UserControl].((vm:TransfersViewModel)DataContext).StartRowCommand}" CommandParameter="{Binding}" />
+                                                    <Button Classes="small" Content="Cancel" IsVisible="{Binding CanCancel}" Command="{Binding $parent[UserControl].((vm:TransfersViewModel)DataContext).CancelRowCommand}" CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- drag ghost -->
+        <Canvas Grid.RowSpan="2" IsHitTestVisible="False">
+            <Border x:Name="Ghost" IsVisible="False" Classes="sheet" Padding="10,6" Background="{StaticResource Ink}" BorderThickness="0">
+                <TextBlock x:Name="GhostText" Foreground="{StaticResource Ivory}" FontSize="12.5" />
+            </Border>
+        </Canvas>
+    </Grid>
+</UserControl>

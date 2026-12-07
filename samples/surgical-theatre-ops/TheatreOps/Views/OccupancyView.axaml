@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TheatreOps.ViewModels"
+             xmlns:c="using:TheatreOps.Controls"
+             x:Class="TheatreOps.Views.OccupancyView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="workspace">
+        <Border Classes="page" Padding="0,14,0,14">
+            <Grid Classes="split" ColumnDefinitions="*,Auto" RowDefinitions="*,Auto" ColumnSpacing="14" RowSpacing="14">
+                <!-- Floor plan -->
+                <Border Classes="panel main">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="16,12,16,6">
+                            <StackPanel>
+                                <TextBlock Classes="kicker" Text="SURGICAL FLOOR · LEVEL 2" />
+                                <TextBlock Classes="h1" Text="Theatre occupancy" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="small roomy-only" Text="Select a theatre to open its cutaway" VerticalAlignment="Bottom" />
+                        </Grid>
+                        <WrapPanel DockPanel.Dock="Bottom" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" Margin="16,6,16,12">
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="White" BorderBrush="{StaticResource Rule}" BorderThickness="1" /><TextBlock Classes="small" Text="Available" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#C9D6F7" /><TextBlock Classes="small" Text="Preparing" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#7F97E6" /><TextBlock Classes="small" Text="In surgery" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#B5C4F1" /><TextBlock Classes="small" Text="Recovery handover" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="{StaticResource ApricotSoft}" /><TextBlock Classes="small" Text="Cleaning" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#EEF2FC" BorderBrush="{StaticResource Rule}" BorderThickness="1" /><TextBlock Classes="small" Text="Turnaround" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#EDEDEA" /><TextBlock Classes="small" Text="Closed" /></StackPanel>
+                        </WrapPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <c:FloorPlan Classes="plan" Hospital="{Binding Hospital}" Now="{Binding Now}"
+                                         SelectedTheatre="{Binding SelectedTheatre}" SelectCommand="{Binding SelectTheatreCommand}" Margin="8,0" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- Selected theatre -->
+                <Border Classes="panel side">
+                    <ScrollViewer>
+                        <StackPanel DataContext="{Binding TheatreDetail}" x:DataType="vm:TheatreDetailViewModel" Spacing="0">
+                            <Border BorderBrush="{Binding SpecialityBrush}" BorderThickness="0,0,0,6" Padding="16,12">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Classes="disp" Text="{Binding Code}" FontSize="64" FontWeight="Light" Margin="0,-8,0,-6" Foreground="{StaticResource Cobalt}" />
+                                    <StackPanel Grid.Column="1" Margin="12,4,0,0" VerticalAlignment="Center">
+                                        <TextBlock Classes="kicker" Text="{Binding Wing}" />
+                                        <TextBlock Classes="h2" Text="{Binding SpecialityName}" />
+                                        <TextBlock Classes="small" Text="{Binding AvailableText}" />
+                                    </StackPanel>
+                                    <Border Grid.Column="2" Classes="pill" Background="{Binding StatusBrush}" BorderBrush="{StaticResource Rule}" BorderThickness="1" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusInk}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <c:TheatreCutaway Height="300" Margin="0,4" Hospital="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Hospital}"
+                                              Now="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Now}" Theatre="{Binding Theatre}" />
+                            <StackPanel Margin="16,4,16,16" Spacing="14">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="kicker" Text="PROCEDURE" />
+                                    <Border Classes="rule" />
+                                    <TextBlock Classes="disp" Text="{Binding ProcedureText}" FontSize="17" FontWeight="Medium" Foreground="{StaticResource Ink}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="small" Text="{Binding ProcedureDetail}" />
+                                    <ProgressBar Classes="thin" Value="{Binding Progress}" Margin="0,4,0,0" />
+                                    <TextBlock Classes="small" Text="{Binding TurnaroundText}" Foreground="{StaticResource Ink}" />
+                                    <Button Classes="flat" Content="Show on schedule" HorizontalAlignment="Left" Margin="0,4,0,0" Command="{Binding ShowOnScheduleCommand}" />
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="kicker" Text="PERSONNEL" />
+                                    <Border Classes="rule" />
+                                    <TextBlock Classes="small" Text="No team in theatre" IsVisible="{Binding !Personnel.Count}" />
+                                    <ItemsControl ItemsSource="{Binding Personnel}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PersonViewModel">
+                                                <Grid ColumnDefinitions="36,*" Margin="0,4">
+                                                    <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource Cornflower}" HorizontalAlignment="Left">
+                                                        <TextBlock Classes="disp" Text="{Binding Initials}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Cobalt}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="12.5" />
+                                                        <TextBlock Classes="small"><Run Text="{Binding Duty}" /><Run Text=" · " /><Run Text="{Binding Status}" /></TextBlock>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="kicker" Text="EQUIPMENT IN ROOM" />
+                                    <Border Classes="rule" />
+                                    <TextBlock Classes="small" Text="No specialist equipment for this case" IsVisible="{Binding !Equipment.Count}" />
+                                    <ItemsControl ItemsSource="{Binding Equipment}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:EquipmentRowViewModel">
+                                                <Button Classes="row" Command="{Binding $parent[ItemsControl].((vm:TheatreDetailViewModel)DataContext).OpenEquipmentCommand}" CommandParameter="{Binding}">
+                                                    <Grid ColumnDefinitions="10,*,Auto" Margin="0,4">
+                                                        <Border Width="6" Background="{Binding StateBrush}" BorderBrush="{StaticResource Cobalt}" BorderThickness="0.5" />
+                                                        <StackPanel Grid.Column="1" Margin="6,0">
+                                                            <TextBlock FontSize="12.5"><Run Text="{Binding Id}" FontWeight="Bold" Foreground="{StaticResource Cobalt}" /><Run Text=" · " /><Run Text="{Binding Model}" /></TextBlock>
+                                                            <TextBlock Classes="small"><Run Text="{Binding StateText}" /><Run Text=" · home " /><Run Text="{Binding Location}" /></TextBlock>
+                                                        </StackPanel>
+                                                        <Border Grid.Column="2" Classes="pill" Background="{StaticResource Alert}" IsVisible="{Binding IsConflict}">
+                                                            <TextBlock Text="CONFLICT" Foreground="White" FontSize="9" />
+                                                        </Border>
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="kicker" Text="TODAY'S LIST" />
+                                    <Border Classes="rule" />
+                                    <ItemsControl ItemsSource="{Binding Cases}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:AssignmentViewModel">
+                                                <Button Classes="row" Command="{Binding $parent[ItemsControl].((vm:TheatreDetailViewModel)DataContext).OpenCaseCommand}" CommandParameter="{Binding}">
+                                                    <Grid ColumnDefinitions="4,96,*,Auto" Margin="0,3">
+                                                        <Border Background="{Binding Brush}" />
+                                                        <TextBlock Grid.Column="1" Classes="disp" Text="{Binding Time}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource Cobalt}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="2">
+                                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Classes="small" Text="{Binding Detail}" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="3" Classes="kicker" Text="{Binding State}" VerticalAlignment="Center" Margin="6,0,0,0" Classes.alert="{Binding IsConflict}" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Border>
+    </ScrollViewer>
+
+    <UserControl.Styles>
+        <Style Selector="c|FloorPlan.plan[(c|Responsive.Narrow)=True]">
+            <Setter Property="MinWidth" Value="720" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

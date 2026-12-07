@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:DeliPos.Models"
+             xmlns:v="using:DeliPos.Views"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.Views.ReceiptPaper"
+             x:DataType="m:Receipt"
+             Foreground="{StaticResource Ink}">
+    <UserControl.Styles>
+        <Style Selector="Button.rline">
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="2,0,0,0" />
+            <Setter Property="Padding" Value="8,0,0,0" />
+            <Setter Property="Margin" Value="-10,0,0,0" />
+        </Style>
+        <Style Selector="Button.rline.marked">
+            <Setter Property="BorderBrush" Value="{StaticResource Terra}" />
+            <Setter Property="Background" Value="#1FB5532F" />
+        </Style>
+        <Style Selector="Button.rline.refunded">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="Button.rline.refunded TextBlock.nm">
+            <Setter Property="TextDecorations" Value="Strikethrough" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto">
+        <c:TornEdge Fill="{StaticResource Receipt}" />
+        <Panel Grid.Row="1" Background="{StaticResource Receipt}">
+            <c:Grain />
+            <StackPanel Margin="20,8,20,10" Spacing="2">
+                <TextBlock Classes="serif" Text="Bottega Olivastro" FontSize="24" TextAlignment="Center" />
+                <TextBlock Classes="mono" Text="VIA DEGLI ULIVI 12 · P.IVA 04173300217" FontSize="9.5" LetterSpacing="0.6"
+                           Foreground="{StaticResource Ink2}" TextAlignment="Center" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <TextBlock Classes="mono" Text="{Binding NumberText}" FontSize="12" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding DateText}" FontSize="10.5" Foreground="{StaticResource Ink2}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="mono" FontSize="10.5" Foreground="{StaticResource Ink2}" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding Terminal}" /><Run Text=" · " /><Run Text="{Binding Cashier}" />
+                    </TextBlock>
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding StatusText}" FontSize="10.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource Terra}" IsVisible="{Binding IsRefunded}" />
+                </Grid>
+                <TextBlock Classes="it" Text="{Binding CustomerText}" FontSize="14" IsVisible="{Binding HasCustomer}" Margin="0,3,0,0" />
+                <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+
+                <ItemsControl ItemsSource="{Binding Lines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:ReceiptLine">
+                            <Button Classes="plain rline" Classes.marked="{Binding IsMarked}" Classes.refunded="{Binding IsRefunded}"
+                                    Click="OnLineClick"
+                                    IsHitTestVisible="{Binding $parent[v:ReceiptPaper].IsInteractive}">
+                                <StackPanel Margin="0,4" Spacing="1">
+                                    <TextBlock Classes="nm" Text="{Binding Name}" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" />
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <TextBlock Classes="mono" FontSize="11" Foreground="{StaticResource Ink2}">
+                                            <Run Text="{Binding QtyText}" /><Run Text=" " /><Run Text="{Binding DetailText}" />
+                                        </TextBlock>
+                                        <c:DotLeader Grid.Column="1" Margin="3,0" Brush="{StaticResource Hair}" />
+                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding TotalText}" FontSize="13" />
+                                    </Grid>
+                                    <TextBlock Classes="mono" Text="{Binding DiscountText}" IsVisible="{Binding HasDiscount}" FontSize="10.5"
+                                               Foreground="{StaticResource Terra}" TextAlignment="Right" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Subtotal" FontSize="12.5" />
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding SubtotalText}" FontSize="12.5" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasDiscount}">
+                    <TextBlock Text="Discounts and rewards" FontSize="12.5" Foreground="{StaticResource Terra}" />
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding DiscountText}" FontSize="12.5" Foreground="{StaticResource Terra}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding TaxLines}" Margin="0,3,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:TaxLine">
+                            <Grid ColumnDefinitions="*,Auto,62">
+                                <TextBlock Classes="mono" Text="{Binding RateText}" FontSize="10.5" Foreground="{StaticResource Ink2}" />
+                                <TextBlock Grid.Column="1" Classes="mono" FontSize="10.5" Foreground="{StaticResource Ink2}">
+                                    <Run Text="net " /><Run Text="{Binding NetText}" />
+                                </TextBlock>
+                                <TextBlock Grid.Column="2" Classes="mono" FontSize="10.5" Foreground="{StaticResource Ink2}" TextAlignment="Right">
+                                    <Run Text="tax " /><Run Text="{Binding TaxText}" />
+                                </TextBlock>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,5,0,2">
+                    <TextBlock Classes="serif" Text="Totale" FontSize="24" VerticalAlignment="Bottom" />
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding TotalText}" FontSize="28" FontWeight="SemiBold" />
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Payments}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:Payment">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="mono" Text="{Binding Label}" FontSize="10.5" Foreground="{StaticResource Ink2}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding AmountText}" FontSize="11.5" Margin="8,0,0,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Refunds}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:Refund">
+                            <Grid ColumnDefinitions="*,Auto" Classes="arrive">
+                                <TextBlock Classes="mono" Text="{Binding Label}" FontSize="10.5" Foreground="{StaticResource Terra}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding AmountText}" FontSize="11.5" Foreground="{StaticResource Terra}"
+                                           Margin="8,0,0,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsRefunded}" Margin="0,2,0,0">
+                    <TextBlock Text="Net after refunds" FontSize="12.5" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding NetText}" FontSize="12.5" FontWeight="SemiBold" />
+                </Grid>
+                <TextBlock Classes="it" IsVisible="{Binding HasNote}" FontSize="13.5" Foreground="{StaticResource Ink2}" TextWrapping="Wrap"
+                           Margin="0,4,0,0">
+                    <Run Text="“" /><Run Text="{Binding Note}" /><Run Text="”" />
+                </TextBlock>
+
+                <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+                <TextBlock Classes="it" Text="Grazie e buon appetito" FontSize="15" TextAlignment="Center" />
+                <TextBlock Classes="mono" Text="PRICES INCLUDE IVA · SIMULATED RECEIPT" FontSize="9" LetterSpacing="0.8"
+                           Foreground="{StaticResource Muted}" TextAlignment="Center" />
+            </StackPanel>
+        </Panel>
+        <c:TornEdge Grid.Row="2" Flip="True" Fill="{StaticResource Receipt}" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,246 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:DeliPos.Controls">
+
+    <!-- ── type ─────────────────────────────────────────────────────────── -->
+    <Style Selector="TextBlock.serif">
+        <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+    </Style>
+    <Style Selector="TextBlock.it">
+        <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+        <Setter Property="FontStyle" Value="Italic" />
+    </Style>
+    <Style Selector="TextBlock.mono">
+        <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    </Style>
+    <Style Selector="c|RollingNumber">
+        <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    </Style>
+    <Style Selector="TextBlock.kicker">
+        <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="LetterSpacing" Value="1.6" />
+        <Setter Property="Foreground" Value="{StaticResource Ink2}" />
+    </Style>
+    <Style Selector="TextBlock.sub">
+        <Setter Property="Foreground" Value="{StaticResource Ink2}" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+
+    <!-- ── buttons ──────────────────────────────────────────────────────── -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{StaticResource Terra}" />
+        <Setter Property="Foreground" Value="#FFF8EE" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="18,13" />
+    </Style>
+    <Style Selector="Button.primary:pointerover">
+        <Setter Property="Background" Value="{StaticResource TerraDeep}" />
+    </Style>
+    <Style Selector="Button.dark">
+        <Setter Property="Background" Value="{StaticResource Olive}" />
+        <Setter Property="Foreground" Value="{StaticResource OnOlive}" />
+        <Setter Property="Padding" Value="18,13" />
+    </Style>
+    <Style Selector="Button.dark:pointerover">
+        <Setter Property="Background" Value="{StaticResource OliveSoft}" />
+    </Style>
+    <Style Selector="Button.ghost">
+        <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{StaticResource Card}" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover">
+        <Setter Property="BorderBrush" Value="{StaticResource Ink2}" />
+        <Setter Property="Background" Value="{StaticResource Receipt}" />
+    </Style>
+    <Style Selector="Button.onolive">
+        <Setter Property="BorderBrush" Value="#566040" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource OnOlive}" />
+    </Style>
+    <Style Selector="Button.onolive:pointerover">
+        <Setter Property="Background" Value="{StaticResource OliveSoft}" />
+    </Style>
+
+    <!-- small square tool button -->
+    <Style Selector="Button.tool">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{StaticResource Card}" />
+    </Style>
+    <Style Selector="Button.tool:pointerover">
+        <Setter Property="BorderBrush" Value="{StaticResource Ink2}" />
+    </Style>
+    <Style Selector="Button.tool.on">
+        <Setter Property="Background" Value="{StaticResource Ink}" />
+        <Setter Property="Foreground" Value="{StaticResource OnOlive}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- chips: filters, quick amounts, percentages -->
+    <Style Selector="Button.chip">
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{StaticResource Card}" />
+    </Style>
+    <Style Selector="Button.chip:pointerover">
+        <Setter Property="BorderBrush" Value="{StaticResource Ink2}" />
+    </Style>
+    <Style Selector="Button.chip.on">
+        <Setter Property="Background" Value="{StaticResource Ink}" />
+        <Setter Property="Foreground" Value="{StaticResource OnOlive}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- the oversized keypad -->
+    <Style Selector="Button.key">
+        <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+        <Setter Property="FontSize" Value="27" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="MinHeight" Value="66" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="#33404C2E" />
+        <Setter Property="Foreground" Value="{StaticResource OnOlive}" />
+        <Setter Property="BorderBrush" Value="#4D5A3A" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.key:pointerover">
+        <Setter Property="Background" Value="#4D5A3A" />
+    </Style>
+    <Style Selector="Button.key:pressed">
+        <Setter Property="Background" Value="{StaticResource Terra}" />
+        <Setter Property="RenderTransform" Value="scale(0.94)" />
+    </Style>
+
+    <!-- unstyled hit areas -->
+    <Style Selector="Button.plain">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.plain:pressed">
+        <Setter Property="RenderTransform" Value="scale(0.99)" />
+    </Style>
+
+    <!-- text boxes -->
+    <Style Selector="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource Sans}" />
+        <Setter Property="FontSize" Value="14.5" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="12,11" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- ── surfaces ─────────────────────────────────────────────────────── -->
+    <Style Selector="Border.sheet">
+        <Setter Property="Background" Value="{StaticResource Card}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="Border.rule">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{StaticResource Hair}" />
+    </Style>
+
+    <!-- screens and overlays ease in -->
+    <Style Selector=":is(UserControl).screen[IsVisible=True]">
+        <Style.Animations>
+            <Animation Duration="0:0:0.26" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="14" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.scrim[IsVisible=True]">
+        <Style.Animations>
+            <Animation Duration="0:0:0.18" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.scrim[IsVisible=True] Border.dialog">
+        <Style.Animations>
+            <Animation Duration="0:0:0.24" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="ScaleTransform.ScaleX" Value="0.94" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="0.94" />
+                    <Setter Property="TranslateTransform.Y" Value="18" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="ScaleTransform.ScaleX" Value="1" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.dialog">
+        <Setter Property="Background" Value="{StaticResource Paper}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="BoxShadow" Value="0 24 60 0 #55181C10" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="14" />
+    </Style>
+    <Style Selector="Border.scrim">
+        <Setter Property="Background" Value="{StaticResource Scrim}" />
+    </Style>
+
+    <!-- anything that arrives in a list: receipt lines, tenders, tickets -->
+    <Style Selector=":is(Control).arrive">
+        <Style.Animations>
+            <Animation Duration="0:0:0.32" Easing="CubicEaseOut" FillMode="Both">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="-12" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- stock dots -->
+    <Style Selector="Ellipse.stock">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Fill" Value="{StaticResource Good}" />
+    </Style>
+    <Style Selector="Ellipse.stock.low">
+        <Setter Property="Fill" Value="{StaticResource Warn}" />
+    </Style>
+    <Style Selector="Ellipse.stock.out">
+        <Setter Property="Fill" Value="{StaticResource Terra}" />
+    </Style>
+</Styles>

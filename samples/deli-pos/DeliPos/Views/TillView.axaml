@@ -1,0 +1,724 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeliPos.ViewModels"
+             xmlns:m="using:DeliPos.Models"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.Views.TillView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <!-- category tabs -->
+        <Style Selector="Button.tab">
+            <Setter Property="Padding" Value="16,11,18,13" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Opacity" Value="0.72" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.09" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.tab:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.tab.on">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.tab c|ProductArt">
+            <Setter Property="RenderTransform" Value="scale(0.88)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="BackEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.tab.on c|ProductArt">
+            <Setter Property="RenderTransform" Value="scale(1.08)" />
+        </Style>
+
+        <!-- product cards -->
+        <Style Selector="Button.card">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Background" Value="{StaticResource Card}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.card:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource Ink2}" />
+            <Setter Property="Background" Value="{StaticResource Receipt}" />
+        </Style>
+        <Style Selector="Button.card:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.955)" />
+        </Style>
+        <Style Selector="Button.card.out">
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="Button.card c|ProductArt.hero">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.card:pointerover c|ProductArt.hero">
+            <Setter Property="RenderTransform" Value="scale(1.07) rotate(-2deg)" />
+        </Style>
+
+        <Style Selector="Button.freq">
+            <Setter Property="Padding" Value="6,6,14,6" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Background" Value="{StaticResource Card}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Button.freq:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource Ink2}" />
+        </Style>
+
+        <!-- receipt panel -->
+        <Style Selector="Button.act">
+            <Setter Property="Padding" Value="2,9" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{StaticResource Paper}" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+        <Style Selector="Button.act:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource Ink2}" />
+            <Setter Property="Background" Value="{StaticResource Receipt}" />
+        </Style>
+        <Style Selector="Button.line">
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="2,0,0,0" />
+            <Setter Property="Padding" Value="8,0,0,0" />
+            <Setter Property="Margin" Value="-10,0,0,0" />
+        </Style>
+        <Style Selector="Button.line:pointerover">
+            <Setter Property="Background" Value="#0F2F3A1F" />
+        </Style>
+        <Style Selector="Button.line.sel">
+            <Setter Property="BorderBrush" Value="{StaticResource Terra}" />
+            <Setter Property="Background" Value="#14B5532F" />
+        </Style>
+        <Style Selector="Button.mini">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderBrush" Value="{StaticResource Hair}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{StaticResource Card}" />
+        </Style>
+        <Style Selector="Button.mini:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource Ink2}" />
+        </Style>
+        <Style Selector="Button.ticket">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="RenderTransform" Value="rotate(-1.2deg)" />
+        </Style>
+        <Style Selector="Button.ticket:pointerover">
+            <Setter Property="RenderTransform" Value="rotate(0deg) translateY(-2px)" />
+        </Style>
+        <Style Selector="Button.ticket:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.95)" />
+        </Style>
+
+        <!-- wide layout -->
+        <Style Selector="Border#ReceiptHost">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="408" />
+        </Style>
+        <Style Selector="Border#BottomBar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).narrow-only">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid#CatTools">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="430" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+        </Style>
+
+        <Style Selector="Border#ReceiptHost">
+            <Setter Property="Grid.RowSpan" Value="2" />
+        </Style>
+        <Style Selector="TextBlock#Heading">
+            <Setter Property="FontSize" Value="46" />
+            <Setter Property="LineHeight" Value="52" />
+        </Style>
+        <Style Selector="Grid#CatHead">
+            <Setter Property="Margin" Value="26,20,26,12" />
+        </Style>
+        <Style Selector="StackPanel#CatBody">
+            <Setter Property="Margin" Value="26,2,26,30" />
+        </Style>
+        <ContainerQuery Name="root" Query="max-width:1239">
+            <Style Selector="Border#ReceiptHost">
+                <Setter Property="Width" Value="356" />
+            </Style>
+            <Style Selector="Grid#CatTools">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Margin" Value="0,14,0,0" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Tablet portrait and phone: the receipt becomes a sheet opened from a bar at the bottom. -->
+        <ContainerQuery Name="root" Query="max-width:899">
+            <Style Selector="Border#ReceiptHost">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Grid.RowSpan" Value="3" />
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Border#ReceiptHost.open">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="Border#BottomBar">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector=":is(Control).narrow-only">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:599">
+            <Style Selector="TextBlock#Heading">
+                <Setter Property="FontSize" Value="34" />
+                <Setter Property="LineHeight" Value="38" />
+            </Style>
+            <Style Selector="Grid#CatHead">
+                <Setter Property="Margin" Value="14,14,14,10" />
+            </Style>
+            <Style Selector="StackPanel#CatBody">
+                <Setter Property="Margin" Value="14,2,14,24" />
+            </Style>
+            <Style Selector="Button.tab">
+                <Setter Property="Padding" Value="10,9,12,11" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,*,Auto">
+
+        <!-- ── category selector ──────────────────────────────────────────── -->
+        <Border Grid.Row="0" Grid.Column="0" Background="#59F4EFE4" BorderBrush="{StaticResource Hair}" BorderThickness="0,0,0,1">
+            <ScrollViewer x:Name="TabScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <Panel HorizontalAlignment="Left">
+                    <ItemsControl x:Name="TabList" ItemsSource="{Binding Tabs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:CategoryTab">
+                                <Button Classes="tab" Classes.on="{Binding IsSelected}"
+                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectTabCommand}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <c:ProductArt Kind="{Binding Art}" C1="{Binding Accent}" Width="44" Height="44" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" />
+                                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                                <TextBlock Classes="it" Text="{Binding Italian}" FontSize="13" Foreground="{StaticResource Ink2}" />
+                                                <TextBlock Classes="mono" Text="{Binding Count}" FontSize="10.5" Foreground="{StaticResource Muted}"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border x:Name="TabIndicator" Height="4" Width="0" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                            Background="{StaticResource Terra}" IsHitTestVisible="False" />
+                </Panel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ── catalogue ──────────────────────────────────────────────────── -->
+        <Grid Grid.Row="1" Grid.Column="0" RowDefinitions="Auto,*">
+            <Grid x:Name="CatHead" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <StackPanel Spacing="1">
+                    <TextBlock Classes="kicker" Text="{Binding HeadingKicker}" />
+                    <TextBlock x:Name="Heading" Classes="serif" Text="{Binding HeadingTitle}" TextWrapping="Wrap" />
+                    <TextBlock Classes="it" Text="{Binding HeadingLine}" FontSize="16.5" Foreground="{StaticResource Ink2}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Grid x:Name="CatTools" ColumnDefinitions="*,Auto,Auto,Auto">
+                    <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="Search name, origin or SKU"
+                             KeyDown="OnSearchKeyDown">
+                        <TextBox.InnerLeftContent>
+                            <c:Icon Data="{StaticResource IcoSearch}" Width="18" Height="18" Margin="12,0,0,0" />
+                        </TextBox.InnerLeftContent>
+                        <TextBox.InnerRightContent>
+                            <Button Classes="plain" Width="40" HorizontalAlignment="Right" IsVisible="{Binding HasSearch}"
+                                    Command="{Binding ClearSearchCommand}" ToolTip.Tip="Clear search">
+                                <c:Icon Data="{StaticResource IcoClose}" Width="16" Height="16" />
+                            </Button>
+                        </TextBox.InnerRightContent>
+                    </TextBox>
+                    <Button Grid.Column="1" Classes="tool" Margin="8,0,0,0" Command="{Binding ScanCommand}" ToolTip.Tip="Scan a barcode (F9)">
+                        <c:Icon Data="{StaticResource IcoBarcode}" />
+                    </Button>
+                    <Button Grid.Column="2" Classes="tool" Classes.on="{Binding IsGallery}" Margin="8,0,0,0"
+                            Command="{Binding SetCompactCommand}" CommandParameter="0" ToolTip.Tip="Illustrated catalogue">
+                        <c:Icon Data="{StaticResource IcoGrid}" />
+                    </Button>
+                    <Button Grid.Column="3" Classes="tool" Classes.on="{Binding IsCompact}" Margin="-1,0,0,0"
+                            Command="{Binding SetCompactCommand}" CommandParameter="1" ToolTip.Tip="Compact list">
+                        <c:Icon Data="{StaticResource IcoList}" />
+                    </Button>
+                </Grid>
+            </Grid>
+
+            <ScrollViewer x:Name="CatScroll" Grid.Row="1">
+                <StackPanel x:Name="CatBody" Spacing="18">
+
+                    <!-- frequently purchased -->
+                    <StackPanel Spacing="8" IsVisible="{Binding ShowFrequent}">
+                        <TextBlock Classes="kicker" Text="FREQUENTLY PURCHASED" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Frequent}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:Product">
+                                        <Button Classes="freq"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectProductCommand}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Width="40" Height="40" Background="{Binding TintBrush}">
+                                                    <c:ProductArt Kind="{Binding Art}" C1="{Binding C1}" C2="{Binding C2}" Margin="3" />
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium" MaxWidth="168"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Classes="mono" FontSize="11" Foreground="{StaticResource Ink2}">
+                                                        <Run Text="{Binding PriceText}" /><Run Text=" " /><Run Text="{Binding UnitText}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+
+                    <Panel x:Name="Shelf">
+                        <!-- illustrated catalogue -->
+                        <ItemsControl ItemsSource="{Binding Store.Products}" IsVisible="{Binding IsGallery}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <c:FlowGridPanel MinItemWidth="208" Spacing="14" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:Product">
+                                    <Button Classes="card" Classes.out="{Binding IsOut}" IsVisible="{Binding IsShown}"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectProductCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid RowDefinitions="Auto,*">
+                                            <Panel Height="150" Background="{Binding TintBrush}" ClipToBounds="True">
+                                                <c:Grain Strong="True" />
+                                                <c:ProductArt Classes="hero" Kind="{Binding Art}" C1="{Binding C1}" C2="{Binding C2}" Margin="12,14,12,10" />
+                                                <Border IsVisible="{Binding HasBadge}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                        Background="{StaticResource Terra}" Padding="8,4">
+                                                    <TextBlock Classes="mono" Text="{Binding Badge}" FontSize="10" FontWeight="SemiBold"
+                                                               LetterSpacing="1.2" Foreground="#FFF8EE" />
+                                                </Border>
+                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Padding="7,3"
+                                                        Background="#D9FBF8F1">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <Ellipse Classes="stock" Classes.low="{Binding IsLow}" Classes.out="{Binding IsOut}"
+                                                                 VerticalAlignment="Center" />
+                                                        <TextBlock Classes="mono" Text="{Binding StockText}" FontSize="10.5" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border IsVisible="{Binding ByWeight}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                        Margin="8" Padding="6,3" Background="{StaticResource Ink}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5" TextElement.Foreground="{StaticResource OnOlive}">
+                                                        <c:Icon Data="{StaticResource IcoScale}" Width="13" Height="13" />
+                                                        <TextBlock Classes="mono" Text="WEIGHED" FontSize="9.5" LetterSpacing="1" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Panel>
+                                            <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" Margin="14,11,14,13">
+                                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                                    <Rectangle Width="7" Height="7" Fill="{Binding AccentBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="it" Text="{Binding Origin}" FontSize="13.5" Foreground="{StaticResource Ink2}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                           LineHeight="20" Margin="0,3,0,3" />
+                                                <TextBlock Grid.Row="2" Text="{Binding Description}" FontSize="12.5" LineHeight="17"
+                                                           Foreground="{StaticResource Ink2}" TextWrapping="Wrap" />
+                                                <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+                                                    <TextBlock Classes="mono" Text="{Binding PriceText}" FontSize="19" FontWeight="Medium" />
+                                                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding UnitText}" FontSize="10.5"
+                                                               Foreground="{StaticResource Muted}" Margin="7,0,0,3" VerticalAlignment="Bottom"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Classes="kicker" Text="{Binding Variant}" IsVisible="{Binding HasVariant}"
+                                                               FontSize="9.5" VerticalAlignment="Bottom" Margin="6,0,0,3" />
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- compact, high-density -->
+                        <ItemsControl ItemsSource="{Binding Store.Products}" IsVisible="{Binding IsCompact}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <c:FlowGridPanel MinItemWidth="264" Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:Product">
+                                    <Button Classes="card" Classes.out="{Binding IsOut}" IsVisible="{Binding IsShown}"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectProductCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" MinHeight="54">
+                                            <Rectangle Width="4" Fill="{Binding AccentBrush}" />
+                                            <c:ProductArt Grid.Column="1" Kind="{Binding Art}" C1="{Binding C1}" C2="{Binding C2}"
+                                                          Width="40" Height="40" Margin="9,6,9,6" />
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <Ellipse Classes="stock" Classes.low="{Binding IsLow}" Classes.out="{Binding IsOut}"
+                                                             Width="7" Height="7" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="mono" Text="{Binding StockText}" FontSize="10.5" Foreground="{StaticResource Ink2}" />
+                                                    <TextBlock Classes="mono" Text="{Binding Sku}" FontSize="10.5" Foreground="{StaticResource Muted}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="8,0,12,0">
+                                                <TextBlock Classes="mono" Text="{Binding PriceText}" FontSize="14.5" FontWeight="Medium" TextAlignment="Right" />
+                                                <TextBlock Classes="mono" Text="{Binding UnitText}" FontSize="10" Foreground="{StaticResource Muted}"
+                                                           TextAlignment="Right" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel IsVisible="{Binding NoResults}" HorizontalAlignment="Center" Spacing="8" Margin="0,40">
+                            <c:ProductArt Kind="jar" C1="#B9B39C" C2="#E9E3D6" Width="96" Height="96" Opacity="0.7" />
+                            <TextBlock Classes="serif" Text="Niente." FontSize="34" TextAlignment="Center" />
+                            <TextBlock Classes="it" Text="Try a shorter word, a town, or a barcode." FontSize="15"
+                                       Foreground="{StaticResource Ink2}" TextAlignment="Center" TextWrapping="Wrap" />
+                            <Button Classes="ghost" HorizontalAlignment="Center" Margin="0,8,0,0" Command="{Binding ClearSearchCommand}"
+                                    Content="Clear the search" />
+                        </StackPanel>
+                    </Panel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ── bar that stands in for the receipt on narrow screens ───────── -->
+        <Border x:Name="BottomBar" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Background="{StaticResource Olive}" Padding="12,9">
+            <Grid ColumnDefinitions="*,Auto">
+                <Button Classes="plain" Command="{Binding ToggleBasketSheetCommand}" Foreground="{StaticResource OnOlive}">
+                    <StackPanel Orientation="Horizontal" Spacing="11">
+                        <c:Icon Data="{StaticResource IcoReceipt}" Width="22" Height="22" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <c:RollingNumber Value="{Binding Basket.Total}" FontSize="19" FontWeight="SemiBold" />
+                            <TextBlock Classes="mono" Text="{Binding Basket.ItemCountText}" FontSize="10.5" Foreground="{StaticResource OnOlive2}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="primary" Padding="26,12" Command="{Binding OpenCheckoutCommand}">
+                    <TextBlock Classes="serif" Text="Pay" FontSize="19" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ── the transaction panel: a till receipt, live ────────────────── -->
+        <Border x:Name="ReceiptHost" Grid.Row="0" Classes.open="{Binding IsBasketSheetOpen}"
+                Background="{StaticResource LimestoneDeep}" BorderBrush="{StaticResource Hair}" BorderThickness="1,0,0,0">
+            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="18,14,18,16">
+
+                <Button Classes="ghost narrow-only" HorizontalAlignment="Left" Margin="0,0,0,12" Command="{Binding ToggleBasketSheetCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Data="{StaticResource IcoBack}" Width="16" Height="16" />
+                        <TextBlock Text="Back to the counter" />
+                    </StackPanel>
+                </Button>
+
+                <!-- parked sales -->
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                              IsVisible="{Binding HasSuspended}" Margin="0,0,0,12" Padding="0,3">
+                    <ItemsControl ItemsSource="{Binding Suspended}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:SuspendedSale">
+                                <Button Classes="ticket arrive" ToolTip.Tip="Bring this sale back to the till"
+                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RestoreCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="Auto,*" Width="158">
+                                        <Border Background="{StaticResource Terra}" Width="34">
+                                            <TextBlock Classes="mono" Text="{Binding TicketText}" FontSize="11" FontWeight="SemiBold" Foreground="#FFF8EE"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock.RenderTransform>
+                                                    <RotateTransform Angle="-90" />
+                                                </TextBlock.RenderTransform>
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Grid.Column="1" Background="{StaticResource Receipt}" BorderBrush="{StaticResource Hair}"
+                                                BorderThickness="0,1,1,1" Padding="9,6,8,7">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Classes="it" Text="{Binding Label}" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="mono" Text="{Binding TotalText}" FontSize="13" FontWeight="Medium" />
+                                                <TextBlock Classes="mono" FontSize="9.5" Foreground="{StaticResource Ink2}">
+                                                    <Run Text="{Binding ItemsText}" /><Run Text=" · " /><Run Text="{Binding TimeText}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- the paper -->
+                <Border Grid.Row="2" BoxShadow="0 8 22 0 #332F3A1F">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <c:TornEdge Fill="{StaticResource Receipt}" />
+                        <Panel Grid.Row="1" Background="{StaticResource Receipt}">
+                            <c:Grain />
+                            <Grid RowDefinitions="Auto,*,Auto" Margin="20,8,18,6">
+
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="serif" Text="{Binding Brand}" FontSize="25" TextAlignment="Center" />
+                                    <TextBlock Classes="mono" Text="VIA DEGLI ULIVI 12 · P.IVA 04173300217" FontSize="9.5" LetterSpacing="0.6"
+                                               Foreground="{StaticResource Ink2}" TextAlignment="Center" />
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,7,0,0">
+                                        <TextBlock Classes="mono" FontSize="10.5" Foreground="{StaticResource Ink2}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Terminal}" /><Run Text=" · " /><Run Text="{Binding Cashier}" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding ClockText}" FontSize="10.5" Foreground="{StaticResource Ink2}" />
+                                    </Grid>
+                                    <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+                                    <Button Classes="plain" IsVisible="{Binding Basket.HasCustomer}" Command="{Binding OpenLoyaltyCommand}"
+                                            Margin="0,3,0,2">
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <c:Icon Data="{StaticResource IcoStar}" Width="16" Height="16" TextElement.Foreground="{StaticResource Terra}"
+                                                    VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Classes="it" Text="{Binding Basket.Customer.Name}" FontSize="15" />
+                                                <TextBlock Classes="mono" Text="{Binding LoyaltyLine}" FontSize="10" Foreground="{StaticResource Ink2}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </StackPanel>
+
+                                <ScrollViewer x:Name="LineScroll" Grid.Row="1" Margin="0,2,-10,0" Padding="10,0,10,0">
+                                    <Panel>
+                                        <StackPanel IsVisible="{Binding Basket.IsEmpty}" VerticalAlignment="Center" Spacing="5" Margin="0,18">
+                                            <c:ProductArt Kind="cat-all" C1="#8A8F74" Width="70" Height="70" Opacity="0.55" />
+                                            <TextBlock Classes="it" Text="Il cestino è vuoto" FontSize="21" TextAlignment="Center" />
+                                            <TextBlock Text="Tap a product, scan a barcode, or press F2 to search." FontSize="12.5"
+                                                       Foreground="{StaticResource Ink2}" TextAlignment="Center" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Basket.Lines}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:BasketLine">
+                                                    <Button Classes="plain line arrive" Classes.sel="{Binding IsSelected}"
+                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectLineCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <StackPanel Margin="0,6,0,6" Spacing="2">
+                                                            <TextBlock Text="{Binding Product.Name}" FontSize="13.5" FontWeight="Medium" TextWrapping="Wrap" />
+                                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                                <TextBlock Classes="mono" FontSize="11.5" Foreground="{StaticResource Ink2}">
+                                                                    <Run Text="{Binding QtyText}" /><Run Text=" " /><Run Text="{Binding DetailText}" />
+                                                                </TextBlock>
+                                                                <c:DotLeader Grid.Column="1" Margin="3,0" Brush="{StaticResource Hair}" />
+                                                                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding GrossText}" FontSize="13.5" />
+                                                            </Grid>
+                                                            <TextBlock Classes="mono" Text="{Binding DiscountText}" IsVisible="{Binding HasDiscount}"
+                                                                       FontSize="11.5" Foreground="{StaticResource Terra}" TextAlignment="Right" />
+
+                                                            <StackPanel IsVisible="{Binding IsSelected}" Margin="0,7,0,3" Spacing="8">
+                                                                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+                                                                    <Button Classes="mini" ToolTip.Tip="Less"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DecLineCommand}"
+                                                                            CommandParameter="{Binding}">
+                                                                        <c:Icon Data="{StaticResource IcoMinus}" Width="16" Height="16" />
+                                                                    </Button>
+                                                                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding QtyText}" FontSize="14" FontWeight="Medium"
+                                                                               MinWidth="62" TextAlignment="Center" VerticalAlignment="Center" />
+                                                                    <Button Grid.Column="2" Classes="mini" ToolTip.Tip="More"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).IncLineCommand}"
+                                                                            CommandParameter="{Binding}">
+                                                                        <c:Icon Data="{StaticResource IcoPlus}" Width="16" Height="16" />
+                                                                    </Button>
+                                                                    <Button Grid.Column="4" Classes="chip"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RemoveLineCommand}"
+                                                                            CommandParameter="{Binding}">
+                                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                            <c:Icon Data="{StaticResource IcoTrash}" Width="15" Height="15" />
+                                                                            <TextBlock Text="Remove" />
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                </Grid>
+                                                                <WrapPanel>
+                                                                    <TextBlock Classes="kicker" Text="LINE DISCOUNT" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                                    <Button Classes="chip" Classes.on="{Binding IsDisc0}" Content="none" Margin="0,0,5,0"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).LineDiscountCommand}"
+                                                                            CommandParameter="0" />
+                                                                    <Button Classes="chip" Classes.on="{Binding IsDisc5}" Content="5%" Margin="0,0,5,0"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).LineDiscountCommand}"
+                                                                            CommandParameter="0.05" />
+                                                                    <Button Classes="chip" Classes.on="{Binding IsDisc10}" Content="10%" Margin="0,0,5,0"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).LineDiscountCommand}"
+                                                                            CommandParameter="0.10" />
+                                                                    <Button Classes="chip" Classes.on="{Binding IsDisc20}" Content="20%"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).LineDiscountCommand}"
+                                                                            CommandParameter="0.20" />
+                                                                </WrapPanel>
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Panel>
+                                </ScrollViewer>
+
+                                <StackPanel Grid.Row="2" Spacing="2">
+                                    <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+                                    <StackPanel Spacing="2" IsVisible="{Binding Basket.HasLines}">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Subtotal" FontSize="12.5" />
+                                            <c:RollingNumber Grid.Column="1" Value="{Binding Basket.Subtotal}" FontSize="12.5" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Basket.HasLineDiscounts}">
+                                            <TextBlock Text="Line discounts" FontSize="12.5" Foreground="{StaticResource Terra}" />
+                                            <c:RollingNumber Grid.Column="1" Kind="less" Value="{Binding Basket.LineDiscounts}" FontSize="12.5"
+                                                             Foreground="{StaticResource Terra}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Basket.HasBasketDiscount}">
+                                            <TextBlock Text="{Binding Basket.BasketDiscountLabel}" FontSize="12.5" Foreground="{StaticResource Terra}" />
+                                            <c:RollingNumber Grid.Column="1" Kind="less" Value="{Binding Basket.BasketDiscount}" FontSize="12.5"
+                                                             Foreground="{StaticResource Terra}" />
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding Basket.Rewards}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:AppliedReward">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto" Classes="arrive">
+                                                        <c:Icon Data="{StaticResource IcoStar}" Width="13" Height="13" TextElement.Foreground="{StaticResource Terra}"
+                                                                Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12.5" Foreground="{StaticResource Terra}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding AmountText}" FontSize="12.5"
+                                                                   Foreground="{StaticResource Terra}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <ItemsControl ItemsSource="{Binding Basket.TaxLines}" Margin="0,3,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:TaxLine">
+                                                    <Grid ColumnDefinitions="*,Auto,62">
+                                                        <TextBlock Classes="mono" Text="{Binding RateText}" FontSize="10.5" Foreground="{StaticResource Ink2}" />
+                                                        <TextBlock Grid.Column="1" Classes="mono" FontSize="10.5" Foreground="{StaticResource Ink2}">
+                                                            <Run Text="net " /><Run Text="{Binding NetText}" />
+                                                        </TextBlock>
+                                                        <TextBlock Grid.Column="2" Classes="mono" FontSize="10.5" Foreground="{StaticResource Ink2}" TextAlignment="Right">
+                                                            <Run Text="tax " /><Run Text="{Binding TaxText}" />
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,5,0,0">
+                                        <StackPanel VerticalAlignment="Bottom">
+                                            <TextBlock Classes="serif" Text="Totale" FontSize="26" />
+                                            <TextBlock Classes="mono" Text="{Binding Basket.ItemCountText}" FontSize="10.5" Foreground="{StaticResource Ink2}" />
+                                        </StackPanel>
+                                        <c:RollingNumber x:Name="TotalNumber" Grid.Column="1" Value="{Binding Basket.Total}" FontSize="36"
+                                                         FontWeight="SemiBold" VerticalAlignment="Bottom" RenderTransformOrigin="100%,100%" />
+                                    </Grid>
+                                    <TextBlock Classes="it" IsVisible="{Binding Basket.HasNote}" FontSize="14" Foreground="{StaticResource Ink2}"
+                                               TextWrapping="Wrap" Margin="0,5,0,0">
+                                        <Run Text="“" /><Run Text="{Binding Basket.Note}" /><Run Text="”" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Panel>
+                        <c:TornEdge Grid.Row="2" Flip="True" Fill="{StaticResource Receipt}" />
+                    </Grid>
+                </Border>
+
+                <!-- actions -->
+                <UniformGrid Grid.Row="3" Columns="5" Margin="0,14,-6,10">
+                    <Button Classes="act" Command="{Binding OpenLoyaltyCommand}" ToolTip.Tip="Customer loyalty (F8)">
+                        <StackPanel Spacing="3">
+                            <c:Icon Data="{StaticResource IcoUser}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Customer" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="act" Command="{Binding OpenDiscountCommand}" ToolTip.Tip="Discount the basket">
+                        <StackPanel Spacing="3">
+                            <c:Icon Data="{StaticResource IcoPercent}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Discount" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="act" Command="{Binding OpenNoteCommand}" ToolTip.Tip="Add a note to the receipt">
+                        <StackPanel Spacing="3">
+                            <c:Icon Data="{StaticResource IcoNote}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Note" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="act" Command="{Binding HoldCommand}" ToolTip.Tip="Park this sale on a ticket (F6)">
+                        <StackPanel Spacing="3">
+                            <c:Icon Data="{StaticResource IcoPause}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Hold" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="act" Command="{Binding VoidSaleCommand}" ToolTip.Tip="Void the sale and return the stock">
+                        <StackPanel Spacing="3">
+                            <c:Icon Data="{StaticResource IcoTrash}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Void" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+
+                <Button Grid.Row="4" Classes="primary" Padding="20,13" HorizontalContentAlignment="Stretch" Command="{Binding OpenCheckoutCommand}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="serif" Text="Pay" FontSize="26" VerticalAlignment="Center" />
+                            <TextBlock Classes="mono" Text="F4" FontSize="10.5" Opacity="0.75" VerticalAlignment="Center" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <c:RollingNumber Grid.Column="1" Value="{Binding Basket.Total}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

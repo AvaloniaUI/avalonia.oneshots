@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="FerroDue.Browser/FerroDue.Browser.csproj" />
+  <Project Path="FerroDue.Desktop/FerroDue.Desktop.csproj" />
+  <Project Path="FerroDue/FerroDue.csproj" />
+</Solution>

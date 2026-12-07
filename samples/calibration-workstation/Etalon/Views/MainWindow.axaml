@@ -1,0 +1,9 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Etalon.Views"
+        x:Class="Etalon.Views.MainWindow"
+        Width="1480" Height="960"
+        Background="#DCE4DF"
+        Title="Etalon CW-6 · Sensor Calibration Workstation (simulation)">
+    <views:MainView />
+</Window>

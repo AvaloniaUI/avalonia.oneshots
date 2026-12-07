@@ -1,0 +1,128 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:v="using:ChargingKiosk.Views"
+             xmlns:c="using:ChargingKiosk.Controls"
+             xmlns:ch="using:Avalonia.Controls.Charts"
+             x:Class="ChargingKiosk.Views.HistoryView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="on-cream" HorizontalScrollBarVisibility="Disabled">
+        <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                <StackPanel Classes="colA">
+                    <TextBlock Classes="eyebrow rise" Text="YOUR CHARGING  ·  ALL SESSIONS" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="h1 rise d1" Text="Your&#10;sessions." HorizontalAlignment="Left" />
+
+                    <!-- Cumulative figures at three scales. -->
+                    <StackPanel Classes="rise d2" Margin="0,20,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Classes="num xl ultra" Text="{Binding TotalEnergyText}" />
+                            <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,20">
+                                <TextBlock Classes="unit" Text="kWh charged" />
+                                <TextBlock Classes="unit">
+                                    <Run Text="in " /><Run Text="{Binding TotalSessionsText}" /><Run Text=" sessions" />
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                        <Rectangle Classes="rule" Margin="0,4,0,14" />
+                        <Grid ColumnDefinitions="6*,5*">
+                            <StackPanel>
+                                <TextBlock Classes="num l" Text="{Binding TotalSpendText}" />
+                                <TextBlock Classes="unit" Text="spent in total" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,26,0,0">
+                                <TextBlock Classes="num m" Text="{Binding AveragePriceText}" />
+                                <TextBlock Classes="unit" Text="average per kWh" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="5*,6*" Margin="0,16,0,0">
+                            <StackPanel Margin="26,0,0,0">
+                                <TextBlock Classes="num m" Text="{Binding CarbonText}" />
+                                <TextBlock Classes="unit" Text="CO2 kept out of the air" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="num l ultra" Text="{Binding TotalRangeText}" />
+                                <TextBlock Classes="unit" Text="driven on this energy" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <TextBlock Classes="label rise d3" Text="ENERGY PER SESSION, KWH  ·  TAP A BAR" Margin="0,28,0,4" />
+                    <ch:CartesianChart Classes="rise d3" Height="220" Margin="-6,0,0,0" IsAnimationEnabled="False"
+                                       ShowLegend="False" Background="Transparent" PlotAreaBackground="Transparent"
+                                       LabelForeground="{StaticResource Ink}">
+                        <ch:CartesianChart.HorizontalAxis>
+                            <ch:CategoryAxis ShowGridLines="False" LabelFitMode="Hide" GapLength="0.3"
+                                             LabelForeground="{StaticResource Ink}" LabelFontSize="12"
+                                             AxisLineStroke="{StaticResource InkFaint}" ShowTickLines="False" />
+                        </ch:CartesianChart.HorizontalAxis>
+                        <ch:CartesianChart.VerticalAxis>
+                            <ch:NumericalAxis Minimum="0" GridLineBrush="{StaticResource InkFaint}"
+                                              LabelForeground="{StaticResource Ink}" LabelFontSize="12"
+                                              ShowAxisLine="False" ShowTickLines="False" />
+                        </ch:CartesianChart.VerticalAxis>
+                        <ch:CartesianChart.Series>
+                            <ch:BarSeries Title="Energy" ItemsSource="{Binding HistoryBars}"
+                                          ValuePath="Kwh" CategoryPath="Label" PointBrushPath="Brush"
+                                          BarCornerRadius="6" IsSelectionEnabled="True" SelectionMode="Single"
+                                          SelectionBrush="{StaticResource Ink}"
+                                          SelectedIndex="{Binding SelectedHistoryIndex, Mode=TwoWay}" />
+                        </ch:CartesianChart.Series>
+                    </ch:CartesianChart>
+                </StackPanel>
+
+                <!-- Receipts: one line each, opening into the full slip. -->
+                <StackPanel Classes="colB rise d2">
+                    <TextBlock Classes="label" Text="RECEIPTS  ·  TAP TO OPEN" Margin="0,10,0,6" />
+                    <Rectangle Height="3" Fill="{StaticResource Ink}" />
+                    <ItemsControl ItemsSource="{Binding History}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ReceiptVm">
+                                <StackPanel>
+                                    <Button Classes="k bare" MinHeight="64" CornerRadius="0"
+                                            HorizontalAlignment="Stretch" CommandParameter="{Binding}"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).ToggleReceiptCommand}">
+                                        <Grid ColumnDefinitions="64,*,Auto,Auto">
+                                            <TextBlock Text="{Binding ShortDate}" FontSize="16" FontWeight="Bold"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding VehicleText}" FontSize="16" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding EnergyText}" FontSize="13" Opacity="0.7" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Classes="num m" Text="{Binding TotalText}"
+                                                       VerticalAlignment="Center" Margin="8,0,12,0" FontSize="24" />
+                                            <Path Grid.Column="3" Data="M 2 4 L 9 11 L 16 4" Stroke="{StaticResource Ink}"
+                                                  StrokeThickness="2.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Width="18" Height="14" VerticalAlignment="Center"
+                                                  Classes.open="{Binding IsExpanded}">
+                                                <Path.Styles>
+                                                    <Style Selector="Path">
+                                                        <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                                                        <Setter Property="Transitions">
+                                                            <Transitions>
+                                                                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25" />
+                                                            </Transitions>
+                                                        </Setter>
+                                                    </Style>
+                                                    <Style Selector="Path.open">
+                                                        <Setter Property="RenderTransform" Value="rotate(180deg)" />
+                                                    </Style>
+                                                </Path.Styles>
+                                            </Path>
+                                        </Grid>
+                                    </Button>
+                                    <Border IsVisible="{Binding IsExpanded}" Padding="18,16" Margin="0,0,0,12"
+                                            Background="#14080C4A" CornerRadius="4">
+                                        <v:ReceiptView />
+                                    </Border>
+                                    <Rectangle Classes="rule" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

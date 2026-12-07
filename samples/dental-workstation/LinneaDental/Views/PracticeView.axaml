@@ -1,0 +1,320 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:c="using:LinneaDental.Controls"
+             x:Class="LinneaDental.Views.PracticeView"
+             x:DataType="vm:PracticeViewModel"
+             Focusable="True">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Aside">
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="StackPanel#AsideBody">
+            <Setter Property="Margin" Value="28,0,28,36" />
+        </Style>
+        <Style Selector="TextBlock.figure">
+            <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.figure.zero">
+            <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+        </Style>
+        <Style Selector="Border.monogram">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="BorderBrush" Value="{StaticResource CopperLightBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{StaticResource WhiteBrush}" />
+        </Style>
+        <Style Selector="Border.key">
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="Background" Value="{StaticResource WhiteBrush}" />
+        </Style>
+
+        <Style Selector="Border#Aside[(c|Responsive.Compact)=True]">
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="StackPanel#AsideBody[(c|Responsive.Narrow)=True]">
+            <Setter Property="Margin" Value="14,0,14,28" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <ScrollViewer x:Name="Page" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+
+                <!-- The practice -->
+                <Border Classes="gutter" Margin="0,14,0,0">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="eyebrow" Text="PRACTICE MANAGEMENT" />
+                        <TextBlock Classes="display wrap" Text="{Binding PracticeName}" />
+                        <WrapPanel>
+                            <TextBlock Classes="italic" Text="{Binding Address}" Margin="0,0,14,0" />
+                            <TextBlock Classes="small" Text="{Binding Hours}" VerticalAlignment="Center" />
+                        </WrapPanel>
+                        <Border Classes="rule" Margin="0,14,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <c:SplitPanel Classes="split" SideWidth="470">
+
+                    <Border Classes="gutter">
+                        <StackPanel Margin="0,18,0,30">
+
+                            <!-- ───────── The team and rooms ───────── -->
+                            <TextBlock Classes="eyebrow" Text="THE TEAM AND ROOMS" />
+                            <TextBlock Classes="h1" Text="Who is in, and where" Margin="0,2,0,6" />
+                            <ItemsControl ItemsSource="{Binding Team}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <c:PracticeColumns />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TeamMember">
+                                        <StackPanel Margin="0,10,26,12" Spacing="9">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Border Classes="monogram" VerticalAlignment="Top" Margin="0,2,13,0">
+                                                    <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource Serif}" FontSize="16"
+                                                               Foreground="{StaticResource CopperBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Spacing="1">
+                                                    <TextBlock Classes="h2 wrap" Text="{Binding Name}" />
+                                                    <TextBlock Classes="small wrap" Text="{Binding Role}" />
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <ItemsControl ItemsSource="{Binding Types}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:TypeMark">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,13,3">
+                                                            <Border Width="9" Height="9" CornerRadius="3" Background="{Binding Mark}" VerticalAlignment="Center" />
+                                                            <TextBlock Classes="small" Text="{Binding Name}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <Grid ColumnDefinitions="84,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                                                <TextBlock Classes="eyebrow" Text="ROOM" VerticalAlignment="Center" />
+                                                <TextBox Grid.Column="1" Text="{Binding Room, UpdateSourceTrigger=LostFocus}" MaxWidth="230" HorizontalAlignment="Left"
+                                                         MinWidth="170" MaxLength="28" KeyDown="OnRoomKeyDown"
+                                                         ToolTip.Tip="Rename the room. Press Enter to keep the new name." />
+
+                                                <TextBlock Grid.Row="1" Classes="eyebrow" Text="TODAY" Margin="0,11,0,0" />
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Classes="body" Text="{Binding Today}" Margin="0,8,0,0" />
+
+                                                <TextBlock Grid.Row="2" Classes="eyebrow" Text="THIS WEEK" Margin="0,7,0,0" />
+                                                <TextBlock Grid.Row="2" Grid.Column="1" Classes="body" Text="{Binding Week}" Margin="0,4,0,0" />
+
+                                                <TextBlock Grid.Row="3" Classes="eyebrow" Text="NEXT" Margin="0,7,0,0" />
+                                                <TextBlock Grid.Row="3" Grid.Column="1" Classes="body" Text="{Binding Next}" Margin="0,4,0,0" />
+                                            </Grid>
+
+                                            <Button Classes="link" HorizontalAlignment="Left" Padding="0" MinHeight="34"
+                                                    Command="{Binding $parent[UserControl].((vm:PracticeViewModel)DataContext).ShowDiaryCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <c:Glyph Kind="calendar" Width="16" Height="16" />
+                                                    <TextBlock Text="Show in the diary" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Border Classes="rule" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- ───────── Recalls and follow-ups ───────── -->
+                            <TextBlock Classes="eyebrow" Text="RECALLS AND FOLLOW-UPS" Margin="0,18,0,0" />
+                            <TextBlock Classes="h1" Text="People to get back to" Margin="0,2,0,8" />
+                            <c:PracticeColumns>
+                                <StackPanel Margin="0,0,26,18" Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="h3" Text="To rebook" />
+                                        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding RecallsCaption}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Classes="small wrap" Text="Anyone with nothing in the diary, then visits missed or cancelled in the last fortnight. Choosing someone opens the diary." />
+                                    <Border Classes="rule" Margin="0,4,0,2" />
+                                    <TextBlock Classes="italic wrap" Text="Everyone has a visit to look forward to, and nobody has missed one." IsVisible="{Binding !HasRecalls}" />
+                                    <ItemsControl ItemsSource="{Binding Recalls}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:FollowUp">
+                                                <Button Classes="quiet" Command="{Binding Open}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                        Padding="6,5" MinHeight="46" Margin="-6,0,0,0">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <c:Portrait Width="32" Height="32" Seed="{Binding Seed}" Presentation="{Binding Presentation}" Age="{Binding Age}"
+                                                                    Margin="0,0,11,0" VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Classes="h3" Text="{Binding Name}" FontWeight="Normal" />
+                                                            <TextBlock Classes="small" Text="{Binding Detail}" FontWeight="Normal" />
+                                                        </StackPanel>
+                                                        <c:Glyph Grid.Column="2" Kind="chevron-right" Width="16" Height="16" Foreground="{StaticResource FaintBrush}"
+                                                                 VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Classes="link" Content="{Binding RecallsToggle}" Command="{Binding ToggleRecallsCommand}"
+                                            IsVisible="{Binding CanExpandRecalls}" HorizontalAlignment="Left" Padding="0" MinHeight="34" />
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,26,18" Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="h3" Text="Proposed, not yet booked" />
+                                        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding ProposalsCaption}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Classes="small wrap" Text="Largest estimate first. Choosing someone opens their treatment plan." />
+                                    <Border Classes="rule" Margin="0,4,0,2" />
+                                    <TextBlock Classes="italic wrap" Text="Every proposed step has a date." IsVisible="{Binding !HasProposals}" />
+                                    <ItemsControl ItemsSource="{Binding Proposals}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:FollowUp">
+                                                <Button Classes="quiet" Command="{Binding Open}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                        Padding="6,5" MinHeight="46" Margin="-6,0,0,0">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <c:Portrait Width="32" Height="32" Seed="{Binding Seed}" Presentation="{Binding Presentation}" Age="{Binding Age}"
+                                                                    Margin="0,0,11,0" VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Classes="h3" Text="{Binding Name}" FontWeight="Normal" />
+                                                            <TextBlock Classes="small" Text="{Binding Detail}" FontWeight="Normal" />
+                                                        </StackPanel>
+                                                        <c:Glyph Grid.Column="2" Kind="chevron-right" Width="16" Height="16" Foreground="{StaticResource FaintBrush}"
+                                                                 VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Classes="link" Content="{Binding ProposalsToggle}" Command="{Binding ToggleProposalsCommand}"
+                                            IsVisible="{Binding CanExpandProposals}" HorizontalAlignment="Left" Padding="0" MinHeight="34" />
+                                </StackPanel>
+                            </c:PracticeColumns>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="Aside" BorderBrush="{StaticResource DividerSoftBrush}">
+                        <StackPanel x:Name="AsideBody">
+
+                            <!-- ───────── This week at a glance ───────── -->
+                            <TextBlock Classes="eyebrow" Text="THIS WEEK AT A GLANCE" Margin="0,18,0,0" />
+                            <TextBlock Classes="h1 wrap" Text="{Binding WeekTitle}" Margin="0,2,0,0" />
+                            <TextBlock Classes="italic wrap" Text="{Binding WeekTotal}" Margin="0,2,0,12" />
+
+                            <TextBlock Classes="eyebrow" Text="VISITS BY TYPE" Margin="0,0,0,4" />
+                            <ItemsControl ItemsSource="{Binding ByType}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TallyLine">
+                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" MinHeight="29">
+                                            <Border Width="11" Height="11" CornerRadius="3.5" Background="{Binding Mark}" VerticalAlignment="Center" Margin="0,0,11,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13.5" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Classes="italic" Text="{Binding Aside}" FontSize="13.5" VerticalAlignment="Center" Margin="9,0,0,0" />
+                                            <TextBlock Grid.Column="3" Classes="figure" Classes.zero="{Binding IsZero}" Text="{Binding Count}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Classes="rule" Margin="0,10,0,12" />
+                            <TextBlock Classes="eyebrow" Text="STATUS" Margin="0,0,0,4" />
+                            <ItemsControl ItemsSource="{Binding ByStatus}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TallyLine">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="29">
+                                            <Border Width="9" Height="9" CornerRadius="4.5" Background="{Binding Mark}" VerticalAlignment="Center" Margin="1,0,12,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13.5" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Classes="figure" Classes.zero="{Binding IsZero}" Text="{Binding Count}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Classes="rule" Margin="0,10,0,12" />
+                            <TextBlock Classes="eyebrow" Text="TREATMENT VALUE" Margin="0,0,0,4" />
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                <TextBlock Text="Completed" FontSize="13.5" VerticalAlignment="Center" Margin="0,5" />
+                                <TextBlock Grid.Column="1" Classes="figure" Text="{Binding ValueCompleted}" />
+                                <TextBlock Grid.Row="1" Text="Booked" FontSize="13.5" VerticalAlignment="Center" Margin="0,5" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Classes="figure" Text="{Binding ValueBooked}" Foreground="{StaticResource CopperBrush}" />
+                                <TextBlock Grid.Row="2" Text="Proposed" FontSize="13.5" VerticalAlignment="Center" Margin="0,5" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Classes="figure" Text="{Binding ValueProposed}" Foreground="{StaticResource CopperBrush}" />
+                            </Grid>
+                            <TextBlock Classes="small wrap" Text="{Binding ValueNote}" Margin="0,6,0,0" />
+
+                            <!-- ───────── Data and session ───────── -->
+                            <Border Classes="rule" Margin="0,22,0,0" />
+                            <TextBlock Classes="eyebrow" Text="DATA AND SESSION" Margin="0,18,0,0" />
+                            <TextBlock Classes="h1 wrap" Text="{Binding PersistenceText}" Margin="0,2,0,6" />
+                            <TextBlock Classes="body" Text="{Binding PersistenceDetail}" />
+                            <TextBlock Classes="small wrap" Text="{Binding DataCounts}" Margin="0,8,0,10" />
+                            <WrapPanel>
+                                <Button Content="Save now" Command="{Binding SaveCommand}" Margin="0,0,8,8"
+                                        ToolTip.Tip="Write the current state to this browser straight away" />
+                                <Button x:Name="ResetButton" Classes="danger" Content="Reset the demonstration" Command="{Binding AskResetCommand}" Margin="0,0,8,8" />
+                            </WrapPanel>
+                            <TextBlock Classes="italic wrap" Text="{Binding SessionStatus}" IsVisible="{Binding HasSessionStatus}" />
+
+                            <!-- ───────── About this demonstration ───────── -->
+                            <Border Classes="rule" Margin="0,22,0,0" />
+                            <TextBlock Classes="eyebrow" Text="ABOUT THIS DEMONSTRATION" Margin="0,18,0,0" />
+                            <TextBlock Classes="h1 wrap" Text="Everything here is invented" Margin="0,2,0,6" />
+                            <StackPanel Spacing="9">
+                                <TextBlock Classes="body"
+                                           Text="Linnea Dental Atelier does not exist. The practice, its patients and practitioners, and every image, letter, chart entry and record in this application are fictional and were made up for this demonstration. Any resemblance to a real person or practice is coincidental." />
+                                <TextBlock Classes="body"
+                                           Text="The application has no diagnostic capability and gives no clinical recommendations. The radiographs and photographs are drawings produced by the program, not images of anyone's mouth. Nothing shown here should be used to make a decision about care." />
+                                <TextBlock Classes="body"
+                                           Text="All of it is generated locally, in this browser, each time the demonstration starts. Nothing is sent anywhere and no service is contacted." />
+                            </StackPanel>
+
+                            <TextBlock Classes="eyebrow" Text="KEYBOARD" Margin="0,18,0,6" />
+                            <ItemsControl ItemsSource="{Binding Shortcuts}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ShortcutLine">
+                                        <StackPanel Margin="0,0,0,10" Spacing="4">
+                                            <Border Classes="key" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Keys}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource ForestSoftBrush}" />
+                                            </Border>
+                                            <TextBlock Classes="body" Text="{Binding What}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </c:SplitPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Confirmation before the demonstration is reset: an overlay inside the view, not a window. -->
+        <Panel x:Name="ResetOverlay" IsVisible="{Binding IsResetOpen}" KeyboardNavigation.TabNavigation="Cycle">
+            <Border Background="{StaticResource ScrimBrush}" PointerPressed="OnScrimPressed" />
+            <Border Classes="sheet" MaxWidth="430" Margin="16" Padding="26,24,26,20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="eyebrow copper" Text="DATA AND SESSION" />
+                    <TextBlock Classes="h1 wrap" Text="Reset the demonstration?" />
+                    <TextBlock Classes="body"
+                               Text="Every change made here, for every patient, will be discarded: chart entries, appointments, plans, notes and annotations. The fictional practice is then generated afresh. This cannot be undone." />
+                    <WrapPanel HorizontalAlignment="Right" Margin="0,8,0,0">
+                        <Button x:Name="KeepButton" Content="Keep everything" Command="{Binding CancelResetCommand}" Margin="8,0,0,6" />
+                        <Button Classes="primary" Content="Reset the demonstration" Command="{Binding ConfirmResetCommand}" Margin="8,0,0,6" />
+                    </WrapPanel>
+                    <TextBlock Classes="caption" Text="Escape keeps everything" HorizontalAlignment="Right" />
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>

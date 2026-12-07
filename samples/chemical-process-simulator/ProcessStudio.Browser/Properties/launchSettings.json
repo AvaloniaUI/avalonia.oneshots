@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "ProcessStudio.Browser": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "http://localhost:5431"
+    }
+  }
+}

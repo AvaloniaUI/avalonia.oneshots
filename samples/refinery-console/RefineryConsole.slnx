@@ -1,0 +1,5 @@
+﻿<Solution>
+  <Project Path="RefineryConsole.Browser/RefineryConsole.Browser.csproj" />
+  <Project Path="RefineryConsole.Desktop/RefineryConsole.Desktop.csproj" />
+  <Project Path="RefineryConsole/RefineryConsole.csproj" />
+</Solution>

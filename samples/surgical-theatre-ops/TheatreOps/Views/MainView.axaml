@@ -1,0 +1,452 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:TheatreOps.ViewModels"
+             xmlns:m="using:TheatreOps.Models"
+             xmlns:c="using:TheatreOps.Controls"
+             xmlns:v="using:TheatreOps.Views"
+             mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
+             x:Class="TheatreOps.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{StaticResource Chalk}"
+             Focusable="True">
+
+    <Panel x:Name="Root" Container.Name="root" Container.Sizing="Width">
+
+        <!-- Breakpoints: the queries run on this zero-size probe only and set inherited flags,
+             which the stage below copies. Keeps container-query handlers off the big tree. -->
+        <Border x:Name="Probe" Width="0" Height="0" IsHitTestVisible="False"
+                HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Border.Styles>
+                <ContainerQuery Name="root" Query="max-width:719">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Narrow" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="root" Query="max-width:1099">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Compact" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+
+        <Panel x:Name="Stage"
+               c:Responsive.Narrow="{Binding #Probe.(c:Responsive.Narrow)}"
+               c:Responsive.Compact="{Binding #Probe.(c:Responsive.Compact)}">
+
+            <DockPanel>
+                <!-- ================= Header ================= -->
+                <Border DockPanel.Dock="Top" Background="{StaticResource Chalk}">
+                    <StackPanel>
+                        <Border Height="6" Background="{StaticResource Cobalt}" />
+                        <Grid Classes="page" ColumnDefinitions="*,Auto" MinHeight="64">
+                            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center" Margin="0,12">
+                                <!-- Identity mark: a cobalt square with an apricot cross -->
+                                <Panel Width="38" Height="38" VerticalAlignment="Center">
+                                    <Border Background="{StaticResource Cobalt}" />
+                                    <Border Width="6" Height="22" Background="{StaticResource Apricot}" />
+                                    <Border Width="22" Height="6" Background="{StaticResource Apricot}" />
+                                </Panel>
+                                <StackPanel VerticalAlignment="Center" Spacing="0">
+                                    <TextBlock Classes="disp" Text="LINDEN HILL" FontSize="19" FontWeight="SemiBold"
+                                               Foreground="{StaticResource Cobalt}" LetterSpacing="1.5" />
+                                    <TextBlock Classes="small" Text="{Binding HospitalSubtitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Border Classes="pill roomy-only" Background="{StaticResource ApricotSoft}" Margin="6,0,0,0"
+                                        ToolTip.Tip="Fictional administrative simulation · no clinical decision-making · no real patient data">
+                                    <TextBlock Text="FICTIONAL SIMULATION" Foreground="{StaticResource ApricotDeep}" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Right" Classes="wide-only">
+                                    <TextBlock Classes="kicker" Text="DEPARTMENT" HorizontalAlignment="Right" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                        <Ellipse Width="9" Height="9" VerticalAlignment="Center"
+                                                 Fill="{StaticResource Cobalt}" IsVisible="{Binding !DepartmentAlert}" />
+                                        <Ellipse x:Name="AlertDot" Width="9" Height="9" VerticalAlignment="Center"
+                                                 Fill="{StaticResource Alert}" IsVisible="{Binding DepartmentAlert}" />
+                                        <TextBlock Classes="disp" Text="{Binding DepartmentStatus}" FontSize="15" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Cobalt}" />
+                                    </StackPanel>
+                                    <TextBlock Classes="small" Text="{Binding DepartmentDetail}" HorizontalAlignment="Right" TextWrapping="NoWrap" />
+                                </StackPanel>
+                                <Border Width="1" Background="{StaticResource Rule}" Classes="wide-only" Margin="0,6" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="kicker roomy-only" Text="{Binding DateText}" HorizontalAlignment="Right" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Classes="disp" Text="{Binding NowText}" FontSize="30" FontWeight="Medium"
+                                                   Foreground="{StaticResource Cobalt}" />
+                                        <TextBlock Classes="disp" Text="{Binding NowSeconds}" FontSize="14" FontWeight="Medium"
+                                                   Foreground="{StaticResource Apricot}" Margin="3,6,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Classes="rule-strong page" />
+
+                        <!-- Oversized department figures -->
+                        <UniformGrid x:Name="Stats" Classes="page stats">
+                            <StackPanel Classes="stat-cell" Margin="0,12,16,14">
+                                <TextBlock Classes="kicker roomy-only" Text="ACTIVE THEATRES" /><TextBlock Classes="kicker narrow-only" Text="ACTIVE" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="stat" Text="{Binding ActiveTheatres}" />
+                                    <TextBlock Classes="disp" Text="/12" FontSize="18" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                                </StackPanel>
+                                <TextBlock Classes="small roomy-only" Text="{Binding ActiveDetail}" />
+                            </StackPanel>
+                            <StackPanel Classes="stat-cell" Margin="0,12,16,14">
+                                <TextBlock Classes="kicker roomy-only" Text="SCHEDULED PROCEDURES" /><TextBlock Classes="kicker narrow-only" Text="SCHEDULED" />
+                                <TextBlock Classes="stat" Text="{Binding ScheduledCount}" />
+                                <TextBlock Classes="small roomy-only" Text="{Binding ScheduledDetail}" />
+                            </StackPanel>
+                            <StackPanel Classes="stat-cell" Margin="0,12,16,14">
+                                <TextBlock Classes="kicker roomy-only" Text="COMPLETED" /><TextBlock Classes="kicker narrow-only" Text="DONE" />
+                                <TextBlock Classes="stat" Text="{Binding CompletedCount}" />
+                                <TextBlock Classes="small roomy-only" Text="{Binding CompletedDetail}" />
+                            </StackPanel>
+                            <StackPanel Classes="stat-cell" Margin="0,12,0,14">
+                                <TextBlock Classes="kicker roomy-only" Text="AVAILABLE CAPACITY" /><TextBlock Classes="kicker narrow-only" Text="CAPACITY" />
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <TextBlock Classes="stat" Text="{Binding Capacity}" Foreground="{StaticResource Apricot}" />
+                                    <TextBlock Classes="disp" Text="%" FontSize="22" Foreground="{StaticResource Apricot}" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                                </StackPanel>
+                                <TextBlock Classes="small roomy-only" Text="{Binding CapacityDetail}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <!-- Workspace tabs and coordination buttons -->
+                        <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Rule}" BorderThickness="0,1">
+                            <Grid Classes="page tabbar" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <ScrollViewer Classes="tabs" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Classes="tab" Classes.active="{Binding IsSchedule}" Content="Schedule" Command="{Binding ShowWorkspaceCommand}" CommandParameter="0" />
+                                        <Button Classes="tab" Classes.active="{Binding IsOccupancy}" Content="Occupancy" Command="{Binding ShowWorkspaceCommand}" CommandParameter="1" />
+                                        <Button Classes="tab" Classes.active="{Binding IsEquipment}" Content="Equipment" Command="{Binding ShowWorkspaceCommand}" CommandParameter="2" />
+                                        <Button Classes="tab" Classes.active="{Binding IsTeams}" Content="Teams" Command="{Binding ShowWorkspaceCommand}" CommandParameter="3" />
+                                        <Button Classes="tab" Classes.active="{Binding IsAnalysis}" Content="Analysis" Command="{Binding ShowWorkspaceCommand}" CommandParameter="4" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                                <StackPanel Classes="coord" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <Button Classes="flat" Command="{Binding ToggleFeedCommand}" ToolTip.Tip="Live coordination feed">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Ellipse Width="7" Height="7" Fill="{StaticResource Apricot}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Feed" Foreground="{StaticResource Cobalt}" VerticalAlignment="Center" />
+                                            <Border Background="{StaticResource Apricot}" CornerRadius="2" Padding="5,0" IsVisible="{Binding HasNewFeed}">
+                                                <TextBlock Text="{Binding NewFeedCount}" FontSize="11" FontWeight="Bold" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="flat" Classes.alert="{Binding HasConflicts}" Command="{Binding ToggleConflictsCommand}" ToolTip.Tip="{Binding ConflictText}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="Conflicts" Classes="roomy-only" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <TextBlock Text="!" Classes="narrow-only" FontWeight="Black" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <TextBlock Text="{Binding ConflictCount}" FontWeight="Black" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="solid" Command="{Binding ToggleWallboardCommand}" ToolTip.Tip="Full-screen wallboard (W)">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Data="M0,0 H12 V8 H0 Z M4,10 H8" Stroke="White" StrokeThickness="1.6" Width="12" Height="11" VerticalAlignment="Center" />
+                                            <TextBlock Text="Wallboard" Classes="roomy-only" Foreground="White" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Simulation controls -->
+                        <Border Background="{StaticResource CornflowerLight}" BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1">
+                            <WrapPanel Classes="page" Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
+                                <Border Classes="pill" Background="{StaticResource Cobalt}" Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding SimLabel}" Foreground="White" />
+                                </Border>
+                                <Button x:Name="ScenarioButton" Classes="flat" Margin="0,6" Command="{Binding ToggleScenarioPanelCommand}" ToolTip.Tip="Choose a scenario">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="Scenario" Foreground="{StaticResource Muted}" FontWeight="Normal" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding SelectedScenario.Name}" Foreground="{StaticResource Cobalt}" VerticalAlignment="Center" />
+                                        <Path Data="M0,0 L4,4 L8,0" Stroke="{StaticResource Cobalt}" StrokeThickness="1.6" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6">
+                                    <Button Classes="flat icon" Command="{Binding StepBackCommand}" ToolTip.Tip="Back 15 minutes">
+                                        <Path Data="M8,0 L2,5 L8,10 M12,0 L6,5 L12,10" Stroke="{StaticResource Cobalt}" StrokeThickness="1.8" Width="12" Height="10" />
+                                    </Button>
+                                    <Button Classes="solid icon" Command="{Binding TogglePlayCommand}" MinWidth="40" ToolTip.Tip="Play or pause (Space)">
+                                        <Panel>
+                                            <Path Data="M0,0 L9,5.5 L0,11 Z" Fill="White" IsVisible="{Binding !IsPlaying}" />
+                                            <Path Data="M0,0 H3 V11 H0 Z M6,0 H9 V11 H6 Z" Fill="White" IsVisible="{Binding IsPlaying}" />
+                                        </Panel>
+                                    </Button>
+                                    <Button Classes="flat icon" Command="{Binding StepForwardCommand}" ToolTip.Tip="Forward 15 minutes">
+                                        <Path Data="M0,0 L6,5 L0,10 M4,0 L10,5 L4,10" Stroke="{StaticResource Cobalt}" StrokeThickness="1.8" Width="12" Height="10" />
+                                    </Button>
+                                    <ComboBox ItemsSource="{Binding Speeds}" SelectedItem="{Binding SelectedSpeed}" MinWidth="84" ToolTip.Tip="Simulation speed">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:SpeedOption">
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6">
+                                    <Button Classes="flat" Content="Reset" Command="{Binding ResetCommand}" ToolTip.Tip="Reload the scenario" />
+                                    <Button Classes="flat" Content="Replay day" Command="{Binding ReplayDayCommand}" ToolTip.Tip="Historical playback from 07:00 at 600×" />
+                                </StackPanel>
+                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,6" Classes="scrubber">
+                                    <TextBlock Classes="small" Text="07:00" VerticalAlignment="Center" />
+                                    <Slider Grid.Column="1" Minimum="420" Maximum="1260" Value="{Binding Now}" Margin="8,0"
+                                            VerticalAlignment="Center" ToolTip.Tip="Scrub the simulated day" />
+                                    <TextBlock Grid.Column="2" Classes="small" Text="21:00" VerticalAlignment="Center" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6">
+                                    <Button Classes="flat icon" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{Binding UndoText}">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Path Data="M4,0 L0,4 L4,8 M0,4 H8 C11,4 12,6 12,8 C12,10 11,12 8,12 H6" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7" Width="13" Height="12" VerticalAlignment="Center" />
+                                            <TextBlock Text="Undo" Classes="wide-only" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="flat icon" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{Binding RedoText}">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Path Data="M8,0 L12,4 L8,8 M12,4 H4 C1,4 0,6 0,8 C0,10 1,12 4,12 H6" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.7" Width="13" Height="12" VerticalAlignment="Center" />
+                                            <TextBlock Text="Redo" Classes="wide-only" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </WrapPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ================= Footer: label and latest event ================= -->
+                <Border DockPanel.Dock="Bottom" Background="{StaticResource Paper}" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0">
+                    <Grid Classes="page" ColumnDefinitions="Auto,*,Auto" MinHeight="32">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Border Width="8" Height="8" Background="{StaticResource Apricot}" VerticalAlignment="Center" />
+                            <TextBlock Classes="small" Text="{Binding TickerTime}" FontWeight="Bold" Foreground="{StaticResource Cobalt}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Classes="small" Text="{Binding Ticker}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" Margin="8,0" />
+                        <Button Grid.Column="2" Classes="link" Command="{Binding ToggleAboutCommand}" VerticalAlignment="Center">
+                            <TextBlock Text="Fictional administrative simulation · no real patient data" FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource ApricotDeep}" TextTrimming="CharacterEllipsis" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- ================= Workspaces ================= -->
+                <Panel>
+                    <v:ScheduleView IsVisible="{Binding IsSchedule}" />
+                    <v:OccupancyView IsVisible="{Binding IsOccupancy}" />
+                    <v:EquipmentView IsVisible="{Binding IsEquipment}" />
+                    <v:TeamsView IsVisible="{Binding IsTeams}" />
+                    <v:AnalysisView IsVisible="{Binding IsAnalysis}" />
+                </Panel>
+            </DockPanel>
+
+            <!-- ================= Overlays ================= -->
+
+            <!-- Scenario picker -->
+            <Panel IsVisible="{Binding IsScenarioPanelOpen}">
+                <Border Background="#33142250" PointerPressed="OnScenarioScrimPressed" />
+                <Border Classes="panel" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Margin="12"
+                        BoxShadow="0 18 40 0 #33142250">
+                    <StackPanel Margin="22" Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Classes="kicker" Text="SIMULATION SCENARIOS" />
+                                <TextBlock Classes="h1" Text="Load a scenario" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="flat icon" Command="{Binding ToggleScenarioPanelCommand}" VerticalAlignment="Top">
+    <Path Classes="cross" />
+</Button>
+                        </Grid>
+                        <TextBlock Classes="small" Text="Each scenario rebuilds the day from generated data and starts the clock at its own time. Edits and undo history are cleared." />
+                        <ItemsControl ItemsSource="{Binding Scenarios}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ScenarioOption">
+                                    <Button Classes="row" Margin="0,2"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ChooseScenarioCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1" Padding="4,10">
+                                            <Grid ColumnDefinitions="64,*">
+                                                <TextBlock Classes="disp" Text="{Binding StartText}" FontSize="18" FontWeight="Medium" Foreground="{StaticResource Apricot}" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Classes="disp" Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Cobalt}" />
+                                                    <TextBlock Classes="small" Text="{Binding Description}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Panel>
+
+            <!-- Conflict list -->
+            <Border Classes="panel" IsVisible="{Binding IsConflictListOpen}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    MaxHeight="520" BoxShadow="0 18 40 0 #33142250" x:Name="ConflictPanel">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Background="{StaticResource AlertSoft}" Padding="16,12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Classes="kicker" Text="SCHEDULING CONFLICTS" Foreground="{StaticResource Alert}" />
+                                <TextBlock Classes="h2" Text="{Binding ConflictText}" Foreground="{StaticResource Alert}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="flat icon" Command="{Binding ToggleConflictsCommand}">
+    <Path Classes="cross" />
+</Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer>
+                        <StackPanel>
+                            <TextBlock Classes="small" Margin="16" Text="No theatre, team or equipment clashes. Drag a case onto an occupied slot to see one."
+                                       IsVisible="{Binding !HasConflicts}" />
+                            <ItemsControl ItemsSource="{Binding Conflicts}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:ConflictInfo">
+                                        <Button Classes="row" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).OpenConflictCommand}" CommandParameter="{Binding}">
+                                            <Border BorderBrush="{StaticResource RuleFaint}" BorderThickness="0,0,0,1" Padding="16,9">
+                                                <Grid ColumnDefinitions="80,*">
+                                                    <Border Classes="pill" Background="{StaticResource Alert}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                        <TextBlock Text="{Binding Kind}" Foreground="White" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Procedure.Id}" FontWeight="Bold" FontSize="12" Foreground="{StaticResource Cobalt}" />
+                                                        <TextBlock Classes="small" Text="{Binding Text}" Foreground="{StaticResource Ink}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- Live coordination feed -->
+            <Panel IsVisible="{Binding IsFeedOpen}">
+                <Border Background="#22142250" PointerPressed="OnFeedScrimPressed" />
+                <Border Classes="panel" BoxShadow="-12 0 30 0 #22142250" x:Name="FeedPanel">
+                    <v:FeedList />
+                </Border>
+            </Panel>
+
+            <!-- Procedure detail drawer -->
+            <Panel x:Name="DrawerHost">
+                <Panel Classes="scrim-host">
+                    <Border Background="#33142250" IsVisible="{Binding IsDrawerOpen}" PointerPressed="OnDrawerScrimPressed" />
+                </Panel>
+                <Border x:Name="Drawer" Classes="panel drawer"
+                        BoxShadow="-16 0 36 0 #2A142250" IsHitTestVisible="{Binding IsDrawerOpen}">
+                    <Border.Transitions>
+                        <Transitions>
+                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.32" Easing="CubicEaseOut" />
+                        </Transitions>
+                    </Border.Transitions>
+                    <v:ProcedureDrawer DataContext="{Binding Detail}" />
+                </Border>
+            </Panel>
+
+            <!-- Action toast -->
+            <Border x:Name="Toast" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,12,48"
+                    Background="{StaticResource Ink}" Padding="16,9" CornerRadius="2" Opacity="0" IsHitTestVisible="False">
+                <Border.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
+                    </Transitions>
+                </Border.Transitions>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Border Width="4" Background="{StaticResource Apricot}" />
+                    <TextBlock Text="{Binding LastAction}" Foreground="White" FontWeight="Bold" FontSize="12.5" TextWrapping="Wrap" MaxWidth="520" />
+                </StackPanel>
+            </Border>
+
+            <!-- About / disclaimer -->
+            <Panel IsVisible="{Binding IsAboutOpen}">
+                <Border Background="#44142250" PointerPressed="OnAboutScrimPressed" />
+                <Border Classes="panel" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" Margin="16" BoxShadow="0 18 40 0 #33142250">
+                    <StackPanel Margin="24" Spacing="12">
+                        <Border Height="6" Background="{StaticResource Apricot}" Width="48" HorizontalAlignment="Left" />
+                        <TextBlock Classes="h1" Text="A fictional simulation" />
+                        <TextBlock Classes="body" Text="Linden Hill and everything shown here are invented. Patients, staff, procedures, equipment and history are generated in your browser each time a scenario loads." />
+                        <TextBlock Classes="body" Text="This is an administrative scheduling demonstration only. It performs no clinical decision-making, holds no real patient data and must not be used to plan real care." />
+                        <TextBlock Classes="small" Text="Shortcuts: Space play or pause · Ctrl+Z undo · Ctrl+Y redo · W wallboard · Esc close panels · arrow keys move a selected case on the board, Shift+arrows resize it." />
+                        <Button Classes="solid" Content="Close" HorizontalAlignment="Right" Command="{Binding ToggleAboutCommand}" />
+                    </StackPanel>
+                </Border>
+            </Panel>
+
+            <!-- Wallboard -->
+            <v:WallboardView IsVisible="{Binding IsWallboard}" />
+        </Panel>
+    </Panel>
+
+    <UserControl.Styles>
+        <Style Selector="Panel.scrim-host">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Panel.scrim-host[(c|Responsive.Compact)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border.drawer">
+            <Setter Property="Width" Value="460" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="Border.drawer[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="UniformGrid.stats">
+            <Setter Property="Columns" Value="4" />
+        </Style>
+        <Style Selector="Grid.tabbar > StackPanel.coord">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="10,6,0,6" />
+        </Style>
+        <Style Selector="Grid.tabbar[(c|Responsive.Compact)=True] > ScrollViewer.tabs">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.tabbar[(c|Responsive.Compact)=True] > StackPanel.coord">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+        <Style Selector="UniformGrid.stats[(c|Responsive.Narrow)=True] > StackPanel.stat-cell">
+            <Setter Property="Margin" Value="0,8,8,8" />
+        </Style>
+        <Style Selector="Grid.scrubber">
+            <Setter Property="Width" Value="300" />
+        </Style>
+        <Style Selector="Grid.scrubber[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="MinWidth" Value="260" />
+        </Style>
+        <Style Selector="Border#ConflictPanel">
+            <Setter Property="Width" Value="420" />
+            <Setter Property="Margin" Value="12,190,12,12" />
+        </Style>
+        <Style Selector="Border#FeedPanel">
+            <Setter Property="Width" Value="420" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="Border#ConflictPanel[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="8,120,8,8" />
+        </Style>
+        <Style Selector="Border#FeedPanel[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="24,0,0,0" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

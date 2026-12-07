@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AtcSimulator.Browser/AtcSimulator.Browser.csproj" />
+  <Project Path="AtcSimulator.Desktop/AtcSimulator.Desktop.csproj" />
+  <Project Path="AtcSimulator/AtcSimulator.csproj" />
+</Solution>

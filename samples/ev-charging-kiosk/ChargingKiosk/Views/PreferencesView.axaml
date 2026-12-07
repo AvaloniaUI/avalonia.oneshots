@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.PreferencesView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="on-blue" HorizontalScrollBarVisibility="Disabled">
+        <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                <StackPanel Classes="colA" VerticalAlignment="Center">
+                    <TextBlock Classes="eyebrow rise" Text="STEP 3 OF 5  ·  PREFERENCES" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="h1 rise d1" Text="How much&#10;charge?" HorizontalAlignment="Left" />
+
+                    <WrapPanel Classes="rise d2" Margin="0,22,0,0">
+                        <Button Classes="k chip" Classes.sel="{Binding IsTargetMode}" Margin="0,0,10,10"
+                                Command="{Binding UseTargetModeCommand}" Content="To a battery level" />
+                        <Button Classes="k chip" Classes.sel="{Binding IsBudgetMode}" Margin="0,0,10,10"
+                                Command="{Binding UseBudgetModeCommand}" Content="To a budget" />
+                    </WrapPanel>
+
+                    <!-- Battery target. -->
+                    <StackPanel Classes="rise d2" IsVisible="{Binding IsTargetMode}" Margin="0,6,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="num xl acid" Text="{Binding TargetPercentText}" />
+                            <TextBlock Classes="num l acid" Text="%" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                            <TextBlock Classes="unit" Text="battery&#10;target" VerticalAlignment="Bottom" Margin="10,0,0,20" />
+                        </StackPanel>
+                        <Slider Minimum="{Binding MinTargetPercent}" Maximum="100" Value="{Binding TargetPercent}"
+                                SmallChange="1" LargeChange="5" />
+                        <ItemsControl ItemsSource="{Binding TargetChips}" Margin="0,10,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChipVm">
+                                    <Button Classes="k chip" Classes.sel="{Binding IsSelected}" Margin="0,0,10,10"
+                                            Content="{Binding Label}" CommandParameter="{Binding}"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).PickTargetCommand}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Spending limit. -->
+                    <StackPanel Classes="rise d2" IsVisible="{Binding IsBudgetMode}" Margin="0,6,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="num l acid" Text="€" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                            <TextBlock Classes="num xl acid" Text="{Binding BudgetText}" />
+                            <TextBlock Classes="unit" Text="most you&#10;will spend" VerticalAlignment="Bottom" Margin="10,0,0,20" />
+                        </StackPanel>
+                        <Slider Minimum="5" Maximum="60" Value="{Binding BudgetEuro}" SmallChange="1" LargeChange="5" />
+                        <ItemsControl ItemsSource="{Binding BudgetChips}" Margin="0,10,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChipVm">
+                                    <Button Classes="k chip" Classes.sel="{Binding IsSelected}" Margin="0,0,10,10"
+                                            Content="{Binding Label}" CommandParameter="{Binding}"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).PickBudgetCommand}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <Panel Classes="rise d3" Margin="0,20,0,0">
+                        <Button Classes="k cta" HorizontalAlignment="Left" Command="{Binding ContinueFromPreferencesCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <TextBlock Text="Continue to payment" VerticalAlignment="Center" />
+                                <Path Data="M 2 12 L 26 12 M 17 3 L 26 12 L 17 21" StrokeThickness="3.4"
+                                      Stroke="{StaticResource Ink}" StrokeLineCap="Round" StrokeJoin="Round"
+                                      Width="28" Height="24" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Panel>
+                </StackPanel>
+
+                <!-- The live estimate, set around the car it describes. -->
+                <Grid Classes="colB rise d2" VerticalAlignment="Center" ColumnDefinitions="5*,6*" RowDefinitions="Auto,Auto,Auto">
+                    <c:VehicleTopView Grid.RowSpan="2" Height="330" Kind="{Binding VehicleKind}" Soc="{Binding PreviewSoc}" />
+                    <StackPanel Grid.Column="1" Margin="14,6,0,0">
+                        <TextBlock Classes="label" Text="CHARGING TIME" />
+                        <TextBlock Classes="num l" Text="{Binding EstDuration}" TextWrapping="Wrap" />
+                        <TextBlock Classes="unit" Text="{Binding EstFinish}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Grid.Row="1" Margin="34,18,0,0">
+                        <TextBlock Classes="label" Text="ESTIMATED COST" />
+                        <TextBlock Classes="num l acid" Text="{Binding EstCost}" />
+                        <TextBlock Classes="unit">
+                            <Run Text="{Binding EstEnergy}" /><Run Text=" kWh, to " /><Run Text="{Binding EstEndPercent}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,18,0,0">
+                        <Rectangle Classes="rule" Margin="0,0,0,14" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="num l" VerticalAlignment="Bottom">
+                                <Run Text="+" /><Run Text="{Binding EstRange}" />
+                            </TextBlock>
+                            <TextBlock Classes="unit" Text="km of extra&#10;driving range" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                        </StackPanel>
+                        <TextBlock Classes="body" Text="{Binding EstNote}" Margin="0,12,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

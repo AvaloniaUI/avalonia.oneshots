@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeliPos.ViewModels"
+             xmlns:m="using:DeliPos.Models"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.Views.WeighView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="StackPanel#WeighRight">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="26,0,0,0" />
+        </Style>
+        <Style Selector="StackPanel#WeighLeft">
+            <Setter Property="Width" Value="360" />
+        </Style>
+        <Style Selector="Ellipse.lamp">
+            <Setter Property="Fill" Value="#E0A93A" />
+        </Style>
+        <Style Selector="Ellipse.lamp.steady">
+            <Setter Property="Fill" Value="#8FC25A" />
+        </Style>
+        <Style Selector="c|RollingNumber#NetReadout">
+            <Setter Property="FontSize" Value="74" />
+        </Style>
+        <ContainerQuery Name="root" Query="max-width:859">
+            <Style Selector="StackPanel#WeighRight">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Margin" Value="0,18,0,0" />
+            </Style>
+            <Style Selector="StackPanel#WeighLeft">
+                <Setter Property="Width" Value="NaN" />
+            </Style>
+            <Style Selector="c|RollingNumber#NetReadout">
+                <Setter Property="FontSize" Value="58" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Border Classes="scrim" IsVisible="{Binding IsWeighOpen}">
+        <Border Classes="dialog" MaxWidth="900">
+            <ScrollViewer>
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="24">
+
+                    <StackPanel x:Name="WeighLeft" Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Width="92" Height="92" Background="{Binding WeighProduct.TintBrush}">
+                                <c:ProductArt Kind="{Binding WeighProduct.Art}" C1="{Binding WeighProduct.C1}" C2="{Binding WeighProduct.C2}" Margin="6" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Classes="kicker" Text="ON THE SCALE" />
+                                <TextBlock Classes="serif" Text="{Binding WeighProduct.Name}" FontSize="23" LineHeight="26" TextWrapping="Wrap" />
+                                <TextBlock Classes="it" Text="{Binding WeighProduct.Origin}" FontSize="14" Foreground="{StaticResource Ink2}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- the readout -->
+                        <Border Background="#1A1F12" BorderBrush="#4D5A3A" BorderThickness="1" Padding="18,14,18,16">
+                            <StackPanel Spacing="2">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <Ellipse Classes="lamp" Classes.steady="{Binding IsStable}" Width="9" Height="9" VerticalAlignment="Center" />
+                                        <TextBlock Classes="mono" Text="{Binding ScaleStatus}" FontSize="11.5" Foreground="{StaticResource OnOlive2}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+                                        <TextBlock Classes="mono" Text="{Binding GrossText}" FontSize="11.5" Foreground="{StaticResource OnOlive2}" />
+                                        <TextBlock Classes="mono" Text="{Binding TareText}" FontSize="11.5" Foreground="{StaticResource OnOlive2}" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                    <c:RollingNumber x:Name="NetReadout" Kind="kg" Value="{Binding NetKg}" FontWeight="Medium"
+                                                     Foreground="#EAF2CF" />
+                                    <TextBlock Classes="mono" Text="kg" FontSize="22" Foreground="{StaticResource OnOlive2}" VerticalAlignment="Bottom"
+                                               Margin="0,0,0,14" />
+                                </StackPanel>
+                                <Border Height="1" Background="#4D5A3A" Margin="0,2,0,8" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="mono" FontSize="13" Foreground="{StaticResource OnOlive2}" VerticalAlignment="Bottom" Margin="0,0,0,5">
+                                        <Run Text="{Binding WeighProduct.PriceText}" /><Run Text=" per kg" />
+                                    </TextBlock>
+                                    <c:RollingNumber Grid.Column="1" Value="{Binding WeighPrice}" FontSize="34" FontWeight="Medium" Foreground="#F0B79C" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Classes="mono" Text="{Binding WeighStockText}" FontSize="11.5" Foreground="{StaticResource Ink2}" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="WeighRight" Spacing="9">
+                        <TextBlock Classes="kicker" Text="SIMULATED LOAD ON THE PAN" />
+                        <Slider Minimum="0" Maximum="3000" Value="{Binding GrossGrams}" SmallChange="5" LargeChange="50" />
+                        <WrapPanel>
+                            <Button Classes="chip" Content="−100 g" Margin="0,0,6,6" Command="{Binding NudgeCommand}" CommandParameter="-100" />
+                            <Button Classes="chip" Content="−10 g" Margin="0,0,6,6" Command="{Binding NudgeCommand}" CommandParameter="-10" />
+                            <Button Classes="chip" Content="+10 g" Margin="0,0,6,6" Command="{Binding NudgeCommand}" CommandParameter="10" />
+                            <Button Classes="chip" Content="+100 g" Margin="0,0,6,6" Command="{Binding NudgeCommand}" CommandParameter="100" />
+                        </WrapPanel>
+
+                        <TextBlock Classes="kicker" Text="CUT A PORTION" Margin="0,4,0,0" />
+                        <WrapPanel>
+                            <Button Classes="chip" Content="100 g" Margin="0,0,6,6" Command="{Binding PortionCommand}" CommandParameter="100" />
+                            <Button Classes="chip" Content="250 g" Margin="0,0,6,6" Command="{Binding PortionCommand}" CommandParameter="250" />
+                            <Button Classes="chip" Content="500 g" Margin="0,0,6,6" Command="{Binding PortionCommand}" CommandParameter="500" />
+                            <Button Classes="chip" Content="1 kg" Margin="0,0,6,6" Command="{Binding PortionCommand}" CommandParameter="1000" />
+                            <Button Classes="chip" Content="Another cut" Margin="0,0,6,6" Command="{Binding PlaceItemCommand}" />
+                        </WrapPanel>
+
+                        <TextBlock Classes="kicker" Text="TARE · WHAT IT SITS IN" Margin="0,4,0,0" />
+                        <ItemsControl ItemsSource="{Binding Store.Tares}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:TareOption">
+                                    <Button Classes="chip" Margin="0,0,6,6"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectTareCommand}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <TextBlock Text="{Binding Name}" FontFamily="{StaticResource Sans}" />
+                                            <TextBlock Text="{Binding GramsText}" Opacity="0.7" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel>
+                            <Button Classes="dark" Padding="16,10" Margin="0,0,6,6" Command="{Binding TareNowCommand}" ToolTip.Tip="Zero the scale with what is on the pan">
+                                <TextBlock Classes="mono" Text="TARE →0←" FontSize="13" />
+                            </Button>
+                            <Button Classes="ghost" Margin="0,0,6,6" Command="{Binding ClearTareCommand}" Content="Clear tare" />
+                        </WrapPanel>
+
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,10,0,0">
+                            <Button Classes="ghost" Padding="18,13" Command="{Binding CancelWeighCommand}" Content="Cancel" />
+                            <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" HorizontalContentAlignment="Stretch"
+                                    Command="{Binding ConfirmWeighCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Add to the sale" VerticalAlignment="Center" />
+                                    <c:RollingNumber Grid.Column="1" Value="{Binding WeighPrice}" FontSize="17" FontWeight="SemiBold" />
+                                </Grid>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+    </Border>
+</UserControl>

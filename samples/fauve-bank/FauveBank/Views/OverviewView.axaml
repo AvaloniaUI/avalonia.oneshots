@@ -1,0 +1,219 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FauveBank.ViewModels"
+             xmlns:ctl="using:FauveBank.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="FauveBank.Views.OverviewView"
+             x:DataType="vm:OverviewViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.card">
+            <Setter Property="Width" Value="208" />
+            <Setter Property="Height" Value="150" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <ThicknessTransition Property="Margin" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.card.sel">
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <ContainerQuery Name="page" Query="max-width:1100">
+            <Style Selector="Button.card">
+                <Setter Property="Width" Value="236" />
+                <Setter Property="Height" Value="164" />
+            </Style>
+        </ContainerQuery>
+        <Style Selector="charts|CartesianChart.hero">
+            <Setter Property="Height" Value="300" />
+        </Style>
+        <ContainerQuery Name="page" Query="max-width:720">
+            <Style Selector="charts|CartesianChart.hero">
+                <Setter Property="Height" Value="210" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Classes="pad">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="label crumb" Text="01 · OVERVIEW" />
+                <TextBlock Grid.Column="1" Classes="label" Text="{Binding HeroNote}" TextTrimming="CharacterEllipsis"  HorizontalAlignment="Right" Margin="16,0,0,0"/>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+
+            <!-- Balance and history -->
+            <ctl:SplitPanel Classes="split" Weights="6,7" Gap="48" StackGap="28" Margin="0,30,0,0">
+                <StackPanel Classes="r0">
+                    <TextBlock Classes="label" Text="{Binding HeroLabel}" />
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="-4,6,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="display" Text="€" Opacity="0.28" />
+                            <ctl:MoneyText Classes="display" Amount="{Binding HeroAmount}" Part="Whole" Roll="True" />
+                            <ctl:MoneyText Classes="displayCents" Amount="{Binding HeroAmount}" Part="Cents" Roll="True" VerticalAlignment="Bottom" />
+                        </StackPanel>
+                    </Viewbox>
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,14,0,0">
+                        <Border Background="{StaticResource Chartreuse}" Padding="8,4">
+                            <ctl:MoneyText Classes="amount" Amount="{Binding ChangeAmount}" ShowSign="True" Roll="True" />
+                        </Border>
+                        <TextBlock Classes="label" Text="{Binding ChangeText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Classes="f ghost" Command="{Binding ClearSelectionCommand}" IsVisible="{Binding HasSelection}"
+                            HorizontalAlignment="Left" Margin="0,22,0,0">
+                        <TextBlock Classes="btn" Text="BACK TO ALL ACCOUNTS" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Classes="r1">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <ItemsControl ItemsSource="{Binding Ranges}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChipVm">
+                                    <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Content="{Binding Label}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" Classes="wide">
+                            <TextBlock Classes="label num" Text="{Binding CursorDate}" HorizontalAlignment="Right" />
+                            <ctl:MoneyText Classes="h3 num" Amount="{Binding CursorAmount}" HorizontalAlignment="Right" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" Classes="narrow" Margin="0,14,0,0">
+                        <TextBlock Classes="label num" Text="{Binding CursorDate}" VerticalAlignment="Center" />
+                        <ctl:MoneyText Grid.Column="1" Classes="h3 num" Amount="{Binding CursorAmount}" />
+                    </Grid>
+
+                    <charts:CartesianChart Classes="hero" Margin="0,12,0,0" ShowLegend="False"
+                                           IsAnimationEnabled="False" IsTooltipEnabled="False">
+                        <charts:CartesianChart.HorizontalAxis>
+                            <charts:CategoryAxis PlotMode="OnTicks" ShowLabels="False" ShowGridLines="False"
+                                                 ShowTickLines="False" ShowAxisLine="False" />
+                        </charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis>
+                            <charts:NumericalAxis x:Name="HeroAxis" ShowLabels="False" ShowAxisLine="False" ShowTickLines="False"
+                                                  ShowGridLines="True" GridLineBrush="{StaticResource Rule}" />
+                        </charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:AreaSeries ItemsSource="{Binding Series}" CategoryPath="Label" ValuePath="Value"
+                                               Fill="{Binding AccentBrush}" FillOpacity="1"
+                                               Stroke="{StaticResource Ink}" StrokeThickness="2"
+                                               IsTooltipEnabled="False" IsHighlightEnabled="False" ShowMarkers="False" />
+                        </charts:CartesianChart.Series>
+                        <charts:CartesianChart.PlotAreaContent>
+                            <ctl:ChartCursor Fraction="{Binding CursorFraction}" Level="{Binding CursorLevel}" Markers="{Binding Markers}" />
+                        </charts:CartesianChart.PlotAreaContent>
+                    </charts:CartesianChart>
+                    <Rectangle Classes="rule" />
+                    <Grid ColumnDefinitions="*,*,*" Margin="0,8,0,0">
+                        <TextBlock Classes="label num" Text="{Binding TickStart}" />
+                        <TextBlock Grid.Column="1" Classes="label num wide" Text="{Binding TickMid}" HorizontalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="label num" Text="{Binding TickEnd}" HorizontalAlignment="Right" />
+                    </Grid>
+                    <Panel Margin="0,14,0,0" MinHeight="46">
+                        <Border Background="{StaticResource Violet}" Padding="14,10" IsVisible="{Binding HasCursorEvent}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Path Data="M0,7 L7,0 L14,7 L7,14 Z" Fill="{StaticResource Chartreuse}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="tag" Text="{Binding CursorEvent}" Foreground="{StaticResource Paper}"
+                                           Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <ctl:MoneyText Grid.Column="2" Classes="amount" Amount="{Binding CursorEventAmount}" ShowSign="True"
+                                               Foreground="{StaticResource Paper}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Classes="label" Text="DRAG ACROSS THE CHART · DIAMONDS MARK SIGNIFICANT EVENTS"
+                                   IsVisible="{Binding !HasCursorEvent}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </Panel>
+                </StackPanel>
+            </ctl:SplitPanel>
+
+            <!-- Accounts -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,44,0,0">
+                <TextBlock Classes="label" Text="ACCOUNTS · SELECT ONE TO FOCUS THE PAGE" />
+                <TextBlock Grid.Column="1" Classes="label wide" Text="5 ACCOUNTS" />
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+            <ScrollViewer Classes="r2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,22,0,0">
+                <ItemsControl ItemsSource="{Binding Accounts}" Margin="0,8,0,14">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AccountCardVm">
+                            <StackPanel Spacing="8">
+                                <Button Classes="f card" Classes.sel="{Binding IsSelected}"
+                                        Command="{Binding $parent[ItemsControl].((vm:OverviewViewModel)DataContext).SelectCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Panel>
+                                        <ctl:CardArt StyleIndex="{Binding Style}" Radius="8" />
+                                        <Grid RowDefinitions="Auto,*,Auto" Margin="12">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Border Classes="plate"><TextBlock Classes="tag" Text="{Binding KindLabel}" FontSize="10" /></Border>
+                                                <Border Grid.Column="2" Classes="plate"><TextBlock Classes="tag num" Text="{Binding Last4}" FontSize="10" /></Border>
+                                            </Grid>
+                                            <Border Grid.Row="2" Classes="paperPlate" HorizontalAlignment="Left">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" />
+                                                    <ctl:MoneyText Amount="{Binding Balance}" Roll="True" FontSize="23" FontWeight="Bold"
+                                                                   LetterSpacing="-0.9" FontFeatures="+tnum" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Panel>
+                                </Button>
+                                <Rectangle Height="4" Fill="{StaticResource Ink}" IsVisible="{Binding IsSelected}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Workspace: activity and insights for the current focus -->
+            <ctl:SplitPanel Classes="split r3" Weights="7,5" Gap="56" StackGap="36" Margin="0,28,0,0">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="label" Text="{Binding ActivityTitle}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="f" Command="{Binding SeeAllCommand}" Padding="0,4">
+                            <StackPanel>
+                                <TextBlock Classes="btn" Text="SEE EVERYTHING" />
+                                <Rectangle Height="1.5" Fill="{StaticResource Ink}" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <Rectangle Classes="rule" Margin="0,10,0,0" />
+                    <ItemsControl ItemsSource="{Binding Activity}" ItemTemplate="{StaticResource TxnRow}" />
+                </StackPanel>
+
+                <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="0,4,0,0" Padding="24,20,24,24">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="{Binding InsightTitle}" />
+                        <TextBlock Classes="lead" Text="{Binding InsightLead}" Margin="0,12,0,8" />
+                        <ItemsControl ItemsSource="{Binding Insights}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StatVm">
+                                    <StackPanel Margin="0,14,0,0">
+                                        <Rectangle Classes="hair" />
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="label" Text="{Binding Label}" />
+                                                <TextBlock Classes="small soft" Text="{Binding Caption}" TextWrapping="Wrap" Margin="0,3,10,0" />
+                                            </StackPanel>
+                                            <ctl:MoneyText Grid.Column="1" Classes="stat" Amount="{Binding Amount}" ShowCents="False"
+                                                           Roll="True" IsVisible="{Binding IsMoney}" FontSize="30" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="stat" Text="{Binding Text}" IsVisible="{Binding IsText}"
+                                                       FontSize="30" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </ctl:SplitPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

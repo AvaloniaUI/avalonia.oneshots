@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Etalon.ViewModels"
+             xmlns:c="using:Etalon.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Etalon.Views.HistoryView"
+             x:DataType="vm:MainViewModel">
+
+    <StackPanel Spacing="12">
+        <Border Classes="sheet">
+            <StackPanel>
+                <Border Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="sec" Text="§ 1" VerticalAlignment="Center" />
+                            <TextBlock Classes="h2" Text="Calibration history" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <WrapPanel>
+                            <Button Classes="small" Content="Overlay all" Command="{Binding History.SelectAllCommand}" Margin="0,0,4,6" />
+                            <Button Classes="small" Content="Latest three" Command="{Binding History.SelectLatestCommand}" Margin="0,0,14,6" />
+                            <TextBlock Classes="note" Text="Hover a session to focus it; click to add or remove its curve." VerticalAlignment="Center" Margin="0,0,0,6" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <c:HistoryTimeline Model="{Binding History}" Height="300" />
+            </StackPanel>
+        </Border>
+
+        <c:AdaptiveColumns Weights="2,1" Gap="12" Breakpoint="Medium" StretchHeight="False">
+            <Border Classes="sheet">
+                <StackPanel>
+                    <Border Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="sec" Text="§ 2" VerticalAlignment="Center" />
+                            <TextBlock Classes="h2" Text="Curves across dates" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <c:HistoryOverlay Model="{Binding History}" Height="380" />
+                </StackPanel>
+            </Border>
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="cap" Text="FOCUSED SESSION" />
+                    <TextBlock Classes="h2" Text="{Binding History.FocusTitle}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding History.FocusResult}" FontWeight="SemiBold" LetterSpacing="1.4" Foreground="{StaticResource BurgundyBrush}" />
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="22,22,22,22">
+                        <TextBlock Text="Zero error" FontFamily="{StaticResource SerifFont}" />
+                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding History.FocusZero}" />
+                        <TextBlock Grid.Row="1" Text="Max |error|" FontFamily="{StaticResource SerifFont}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono" Text="{Binding History.FocusMax}" />
+                        <TextBlock Grid.Row="2" Text="Repeatability" FontFamily="{StaticResource SerifFont}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="mono" Text="{Binding History.FocusRepeat}" />
+                        <TextBlock Grid.Row="3" Text="Sensitivity" FontFamily="{StaticResource SerifFont}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Classes="mono" Text="{Binding History.FocusSens}" />
+                    </Grid>
+                    <TextBlock Classes="note" Text="{Binding History.FocusMeta}" />
+                    <Border Classes="rule" Margin="0,4" />
+                    <TextBlock Classes="cap" Text="LONG-TERM DRIFT" />
+                    <TextBlock Classes="val" FontSize="17" Text="{Binding History.DriftText}" Foreground="{StaticResource BurgundyBrush}" TextWrapping="Wrap" />
+                    <TextBlock Classes="note" Text="{Binding History.DriftNote}" />
+                    <TextBlock Classes="cap" Text="REPEATABILITY CHANGE" Margin="0,4,0,0" />
+                    <TextBlock Classes="mono" Text="{Binding History.RepeatTrendText}" TextWrapping="Wrap" />
+                    <TextBlock Classes="note" Text="{Binding History.LimitText}" />
+                </StackPanel>
+            </Border>
+        </c:AdaptiveColumns>
+
+        <c:AdaptiveColumns Weights="1,1,1" Gap="12" Breakpoint="Wide" StretchHeight="False">
+            <Border Classes="sheet" Padding="12,10">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="h3" Text="Zero error by session" />
+                    <charts:CartesianChart Height="190" ShowLegend="False" IsAnimationEnabled="True">
+                        <charts:CartesianChart.HorizontalAxis><charts:CategoryAxis ShowGridLines="False" LabelFitMode="Hide" /></charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis><charts:NumericalAxis /></charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:LineSeries Title="Zero error" ItemsSource="{Binding History.ZeroSeries}" ValuePath="Value" CategoryPath="Label"
+                                               Stroke="{StaticResource BurgundyBrush}" StrokeThickness="1.6" ShowMarkers="True" />
+                        </charts:CartesianChart.Series>
+                    </charts:CartesianChart>
+                </StackPanel>
+            </Border>
+            <Border Classes="sheet" Padding="12,10">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="h3" Text="Repeatability by session" />
+                    <charts:CartesianChart Height="190" ShowLegend="False" IsAnimationEnabled="True">
+                        <charts:CartesianChart.HorizontalAxis><charts:CategoryAxis ShowGridLines="False" LabelFitMode="Hide" /></charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis><charts:NumericalAxis Minimum="0" /></charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:LineSeries Title="Repeatability" ItemsSource="{Binding History.RepeatSeries}" ValuePath="Value" CategoryPath="Label"
+                                               Stroke="{StaticResource GraphiteBrush}" StrokeThickness="1.6" ShowMarkers="True" />
+                        </charts:CartesianChart.Series>
+                    </charts:CartesianChart>
+                </StackPanel>
+            </Border>
+            <Border Classes="sheet" Padding="12,10">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="h3" Text="Maximum as-found error" />
+                    <charts:CartesianChart Height="190" ShowLegend="False" IsAnimationEnabled="True">
+                        <charts:CartesianChart.HorizontalAxis><charts:CategoryAxis ShowGridLines="False" LabelFitMode="Hide" /></charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis><charts:NumericalAxis Minimum="0" /></charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:BarSeries Title="Max error" ItemsSource="{Binding History.MaxDevSeries}" ValuePath="Value" CategoryPath="Label" PointBrushPath="Brush" />
+                        </charts:CartesianChart.Series>
+                    </charts:CartesianChart>
+                </StackPanel>
+            </Border>
+        </c:AdaptiveColumns>
+    </StackPanel>
+</UserControl>

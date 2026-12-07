@@ -1,0 +1,302 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:c="using:LinneaDental.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="LinneaDental.Views.PerioView"
+             x:DataType="vm:PerioViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border#PerioSide">
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="StackPanel.key">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="6" />
+            <Setter Property="Margin" Value="0,0,16,4" />
+        </Style>
+        <Style Selector="StackPanel.key > TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.key > Ellipse">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.key > Border">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border#PerioSide[(c|Responsive.Compact)=True]">
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <!-- Sixteen teeth across are too small to use below this width: one side of the mouth at a time. -->
+        <Style Selector="c|PerioChartControl[(c|Responsive.Slim)=True]">
+            <Setter Property="HalvesOnly" Value="True" />
+        </Style>
+        <Style Selector="ListBoxItem.whole[(c|Responsive.Slim)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Classes="page">
+        <c:SplitPanel Classes="split" SideWidth="380">
+
+            <!-- The chart and its toolbar -->
+            <Border Classes="gutter">
+                <Grid RowDefinitions="Auto,*,Auto" Margin="0,10,0,12">
+                    <WrapPanel>
+                        <ComboBox ItemsSource="{Binding Exams}" SelectedItem="{Binding Current}" MinWidth="164" Margin="0,0,10,8"
+                                  ToolTip.Tip="The examination on show. Its measurements can be changed.">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PerioExamOption">
+                                    <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ToggleButton Classes="chip" IsChecked="{Binding Compare}" IsEnabled="{Binding CanCompare}" Margin="0,0,8,8"
+                                      ToolTip.Tip="Show an earlier record to the left of a divider that can be dragged across the mouth">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <c:Glyph Kind="compare" Width="16" Height="16" />
+                                <TextBlock Text="Compare" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,10,8" IsVisible="{Binding ShowEarlierPicker}">
+                            <TextBlock Classes="small" Text="with" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding EarlierOptions}" SelectedItem="{Binding Earlier}" MinWidth="136"
+                                      ToolTip.Tip="The earlier examination, shown to the left of the divider">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PerioExamOption">
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <ListBox Classes="segments" SelectedIndex="{Binding AspectIndex}" Margin="0,0,10,8">
+                            <ListBoxItem Content="Buccal" ToolTip.Tip="Gum tissue as measured on the cheek side" />
+                            <ListBoxItem Content="Lingual" ToolTip.Tip="Gum tissue as measured on the palatal side above and the lingual side below" />
+                        </ListBox>
+                        <ListBox Classes="segments" SelectedIndex="{Binding RegionIndex}" Margin="0,0,0,8">
+                            <ListBoxItem Classes="whole" Content="Whole mouth" />
+                            <ListBoxItem Content="Right" ToolTip.Tip="The patient's right side, drawn on the left" />
+                            <ListBoxItem Content="Left" ToolTip.Tip="The patient's left side, drawn on the right" />
+                        </ListBox>
+                    </WrapPanel>
+
+                    <c:PerioChartControl Grid.Row="1" MinHeight="380"
+                                         State="{Binding State}"
+                                         Later="{Binding CurrentExam}" Earlier="{Binding EarlierExam}"
+                                         Compare="{Binding Compare}" Split="{Binding Split}"
+                                         Aspect="{Binding AspectIndex}" Region="{Binding RegionIndex}"
+                                         SelectedKey="{Binding SelectedKey}" />
+
+                    <!-- Key -->
+                        <WrapPanel Grid.Row="2" Margin="0,8,0,0">
+                            <StackPanel Classes="key">
+                                <Ellipse Width="9" Height="9" Fill="{Binding ShallowBrush}" />
+                                <TextBlock Text="1 to 3 mm" />
+                            </StackPanel>
+                            <StackPanel Classes="key">
+                                <Ellipse Width="9" Height="9" Fill="{Binding ModerateBrush}" />
+                                <TextBlock Text="4 to 5 mm" />
+                            </StackPanel>
+                            <StackPanel Classes="key">
+                                <Ellipse Width="9" Height="9" Fill="{Binding DeepBrush}" />
+                                <TextBlock Text="6 mm and more" />
+                            </StackPanel>
+                            <StackPanel Classes="key">
+                                <Ellipse Width="6" Height="6" Fill="{Binding BleedingBrush}" />
+                                <TextBlock Text="bleeding on probing" />
+                            </StackPanel>
+                            <StackPanel Classes="key">
+                                <Border Width="16" Height="9" CornerRadius="3" Background="{Binding GumBrush}" />
+                                <TextBlock Text="gum tissue, to scale" />
+                            </StackPanel>
+                            <StackPanel Classes="key">
+                                <Border Width="16" Height="9" CornerRadius="3" Background="{Binding PocketBrush}" Opacity="0.75" />
+                                <TextBlock Text="pocket, from margin to base" />
+                            </StackPanel>
+                        </WrapPanel>
+                </Grid>
+            </Border>
+
+            <!-- Selected site, observations and history -->
+            <Border x:Name="PerioSide" BorderBrush="{StaticResource DividerSoftBrush}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="24,14,24,24" Spacing="12">
+
+                        <!-- Nothing selected: the record as a whole -->
+                        <StackPanel Spacing="4" IsVisible="{Binding HasNothing}">
+                            <TextBlock Classes="eyebrow" Text="PERIODONTAL RECORD" />
+                            <TextBlock Classes="h1 wrap" Text="{Binding ExamHeading}" />
+                            <TextBlock Classes="small wrap" Text="{Binding ExamMeta}" />
+                            <TextBlock Classes="italic wrap" Margin="0,6,0,0"
+                                       Text="Select a marker beside a tooth to read or change its measurement. Dragging a marker away from its tooth deepens it." />
+                            <TextBlock Classes="caption wrap roomy" LineHeight="16"
+                                       Text="With a marker selected: left and right move between sites · up, down or 1 to 9 set the depth · Shift with up or down the recession · B bleeding · A the other aspect · Tab the next tooth · Escape lets go." />
+                        </StackPanel>
+
+                        <!-- A tooth selected elsewhere, without a site -->
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasToothOnly}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="eyebrow copper" Text="{Binding SiteEyebrow}" />
+                                <TextBlock Classes="h1 wrap" Text="{Binding SiteTitle}" />
+                                <TextBlock Classes="small wrap" Text="{Binding SiteNote}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" Command="{Binding ClearSiteCommand}" ToolTip.Tip="Clear the selection">
+                                <c:Glyph Kind="close" Width="18" Height="18" />
+                            </Button>
+                        </Grid>
+
+                        <!-- The selected site -->
+                        <StackPanel Spacing="10" IsVisible="{Binding HasSite}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="eyebrow copper" Text="{Binding SiteEyebrow}" />
+                                    <TextBlock Classes="h1 wrap" Text="{Binding SiteTitle}" />
+                                    <TextBlock Classes="small wrap" Text="{Binding SiteNote}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" Command="{Binding ClearSiteCommand}" ToolTip.Tip="Clear the selection">
+                                    <c:Glyph Kind="close" Width="18" Height="18" />
+                                </Button>
+                            </Grid>
+
+                            <Border Classes="sage" Padding="14,8,10,10">
+                                <StackPanel Spacing="2">
+                                    <Grid ColumnDefinitions="*,Auto,68,Auto">
+                                        <TextBlock Classes="body" Text="Probing depth" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="icon" Command="{Binding ChangeDepthCommand}" CommandParameter="-1" ToolTip.Tip="One millimetre less">
+                                            <c:Glyph Kind="minus" Width="18" Height="18" />
+                                        </Button>
+                                        <TextBlock Grid.Column="2" Classes="h2" Text="{Binding DepthText}" Foreground="{Binding DepthBrush}" FontWeight="Medium"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Button Grid.Column="3" Classes="icon" Command="{Binding ChangeDepthCommand}" CommandParameter="1" ToolTip.Tip="One millimetre more">
+                                            <c:Glyph Kind="plus" Width="18" Height="18" />
+                                        </Button>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto,68,Auto">
+                                        <TextBlock Classes="body" Text="Gingival recession" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="icon" Command="{Binding ChangeRecessionCommand}" CommandParameter="-1" ToolTip.Tip="One millimetre less">
+                                            <c:Glyph Kind="minus" Width="18" Height="18" />
+                                        </Button>
+                                        <TextBlock Grid.Column="2" Classes="h2" Text="{Binding RecessionText}" FontWeight="Medium"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Button Grid.Column="3" Classes="icon" Command="{Binding ChangeRecessionCommand}" CommandParameter="1" ToolTip.Tip="One millimetre more">
+                                            <c:Glyph Kind="plus" Width="18" Height="18" />
+                                        </Button>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4,0,0">
+                                        <ToggleButton Classes="chip" IsChecked="{Binding Bleeds}" HorizontalAlignment="Left"
+                                                      ToolTip.Tip="Record whether this site bled when it was probed">
+                                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                                <Ellipse Width="8" Height="8" Fill="{Binding BleedingBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="Bleeding on probing" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </ToggleButton>
+                                        <Button Grid.Column="1" Classes="icon" Command="{Binding StepSiteCommand}" CommandParameter="previous" ToolTip.Tip="The site to the left">
+                                            <c:Glyph Kind="chevron-left" />
+                                        </Button>
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding StepSiteCommand}" CommandParameter="next" ToolTip.Tip="The site to the right">
+                                            <c:Glyph Kind="chevron-right" />
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Classes="small wrap" Text="{Binding AttachmentText}" />
+
+                            <StackPanel Spacing="3" IsVisible="{Binding HasSiteHistory}">
+                                <TextBlock Classes="eyebrow" Text="THE SAME SITE AT EARLIER EXAMINATIONS" Margin="0,2,0,2" />
+                                <ItemsControl ItemsSource="{Binding SiteHistory}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PerioHistoryRow">
+                                            <Grid ColumnDefinitions="92,*" Margin="0,2">
+                                                <TextBlock Classes="small" Text="{Binding Date}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Values}" FontSize="12" Foreground="{StaticResource ForestSoftBrush}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- One tooth over time -->
+                        <StackPanel Spacing="2" IsVisible="{Binding HasToothTrend}">
+                            <TextBlock Classes="eyebrow" Text="{Binding ToothTrendTitle}" />
+                            <charts:CartesianChart Height="150" IsAnimationEnabled="False" ShowLegend="False" Background="Transparent" PlotAreaBackground="Transparent"
+                                                   FontFamily="{StaticResource Sans}">
+                                <charts:CartesianChart.HorizontalAxis>
+                                    <charts:CategoryAxis ShowGridLines="False" LabelFontSize="10.5" LabelForeground="{StaticResource MutedBrush}"
+                                                         AxisLineStroke="{StaticResource DividerBrush}" TickLineStroke="{StaticResource DividerBrush}" />
+                                </charts:CartesianChart.HorizontalAxis>
+                                <charts:CartesianChart.VerticalAxis>
+                                    <charts:NumericalAxis Minimum="0" Maximum="10" MajorStep="2" LabelFontSize="10.5" LabelForeground="{StaticResource MutedBrush}" LabelFormat="0"
+                                                          GridLineBrush="{StaticResource DividerSoftBrush}" ShowAxisLine="False" ShowTickLines="False" />
+                                </charts:CartesianChart.VerticalAxis>
+                                <charts:CartesianChart.Series>
+                                    <charts:LineSeries Title="Deepest pocket" ItemsSource="{Binding ToothPoints}" ValuePath="Value" CategoryPath="Label"
+                                                       IsSelectionEnabled="False" SelectedIndex="-1" ShowLabels="True" LabelFontSize="10.5"
+                                                       LabelForeground="{StaticResource ForestSoftBrush}"
+                                                       Stroke="#3F5A4B" StrokeThickness="2" Fill="#E1E8DD"
+                                                       ShowMarkers="True" MarkerSize="7" MarkerFill="#FFFEFB" MarkerStroke="#3F5A4B" MarkerStrokeThickness="2" />
+                                </charts:CartesianChart.Series>
+                            </charts:CartesianChart>
+                        </StackPanel>
+
+                        <Border Classes="rule" />
+
+                        <!-- Observations of the examination on show -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="eyebrow" Text="{Binding ObservationsHeading}" />
+                            <TextBox Text="{Binding Observations}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88"
+                                     PlaceholderText="Observations made at this examination" />
+                            <TextBlock Classes="small wrap" Text="{Binding ExamFigures}" LineHeight="17" />
+                        </StackPanel>
+
+                        <Border Classes="rule" />
+
+                        <!-- History across every examination -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="eyebrow" Text="CHANGE OVER TIME" />
+                            <TextBlock Classes="small wrap" Text="{Binding TrendCaption}" />
+                            <WrapPanel Margin="0,4,0,0">
+                                <StackPanel Classes="key">
+                                    <Border Width="16" Height="3" CornerRadius="1.5" Background="{StaticResource CopperBrush}" />
+                                    <TextBlock Text="mean probing depth, mm" />
+                                </StackPanel>
+                                <StackPanel Classes="key">
+                                    <Border Width="16" Height="3" CornerRadius="1.5" Background="{Binding BleedingBrush}" />
+                                    <TextBlock Text="sites bleeding, %" />
+                                </StackPanel>
+                            </WrapPanel>
+                            <charts:CartesianChart Height="190" IsAnimationEnabled="False" ShowLegend="False" Background="Transparent" PlotAreaBackground="Transparent"
+                                                   FontFamily="{StaticResource Sans}">
+                                <charts:CartesianChart.HorizontalAxis>
+                                    <charts:CategoryAxis ShowGridLines="False" LabelFontSize="10.5" LabelForeground="{StaticResource MutedBrush}"
+                                                         AxisLineStroke="{StaticResource DividerBrush}" TickLineStroke="{StaticResource DividerBrush}" />
+                                </charts:CartesianChart.HorizontalAxis>
+                                <charts:CartesianChart.VerticalAxis>
+                                    <charts:NumericalAxis Minimum="0" LabelFontSize="10.5" LabelForeground="{StaticResource CopperBrush}" LabelFormat="0.0"
+                                                          GridLineBrush="{StaticResource DividerSoftBrush}" ShowAxisLine="False" ShowTickLines="False" />
+                                </charts:CartesianChart.VerticalAxis>
+                                <charts:CartesianChart.SecondaryVerticalAxis>
+                                    <charts:NumericalAxis Minimum="0" LabelFontSize="10.5" LabelForeground="{Binding BleedingBrush}" LabelFormat="0"
+                                                          ShowGridLines="False" ShowAxisLine="False" ShowTickLines="False" />
+                                </charts:CartesianChart.SecondaryVerticalAxis>
+                                <charts:CartesianChart.Series>
+                                    <charts:LineSeries Title="Sites bleeding" ItemsSource="{Binding BleedingPoints}" ValuePath="Value" CategoryPath="Label"
+                                                       YAxisPosition="Secondary"
+                                                       IsSelectionEnabled="False" SelectedIndex="-1" ShowLabels="False"
+                                                       Stroke="#7C2F24" StrokeThickness="1.6" Fill="#F1DFCB"
+                                                       ShowMarkers="True" MarkerSize="6" MarkerFill="#FFFEFB" MarkerStroke="#7C2F24" MarkerStrokeThickness="1.6" />
+                                    <charts:LineSeries Title="Mean probing depth" ItemsSource="{Binding DepthPoints}" ValuePath="Value" CategoryPath="Label"
+                                                       IsSelectionEnabled="False" SelectedIndex="-1" ShowLabels="False"
+                                                       Stroke="#B26B36" StrokeThickness="2.2" Fill="#DDE5DA"
+                                                       ShowMarkers="True" MarkerSize="7" MarkerFill="#FFFEFB" MarkerStroke="#B26B36" MarkerStrokeThickness="2" />
+                                </charts:CartesianChart.Series>
+                            </charts:CartesianChart>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </c:SplitPanel>
+    </ScrollViewer>
+</UserControl>

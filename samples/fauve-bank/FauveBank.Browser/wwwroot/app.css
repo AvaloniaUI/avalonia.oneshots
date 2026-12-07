@@ -1,0 +1,59 @@
+/* HTML styles for the splash screen shown while the runtime loads */
+html, body, #out {
+    height: 100%;
+    background: #E9E4F7;
+}
+
+.avalonia-splash {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background: #E9E4F7;
+    color: #2B0F3A;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    justify-content: flex-start;
+    align-items: flex-end;
+    display: flex;
+    pointer-events: none;
+}
+
+.avalonia-splash .mark {
+    padding: 0 0 8vh 7vw;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.avalonia-splash .word {
+    font-size: clamp(4rem, 17vw, 13rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+}
+
+.avalonia-splash .rule {
+    display: block;
+    width: clamp(6rem, 22vw, 18rem);
+    height: 0.6rem;
+    margin: 1.4rem 0 0.9rem;
+    background: #C6F432;
+    transform-origin: left;
+    animation: fauve-load 1.4s ease-in-out infinite alternate;
+}
+
+.avalonia-splash .note {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+}
+
+@keyframes fauve-load {
+    from { transform: scaleX(0.15); }
+    to { transform: scaleX(1); }
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

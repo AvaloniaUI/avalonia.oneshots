@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:vm="using:Korin.ViewModels" x:Class="Korin.Views.MainView" x:DataType="vm:MainViewModel"
+ FontFamily="fonts:Inter#Inter" Foreground="#203136" Background="#F4F7F6">
+ <UserControl.Styles>
+   <Style Selector="TextBlock"><Setter Property="Foreground" Value="#203136"/></Style>
+   <Style Selector="Button"><Setter Property="FontSize" Value="13"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/><Setter Property="FontWeight" Value="Medium"/></Style>
+   <Style Selector="Button.flat"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="8,6"/><Setter Property="HorizontalContentAlignment" Value="Left"/></Style>
+   <Style Selector="Button.outline"><Setter Property="Background" Value="#FCFDFC"/><Setter Property="BorderBrush" Value="#CBD5D5"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="11,7"/></Style>
+   <Style Selector="Button.active"><Setter Property="Background" Value="#FBEAE3"/><Setter Property="Foreground" Value="#A83C26"/><Setter Property="BorderBrush" Value="#E8AB98"/></Style>
+   <Style Selector="Border.inspector"><Setter Property="Width" Value="224"/><Setter Property="Margin" Value="18,0,0,0"/><Setter Property="Grid.Column" Value="1"/></Style>
+   <Style Selector="Border.rail"><Setter Property="Width" Value="194"/></Style>
+   <Style Selector="StackPanel.content"><Setter Property="Margin" Value="28,25,28,24"/></Style>
+   <Style Selector="Button.mobile"><Setter Property="IsVisible" Value="False"/></Style>
+   <Style Selector="UniformGrid.eyes"><Setter Property="Columns" Value="2"/></Style>
+   <Style Selector="UniformGrid.film"><Setter Property="Columns" Value="5"/></Style>
+   <Style Selector="TextBlock.brandSmall"><Setter Property="IsVisible" Value="False"/></Style>
+   <ContainerQuery Name="station" Query="max-width:1170">
+     <Style Selector="Border.inspector"><Setter Property="Grid.Column" Value="0"/><Setter Property="Grid.Row" Value="1"/><Setter Property="Width" Value="NaN"/><Setter Property="Margin" Value="0,14,0,0"/></Style>
+   </ContainerQuery>
+   <ContainerQuery Name="station" Query="max-width:960">
+     <Style Selector="Border.rail"><Setter Property="IsVisible" Value="False"/></Style>
+     <Style Selector="Button.mobile"><Setter Property="IsVisible" Value="True"/></Style>
+     <Style Selector="StackPanel.content"><Setter Property="Margin" Value="18,20"/></Style>
+   </ContainerQuery>
+   <ContainerQuery Name="station" Query="max-width:680">
+     <Style Selector="TextBlock.brandWide"><Setter Property="IsVisible" Value="False"/></Style>
+     <Style Selector="TextBlock.brandSmall"><Setter Property="IsVisible" Value="True"/></Style>
+     <Style Selector="UniformGrid.eyes"><Setter Property="Columns" Value="1"/></Style>
+     <Style Selector="UniformGrid.film"><Setter Property="Columns" Value="2"/></Style>
+     <Style Selector="StackPanel.content"><Setter Property="Margin" Value="12,16"/></Style>
+     <Style Selector="TextBlock.wide"><Setter Property="IsVisible" Value="False"/></Style>
+     <Style Selector="Button.wide"><Setter Property="IsVisible" Value="False"/></Style>
+     <Style Selector="StackPanel.wide"><Setter Property="IsVisible" Value="False"/></Style>
+   </ContainerQuery>
+ </UserControl.Styles>
+ <Grid x:Name="Root" Container.Name="station" Container.Sizing="Width" RowDefinitions="62,*">
+   <Border Background="#FCFDFC" BorderBrush="#CAD5D5" BorderThickness="0,0,0,1">
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="15,0">
+      <Button x:Name="MenuButton" Classes="flat mobile" VerticalAlignment="Center"/>
+      <StackPanel x:Name="Brand" Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="5,0,15,0"/>
+      <TextBlock Grid.Column="2" Classes="wide" Text="Ophthalmic examination workstation" Foreground="#60747A" FontSize="12" VerticalAlignment="Center" Margin="19,0"/>
+      <StackPanel x:Name="HeaderActions" Grid.Column="3" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"/>
+    </Grid>
+   </Border>
+   <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+     <Border Classes="rail" Background="#EAF0F0" BorderBrush="#CFD9D9" BorderThickness="0,0,1,0">
+       <Grid RowDefinitions="*,Auto"><ScrollViewer><StackPanel x:Name="Navigation" Margin="12,19,12,12"/></ScrollViewer>
+         <Border Grid.Row="1" BorderBrush="#CBD7D7" BorderThickness="0,1,0,0" Padding="18,15"><StackPanel x:Name="RailFoot" Spacing="4"/></Border>
+       </Grid>
+     </Border>
+     <ScrollViewer x:Name="Scroller" Grid.Column="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+       <StackPanel x:Name="ContentStack" Classes="content" Spacing="18"/>
+     </ScrollViewer>
+   </Grid>
+   <Panel x:Name="Overlay" Grid.RowSpan="2" IsVisible="False" Background="#70203136"/>
+ </Grid>
+</UserControl>

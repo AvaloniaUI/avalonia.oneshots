@@ -1,0 +1,230 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:v="using:LinneaDental.Views"
+             xmlns:c="using:LinneaDental.Controls"
+             x:Class="LinneaDental.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource Sans}"
+             FontSize="13"
+             Foreground="{StaticResource ForestBrush}">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+D1" Command="{Binding GoToCommand}" CommandParameter="0" />
+        <KeyBinding Gesture="Ctrl+D2" Command="{Binding GoToCommand}" CommandParameter="1" />
+        <KeyBinding Gesture="Ctrl+D3" Command="{Binding GoToCommand}" CommandParameter="2" />
+        <KeyBinding Gesture="Ctrl+D4" Command="{Binding GoToCommand}" CommandParameter="3" />
+        <KeyBinding Gesture="Ctrl+D5" Command="{Binding GoToCommand}" CommandParameter="4" />
+        <KeyBinding Gesture="Ctrl+D6" Command="{Binding GoToCommand}" CommandParameter="5" />
+    </UserControl.KeyBindings>
+
+    <UserControl.Styles>
+        <!--
+          Responsive rules for the whole application. The shell grid below is the container. Its container
+          queries sit on one small probe element and raise inherited flags (c:Responsive.Compact and friends);
+          the styles here and in each workspace select on those flags, so the XAML is the same at every width:
+            ScrollViewer.page   the page scrolls as a whole once panels are stacked
+            SplitPanel.split    primary area and side panel, stacked when compact
+            .wide               shown only on the wide layout
+            .compact            shown only once the layout is compact (at most 1080 px)
+            .narrow             shown only on a phone-sized layout (at most 720 px)
+            .roomy              hidden on a phone-sized layout
+        -->
+        <Style Selector=":is(Control).compact">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).narrow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border#BottomBar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.gutter">
+            <Setter Property="Padding" Value="28,0" />
+        </Style>
+
+        <Style Selector="c|SplitPanel.split[(c|Responsive.Compact)=True]">
+            <Setter Property="Stacked" Value="True" />
+        </Style>
+        <Style Selector="ScrollViewer.page[(c|Responsive.Compact)=True]">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        </Style>
+        <Style Selector=":is(Control).wide[(c|Responsive.Compact)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).compact[(c|Responsive.Compact)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="Border#Rail[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border#BottomBar[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector=":is(Control).narrow[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector=":is(Control).roomy[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.gutter[(c|Responsive.Narrow)=True]">
+            <Setter Property="Padding" Value="14,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="Shell" Container.Name="shell" Container.Sizing="Width">
+
+        <!--
+          The breakpoints. Queries declared here reach only this one element; declared on the view they
+          would attach to every control beneath it, which makes changing workspace slow in the browser.
+        -->
+        <Border x:Name="Probe" Width="0" Height="0" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Border.Styles>
+                <ContainerQuery Name="shell" Query="max-width:1400">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Medium" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="shell" Query="max-width:1080">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Compact" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="shell" Query="max-width:860">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Slim" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="shell" Query="max-width:720">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Narrow" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+
+        <Panel x:Name="Stage"
+               c:Responsive.Medium="{Binding #Probe.(c:Responsive.Medium)}"
+               c:Responsive.Compact="{Binding #Probe.(c:Responsive.Compact)}"
+               c:Responsive.Slim="{Binding #Probe.(c:Responsive.Slim)}"
+               c:Responsive.Narrow="{Binding #Probe.(c:Responsive.Narrow)}">
+        <c:PaperBackground Tone="Porcelain" />
+
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
+
+            <!-- Navigation rail -->
+            <Border x:Name="Rail" Grid.Column="0" Width="84" BorderBrush="{StaticResource DividerSoftBrush}" BorderThickness="0,0,1,0">
+                <Panel>
+                    <c:PaperBackground Tone="Sage" />
+                    <DockPanel Margin="10,16,10,14">
+                        <StackPanel DockPanel.Dock="Top" Spacing="3" Margin="0,0,0,18">
+                            <Border Width="40" Height="40" CornerRadius="20" Background="{StaticResource WhiteBrush}"
+                                    BorderBrush="{StaticResource CopperLightBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                                <c:Glyph Kind="leaf" Foreground="{StaticResource CopperBrush}" Width="22" Height="22" />
+                            </Border>
+                            <TextBlock Text="Linnea" FontFamily="{StaticResource Serif}" FontSize="14" FontStyle="Italic"
+                                       Foreground="{StaticResource ForestSoftBrush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+                            <Button Classes="icon" HorizontalAlignment="Center" Width="44" Height="44" CornerRadius="22"
+                                    Command="{Binding OpenConsultationCommand}" ToolTip.Tip="Open the patient consultation">
+                                <c:Glyph Kind="present" Width="22" Height="22" />
+                            </Button>
+                            <TextBlock FontSize="9.5" TextAlignment="Center" Foreground="{StaticResource MutedBrush}" LineHeight="12">
+                                <Run Text="Fictional" />
+                                <LineBreak />
+                                <Run Text="demo" />
+                            </TextBlock>
+                        </StackPanel>
+
+                        <ListBox Classes="rail" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedNav}" VerticalAlignment="Top">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:NavItem">
+                                    <StackPanel Spacing="4" ToolTip.Tip="{Binding Title}" Background="Transparent">
+                                        <c:Glyph Kind="{Binding Icon}" Width="24" Height="24" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding ShortTitle}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Panel>
+            </Border>
+
+            <!-- Workspace -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+                <Border Classes="gutter" Margin="0,12,0,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock Classes="italic" Text="Linnea Dental Atelier" />
+                            <TextBlock Classes="small wide" Text="{Binding TodayText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="tag copper" VerticalAlignment="Center"
+                                ToolTip.Tip="Every patient, practitioner, image and record here is invented. Nothing in this application diagnoses, recommends or advises.">
+                            <Panel>
+                                <TextBlock Classes="roomy" Text="Fictional demonstration · invented patients · no diagnostic or clinical use" />
+                                <TextBlock Classes="narrow" Text="Fictional demonstration" />
+                            </Panel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <v:PatientHeaderView Grid.Row="1" DataContext="{Binding Header}" IsVisible="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ShowPatientHeader}" />
+
+                <TransitioningContentControl Grid.Row="2" Content="{Binding Current}">
+                    <TransitioningContentControl.PageTransition>
+                        <CrossFade Duration="0:0:0.2" />
+                    </TransitioningContentControl.PageTransition>
+                    <TransitioningContentControl.DataTemplates>
+                        <DataTemplate DataType="{x:Type vm:PatientsViewModel}">
+                            <v:PatientsView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:ExaminationViewModel}">
+                            <v:ExaminationView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:AppointmentsViewModel}">
+                            <v:AppointmentsView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:TreatmentViewModel}">
+                            <v:TreatmentView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:ImagingViewModel}">
+                            <v:ImagingView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:PracticeViewModel}">
+                            <v:PracticeView />
+                        </DataTemplate>
+                    </TransitioningContentControl.DataTemplates>
+                </TransitioningContentControl>
+            </Grid>
+
+            <!-- Navigation on a phone-sized layout -->
+            <Border x:Name="BottomBar" Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{StaticResource DividerSoftBrush}" BorderThickness="0,1,0,0">
+                <Panel>
+                    <c:PaperBackground Tone="Sage" />
+                    <ListBox Classes="rail" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedNav}" Margin="6,4">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:NavItem">
+                                <StackPanel Spacing="3" Background="Transparent">
+                                    <c:Glyph Kind="{Binding Icon}" Width="22" Height="22" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding ShortTitle}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Panel>
+            </Border>
+        </Grid>
+
+        <!-- Patient-facing consultation, over everything else -->
+        <v:ConsultationView DataContext="{Binding Consultation}" IsVisible="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).IsConsultationOpen}" />
+        </Panel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Korin.Browser/Korin.Browser.csproj" />
+  <Project Path="Korin.Desktop/Korin.Desktop.csproj" />
+  <Project Path="Korin/Korin.csproj" />
+</Solution>

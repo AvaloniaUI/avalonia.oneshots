@@ -1,0 +1,29 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CorVellum.App" RequestedThemeVariant="Light">
+  <Application.Styles>
+    <Fluent2Theme/>
+    <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml"/>
+    <Style Selector="TextBlock"><Setter Property="Foreground" Value="#302C2B"/><Setter Property="FontFamily" Value="fonts:Inter#Inter"/></Style>
+    <Style Selector="Button">
+      <Setter Property="FontSize" Value="12"/><Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
+      <Setter Property="Foreground" Value="#413637"/><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="#CAC1B4"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="3"/><Setter Property="Padding" Value="10,5"/>
+      <Setter Property="MinHeight" Value="30"/><Setter Property="MinWidth" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.nav"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="14,8"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="2"/></Style>
+    <Style Selector="Button.flat"><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="6,4"/></Style>
+    <Style Selector="Button.active"><Setter Property="Background" Value="#E9E0D8"/><Setter Property="BorderBrush" Value="#B79B90"/></Style>
+    <Style Selector="Button.nav.active"><Setter Property="Background" Value="#EADFD7"/><Setter Property="BorderThickness" Value="3,0,0,0"/><Setter Property="BorderBrush" Value="#733740"/><Setter Property="Padding" Value="11,8"/></Style>
+    <Style Selector="Button.primary"><Setter Property="Background" Value="#633039"/><Setter Property="BorderBrush" Value="#633039"/><Setter Property="Foreground" Value="#FCF7EF"/></Style>
+    <Style Selector="Button.segment"><Setter Property="Padding" Value="9,3"/><Setter Property="MinHeight" Value="27"/><Setter Property="CornerRadius" Value="2"/></Style>
+    <Style Selector="Button.segment.active"><Setter Property="Background" Value="#64323B"/><Setter Property="Foreground" Value="#FBF8F0"/><Setter Property="BorderBrush" Value="#64323B"/></Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#E7E0D3"/><Setter Property="BorderBrush" Value="#AA9C8D"/></Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter, Button.segment.active:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#7A4048"/></Style>
+    <Style Selector="ComboBox"><Setter Property="FontSize" Value="12"/><Setter Property="MinHeight" Value="30"/><Setter Property="CornerRadius" Value="2"/><Setter Property="Background" Value="#FAF7EF"/><Setter Property="BorderBrush" Value="#CFC4B6"/></Style>
+    <Style Selector="TextBox"><Setter Property="FontSize" Value="13"/><Setter Property="CornerRadius" Value="2"/><Setter Property="Background" Value="#FFFCF4"/></Style>
+    <Style Selector="Slider"><Setter Property="MinWidth" Value="0"/></Style>
+  </Application.Styles>
+</Application>
+

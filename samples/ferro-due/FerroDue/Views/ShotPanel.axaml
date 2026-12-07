@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:v="using:FerroDue.Views" x:Class="FerroDue.Views.ShotPanel">
+ <Border x:Name="Frame" Classes="panel"><StackPanel>
+  <Border Background="#272A24" BorderBrush="#3C4037" BorderThickness="0,0,0,1" Padding="15,9"><Grid ColumnDefinitions="*,Auto"><StackPanel Orientation="Horizontal" Spacing="7"><v:Symbol Kind="head" Width="21" Height="21" Ink="#C4B8A5"/><TextBlock x:Name="HeadLabel" Classes="micro" Foreground="#E1DDD0"/></StackPanel><Border x:Name="PhasePill" Grid.Column="1" CornerRadius="3" Padding="7,4"><StackPanel Orientation="Horizontal" Spacing="6"><Ellipse x:Name="Lamp" Width="6" Height="6"/><TextBlock x:Name="PhaseText" FontSize="11" FontWeight="SemiBold"/></StackPanel></Border></Grid></Border>
+  <StackPanel Margin="16,8,16,15" Spacing="9">
+   <Button x:Name="RecipeButton" FontWeight="Normal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="0" MinHeight="44" Click="Pick"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="RECIPE" Classes="micro" FontSize="10"/><TextBlock x:Name="RecipeName" Classes="serif" FontSize="29" TextTrimming="CharacterEllipsis"/></StackPanel><v:Symbol Grid.Column="1" Kind="down" Width="15" Height="15" Ink="#D2BAA0" Margin="6,0"/></Grid></Button>
+   <Border Classes="rule"/>
+   <Grid ColumnDefinitions="*,*" ColumnSpacing="9">
+    <StackPanel Spacing="1"><TextBlock Text="SHOT TIME" Classes="micro" FontSize="10"/><StackPanel Orientation="Horizontal" Spacing="4"><TextBlock x:Name="ElapsedText" Classes="mono" FontSize="28"/><TextBlock Text="s" Classes="soft" FontSize="14"/></StackPanel><TextBlock x:Name="RemainingText" Classes="soft" FontSize="11"/></StackPanel>
+    <StackPanel Grid.Column="1" Spacing="1"><TextBlock Text="CUP YIELD" Classes="micro" FontSize="10"/><StackPanel Orientation="Horizontal" Spacing="4"><TextBlock x:Name="YieldText" Classes="mono" FontSize="28"/><TextBlock Text="g" Classes="soft" FontSize="14"/></StackPanel><TextBlock x:Name="TargetText" Classes="soft" FontSize="11"/></StackPanel>
+   </Grid>
+   <ProgressBar x:Name="Progress" Height="3" MinHeight="3" Minimum="0" Maximum="1" Background="#3B3F35" Foreground="#DDA47C" CornerRadius="1"/>
+   <Grid ColumnDefinitions="1.45*,*" ColumnSpacing="8" Margin="0,3,0,0"><Button x:Name="ShotButton" Click="Shot" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="8"><v:Symbol x:Name="ShotIcon" Width="13" Height="13"/><TextBlock x:Name="ShotLabel"/></StackPanel></Button><Button x:Name="FlushButton" Grid.Column="1" Click="Flush" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="6"><v:Symbol Kind="flush" Width="14" Height="14" Ink="#DAD9CC"/><TextBlock Text="Flush"/></StackPanel></Button></Grid>
+  </StackPanel>
+ </StackPanel></Border>
+</UserControl>

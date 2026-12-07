@@ -1,0 +1,53 @@
+html, body {
+    height: 100%;
+    background: #FAF7F2;
+}
+
+#out {
+    height: 100vh;
+    height: 100dvh;
+}
+
+/* Shown until the application has started. */
+.avalonia-splash {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background: #FAF7F2;
+    color: #1F3A2D;
+    font-family: Georgia, 'Times New Roman', serif;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    pointer-events: none;
+}
+
+.splash-card {
+    text-align: center;
+    padding: 24px;
+}
+
+.avalonia-splash h1 {
+    font-weight: 400;
+    font-size: 1.9rem;
+    margin: 14px 0 6px;
+}
+
+.avalonia-splash p {
+    font-style: italic;
+    color: #6E8074;
+    margin: 0 0 10px;
+}
+
+.avalonia-splash p.small {
+    font-family: system-ui, sans-serif;
+    font-style: normal;
+    font-size: 0.78rem;
+    color: #9AA79D;
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

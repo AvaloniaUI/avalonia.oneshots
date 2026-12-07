@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:c="using:Quartermaster.Controls"
+             xmlns:d="using:Quartermaster.Drawing"
+             x:Class="Quartermaster.Views.InspectionView"
+             x:DataType="vm:InspectionVm">
+
+    <UserControl.Styles>
+        <Style Selector="c|InspectionDiagram.bay">
+            <Setter Property="Height" Value="300" />
+        </Style>
+        <Style Selector="c|InspectionDiagram.bay[(c|Responsive.Wide)=True]">
+            <Setter Property="Height" Value="430" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Classes="page">
+        <Grid RowDefinitions="Auto,*">
+            <WrapPanel Margin="0,0,0,2">
+                <StackPanel Margin="0,0,16,6" VerticalAlignment="Center">
+                    <c:StencilText Text="INSPECTION BAY" Size="21" />
+                    <TextBlock Classes="lbl" Text="{Binding MatchText}" />
+                </StackPanel>
+                <TextBox Text="{Binding Search}" PlaceholderText="FIND ASSET BY ID OR MODEL" Width="210" Margin="0,0,6,6" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding Matches}" SelectedItem="{Binding Pick}" Width="250" Margin="0,0,10,6" VerticalAlignment="Center"
+                          PlaceholderText="SELECT ASSET">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AssetPick">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Rectangle Width="5" Fill="{Binding Brush}" />
+                                <TextBlock Text="{Binding Id}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Label}" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <StackPanel Orientation="Horizontal" Margin="0,0,10,6" VerticalAlignment="Center">
+                    <Button Content="PREV" Command="{Binding StepCommand}" CommandParameter="prev" />
+                    <Button Content="NEXT" Command="{Binding StepCommand}" CommandParameter="next" Margin="-1,0,0,0" />
+                </StackPanel>
+                <Button Content="OPEN DOSSIER" Command="{Binding OpenDossierCommand}" Margin="0,0,6,6" VerticalAlignment="Center" />
+            </WrapPanel>
+
+            <c:SplitPanel Grid.Row="1" Classes="split" SideWidth="400">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="6">
+                        <Border Classes="band">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding AssetTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" c:Responsive.Only="mid" Text="{Binding AssetDetail}" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                                           FontWeight="Normal" VerticalAlignment="Center" Margin="10,0,0,0" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="plate" Background="{x:Static d:Ink.PaperTexture}">
+                            <c:InspectionDiagram Classes="bay" Asset="{Binding Asset}" SelectedSub="{Binding SelectedSub}" Exploded="{Binding Exploded}"
+                                                 PinMode="{Binding PinMode}" PinCommand="{Binding PlacePinCommand}" Revision="{Binding Revision}" />
+                        </Border>
+                        <WrapPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,12,6">
+                                <Button Content="CUTAWAY" Classes.on="{Binding !Exploded}" Command="{Binding ViewModeCommand}" CommandParameter="cutaway" />
+                                <Button Content="EXPLODED" Classes.on="{Binding Exploded}" Command="{Binding ViewModeCommand}" CommandParameter="exploded" Margin="-1,0,0,0" />
+                            </StackPanel>
+                            <Button Content="ANNOTATE DIAGRAM" Classes.on="{Binding PinMode}" Command="{Binding ToggleAnnotateCommand}" Margin="0,0,6,6"
+                                    ToolTip.Tip="When on, select a point on the diagram to attach the note" />
+                            <TextBox Text="{Binding PinText}" PlaceholderText="NOTE TEXT, THEN SELECT A POINT" Width="250" Margin="0,0,6,6" IsVisible="{Binding PinMode}" />
+                        </WrapPanel>
+
+                        <Border Classes="band">
+                            <TextBlock Text="SUBSYSTEM REFERENCES" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Subs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SubRow">
+                                    <Button Classes="bare" Classes.on="{Binding IsSelected}" Margin="0,0,0,2"
+                                            Command="{Binding $parent[ItemsControl].((vm:InspectionVm)DataContext).SelectSubCommand}" CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="26,*,110,44" Margin="4,3">
+                                            <TextBlock Text="{Binding No}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <c:Meter Grid.Column="2" Value="{Binding Value}" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding CondText}" FontFamily="{StaticResource MonoFont}" FontSize="11" TextAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Classes="band">
+                            <TextBlock Text="DIAGRAM ANNOTATIONS" />
+                        </Border>
+                        <TextBlock Classes="lbl" Text="NO ANNOTATIONS ATTACHED TO THIS DIAGRAM" Margin="2,2" IsVisible="{Binding NoPins}" />
+                        <ItemsControl ItemsSource="{Binding Pins}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:Line4">
+                                    <Border Classes="rule" Padding="0,3">
+                                        <Grid ColumnDefinitions="34,*,Auto">
+                                            <TextBlock Text="{Binding A}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" Foreground="{StaticResource OrangeDarkBrush}" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding B}" FontSize="13.5" TextWrapping="Wrap" />
+                                                <TextBlock Classes="lbl" Text="{Binding C}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Classes="small" Content="REMOVE" VerticalAlignment="Center"
+                                                    Command="{Binding $parent[ItemsControl].((vm:InspectionVm)DataContext).RemovePinCommand}" CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="6">
+                        <Border BorderBrush="{Binding SubBrush}" BorderThickness="5,0,0,0" Padding="9,2,0,2">
+                            <StackPanel>
+                                <TextBlock Classes="h" Text="{Binding SubTitle}" TextWrapping="Wrap" />
+                                <TextBlock Classes="mono" Text="{Binding SubCond}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="band">
+                            <TextBlock Text="OBSERVATIONS" />
+                        </Border>
+                        <TextBlock Classes="lbl" Text="NO OBSERVATIONS RECORDED AGAINST THIS SUBSYSTEM" Margin="2,2" IsVisible="{Binding NoObservations}" />
+                        <ItemsControl ItemsSource="{Binding Observations}" ItemTemplate="{StaticResource Line4Row}" />
+
+                        <Border Classes="plate" Background="{StaticResource PaperBrush}" Padding="8">
+                            <StackPanel Spacing="5">
+                                <TextBlock Classes="h2" Text="RECORD A FINDING" />
+                                <TextBox Text="{Binding FindingText}" PlaceholderText="DESCRIBE WHAT WAS FOUND" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <ComboBox ItemsSource="{Binding SeverityOptions}" SelectedIndex="{Binding SeverityIx}" />
+                                    <Button Grid.Column="1" Classes="accent" Content="RECORD FINDING" Command="{Binding RecordFindingCommand}" Margin="6,0,0,0" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="band">
+                            <TextBlock Text="SERVICE RECORDS" />
+                        </Border>
+                        <TextBlock Classes="lbl" Text="NO SERVICE RECORDS FOR THIS SUBSYSTEM" Margin="2,2" IsVisible="{Binding NoRecords}" />
+                        <ItemsControl ItemsSource="{Binding ServiceRecords}" ItemTemplate="{StaticResource Line4Row}" />
+
+                        <Border Classes="band">
+                            <TextBlock Text="REPLACEMENT PARTS" />
+                        </Border>
+                        <TextBlock Classes="lbl" Text="NO CATALOGUED PARTS FOR THIS SUBSYSTEM" Margin="2,2" IsVisible="{Binding NoParts}" />
+                        <ItemsControl ItemsSource="{Binding Parts}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PartOffer">
+                                    <Border Classes="rule" Padding="0,4">
+                                        <Grid ColumnDefinitions="54,*,Auto">
+                                            <Border Classes="plate" Background="{StaticResource PaperBrush}" Width="48" Height="40" HorizontalAlignment="Left">
+                                                <c:PartIllustration Kind="{Binding Kind}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+                                                <TextBlock Classes="lbl" Text="{Binding PartNo}" />
+                                                <TextBlock Classes="lbl" Text="{Binding Stock}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                                                <TextBlock Classes="mono" Text="{Binding Cost}" TextAlignment="Right" FontWeight="SemiBold" />
+                                                <Button Classes="small" Content="REQUEST" Command="{Binding RaiseCommand}" Margin="0,3,0,0"
+                                                        ToolTip.Tip="Raise a purchase request for this part" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </c:SplitPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

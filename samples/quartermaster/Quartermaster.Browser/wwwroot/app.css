@@ -1,0 +1,68 @@
+/* HTML styles for the splash screen shown while the runtime loads */
+html, body, #out {
+    height: 100%;
+    background: #D9CDA9;
+}
+
+.avalonia-splash {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background: #D9CDA9;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    pointer-events: none;
+}
+
+.avalonia-splash .plate {
+    border: 2px solid #33391F;
+    outline: 1px solid #33391F;
+    outline-offset: 4px;
+    padding: 22px 30px;
+    color: #23251F;
+    text-align: center;
+    max-width: 80%;
+}
+
+.avalonia-splash .mark {
+    font-family: 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+    font-stretch: condensed;
+    font-weight: 700;
+    font-size: 1.9rem;
+    letter-spacing: 0.14em;
+}
+
+.avalonia-splash .sub {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    margin-top: 6px;
+    color: #4B5330;
+}
+
+.avalonia-splash .bar {
+    height: 6px;
+    margin: 16px 0 6px;
+    border: 1px solid #4B5330;
+    overflow: hidden;
+}
+
+.avalonia-splash .bar span {
+    display: block;
+    height: 100%;
+    width: 34%;
+    background: #C2551B;
+    animation: qm-load 1.4s linear infinite;
+}
+
+@keyframes qm-load {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

@@ -1,0 +1,9 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:ProcessStudio.Views"
+        x:Class="ProcessStudio.Views.MainWindow"
+        Title="Nordvik &amp; Hallé · Process Studio"
+        Width="1440" Height="900"
+        Background="#0C2B48">
+    <views:MainView />
+</Window>

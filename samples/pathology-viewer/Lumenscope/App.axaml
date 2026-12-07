@@ -1,0 +1,342 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f2="using:Avalonia.Themes.Fluent2"
+             xmlns:c="using:Lumenscope.Controls"
+             x:Class="Lumenscope.App"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <FontFamily x:Key="SerifFont">avares://Lumenscope/Assets/Fonts#Spectral</FontFamily>
+            <FontFamily x:Key="MonoFont">avares://Lumenscope/Assets/Fonts#IBM Plex Mono</FontFamily>
+            <FontFamily x:Key="HandFont">avares://Lumenscope/Assets/Fonts#Patrick Hand</FontFamily>
+            <FontFamily x:Key="SansFont">fonts:Inter#Inter</FontFamily>
+
+            <Color x:Key="ParchmentColor">#F4EDE1</Color>
+            <SolidColorBrush x:Key="ParchmentBrush" Color="#F4EDE1" />
+            <SolidColorBrush x:Key="ParchmentDeepBrush" Color="#EDE3D3" />
+            <SolidColorBrush x:Key="PaperBrush" Color="#FBF7F0" />
+            <SolidColorBrush x:Key="PaperGlassBrush" Color="#E8FBF7F0" />
+            <SolidColorBrush x:Key="MauveBrush" Color="#E9DCDF" />
+            <SolidColorBrush x:Key="MauveDeepBrush" Color="#D9C4CB" />
+            <SolidColorBrush x:Key="PlumBrush" Color="#3B1F3A" />
+            <SolidColorBrush x:Key="PlumSoftBrush" Color="#6E4F69" />
+            <SolidColorBrush x:Key="PlumFaintBrush" Color="#9C8597" />
+            <SolidColorBrush x:Key="RoseBrush" Color="#B76E5D" />
+            <SolidColorBrush x:Key="RoseDeepBrush" Color="#9A5646" />
+            <SolidColorBrush x:Key="RoseLightBrush" Color="#E9C7BC" />
+            <SolidColorBrush x:Key="RoseWashBrush" Color="#F5E4DD" />
+            <SolidColorBrush x:Key="HairlineBrush" Color="#DCCCC6" />
+            <SolidColorBrush x:Key="InkBlueBrush" Color="#2E3A6B" />
+            <LinearGradientBrush x:Key="RoseGoldBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#D9A28F" Offset="0" />
+                <GradientStop Color="#B76E5D" Offset="0.55" />
+                <GradientStop Color="#9A5646" Offset="1" />
+            </LinearGradientBrush>
+            <BoxShadows x:Key="SheetShadow">0 6 24 0 #263B1F3A</BoxShadows>
+            <BoxShadows x:Key="FloatShadow">0 3 14 0 #2E3B1F3A</BoxShadows>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <f2:Fluent2Theme>
+            <f2:Fluent2Theme.Palettes>
+                <f2:ColorPaletteResources x:Key="Light" Accent="#B76E5D" RegionColor="#F4EDE1" BaseHigh="#3B1F3A" BaseMediumHigh="#5A3B56" AltHigh="#FBF7F0" />
+            </f2:Fluent2Theme.Palettes>
+        </f2:Fluent2Theme>
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+
+        <!-- Typography -->
+        <Style Selector="UserControl">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+        </Style>
+        <Style Selector="TextBlock.display">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="34" />
+            <Setter Property="LineHeight" Value="38" />
+        </Style>
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="24" />
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="19" />
+        </Style>
+        <Style Selector="TextBlock.h3">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="TextBlock.eyebrow">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.4" />
+            <Setter Property="Foreground" Value="{StaticResource RoseBrush}" />
+        </Style>
+        <Style Selector="TextBlock.body">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="19" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.serifbody">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="LineHeight" Value="22" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{StaticResource PlumSoftBrush}" />
+        </Style>
+        <Style Selector="TextBlock.small">
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+        <Style Selector="TextBlock.hand">
+            <Setter Property="FontFamily" Value="{StaticResource HandFont}" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="Foreground" Value="{StaticResource InkBlueBrush}" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{StaticResource PlumSoftBrush}" />
+        </Style>
+
+        <!-- Surfaces -->
+        <Style Selector="Border.sheet">
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Border.float">
+            <Setter Property="Background" Value="{StaticResource PaperGlassBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RoseLightBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BoxShadow" Value="{StaticResource FloatShadow}" />
+        </Style>
+        <Style Selector="Border.rule">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{StaticResource HairlineBrush}" />
+        </Style>
+        <Style Selector="Border.pill">
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Background" Value="{StaticResource RoseWashBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RoseLightBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <!-- Buttons -->
+        <Style Selector="Button.ghost, ToggleButton.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource MauveBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.ghost:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseWashBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource RoseDeepBrush}" />
+        </Style>
+        <Style Selector="Button.line">
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource MauveDeepBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        <Style Selector="Button.line:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseWashBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RoseBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="{StaticResource RoseGoldBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseDeepBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource PlumBrush}" />
+        </Style>
+        <Style Selector="Button.icon">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.objective">
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.objective:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource MauveBrush}" />
+        </Style>
+        <Style Selector="Button.objective.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseGoldBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- Navigation tabs in the header -->
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Height" Value="54" />
+            <Setter Property="Foreground" Value="{StaticResource PlumSoftBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RoseLightBrush}" />
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RoseBrush}" />
+        </Style>
+        <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{StaticResource RoseBrush}" />
+        </Style>
+
+        <!-- Side-panel tabs -->
+        <Style Selector="Button.tab">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="4,6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource PlumSoftBrush}" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource MauveBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+        </Style>
+        <Style Selector="Button.tab.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseWashBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource RoseDeepBrush}" />
+        </Style>
+
+        <!-- Tool palette: a ListBox of icon tiles -->
+        <Style Selector="ListBox.palette">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.palette ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <Style Selector="ListBox.palette ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseGoldBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="ListBox.palette ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseDeepBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="ListBox.palette ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource MauveBrush}" />
+        </Style>
+
+        <!-- The Fluent 2 selection pip clashes with the rose-gold fills; hide it on our lists. -->
+        <Style Selector="ListBox.palette ListBoxItem /template/ Rectangle#SelectionIndicator, ListBox.plain ListBoxItem /template/ Rectangle#SelectionIndicator">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Plain lists with a soft selection -->
+        <Style Selector="ListBox.plain">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseWashBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RoseLightBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+        </Style>
+        <Style Selector="ListBox.plain ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource MauveBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PlumBrush}" />
+        </Style>
+
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource MauveDeepBrush}" />
+        </Style>
+        <Style Selector="TextBox.hand">
+            <Setter Property="FontFamily" Value="{StaticResource HandFont}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{StaticResource InkBlueBrush}" />
+        </Style>
+        <Style Selector="TextBox.title">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="Margin" Value="0,-6,0,-4" />
+        </Style>
+        <Style Selector="ProgressBar">
+            <Setter Property="Foreground" Value="{StaticResource RoseBrush}" />
+        </Style>
+        <Style Selector="c|Glyph">
+            <Setter Property="StrokeThickness" Value="1.6" />
+        </Style>
+    </Application.Styles>
+</Application>

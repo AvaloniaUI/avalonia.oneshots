@@ -1,0 +1,353 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lumenscope.ViewModels"
+             xmlns:m="using:Lumenscope.Models"
+             xmlns:c="using:Lumenscope.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             xmlns:sys="using:System"
+             xmlns:e="using:Lumenscope.Engine"
+             x:Class="Lumenscope.Views.InstrumentPanel"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource PlumSoftBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="StackPanel.section">
+            <Setter Property="Spacing" Value="10" />
+            <Setter Property="Margin" Value="18,14,18,22" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Tab strip -->
+        <UniformGrid Grid.Row="0" Columns="6" Margin="8,8,8,0">
+            <Button Classes="tab" Classes.active="{Binding IsStainTab}" Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SideTab.Stain}" ToolTip.Tip="Stain lab">
+                <StackPanel Spacing="3"><c:Glyph Kind="flask" HorizontalAlignment="Center" /><TextBlock Text="Stain" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="tab" Classes.active="{Binding IsFocusTab}" Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SideTab.Focus}" ToolTip.Tip="Focus">
+                <StackPanel Spacing="3"><c:Glyph Kind="focus" HorizontalAlignment="Center" /><TextBlock Text="Focus" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="tab" Classes.active="{Binding IsAnnotateTab}" Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SideTab.Annotate}" ToolTip.Tip="Annotations">
+                <StackPanel Spacing="3"><c:Glyph Kind="polygon" HorizontalAlignment="Center" /><TextBlock Text="Marks" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="tab" Classes.active="{Binding IsAnalysisTab}" Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SideTab.Analysis}" ToolTip.Tip="Analysis">
+                <StackPanel Spacing="3"><c:Glyph Kind="chart" HorizontalAlignment="Center" /><TextBlock Text="Analyse" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="tab" Classes.active="{Binding IsJournalTab}" Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SideTab.Journal}" ToolTip.Tip="Journal">
+                <StackPanel Spacing="3"><c:Glyph Kind="observation" HorizontalAlignment="Center" /><TextBlock Text="Journal" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="tab" Classes.active="{Binding IsSpecimenTab}" Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SideTab.Specimen}" ToolTip.Tip="Specimen">
+                <StackPanel Spacing="3"><c:Glyph Kind="collection" HorizontalAlignment="Center" /><TextBlock Text="Slide" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+        </UniformGrid>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <Panel>
+                <!-- ───────────── Stain lab ───────────── -->
+                <StackPanel Classes="section" IsVisible="{Binding IsStainTab}">
+                    <TextBlock Classes="eyebrow" Text="STAIN LAB" />
+                    <TextBlock Classes="h2" Text="Protocol" />
+                    <ListBox Classes="plain" ItemsSource="{Binding Scope.StainOptions}" SelectedItem="{Binding Scope.SelectedStain}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StainOption">
+                                <Grid ColumnDefinitions="Auto,*" Margin="8,7">
+                                    <Panel Width="26" Height="26" VerticalAlignment="Top" Margin="0,2,10,0">
+                                        <Ellipse Width="18" Height="18" Fill="{Binding SwatchB}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                                        <Ellipse Width="18" Height="18" Fill="{Binding SwatchA}" HorizontalAlignment="Left" VerticalAlignment="Top" Stroke="#FBF7F0" StrokeThickness="1.5" />
+                                    </Panel>
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Classes="h3" Text="{Binding Label}" />
+                                        <TextBlock Classes="body muted small" Text="{Binding Description}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Classes="hand" FontSize="15" Text="{Binding Scope.MarkerText}" TextWrapping="Wrap" />
+                    <Border Classes="rule" />
+                    <TextBlock Classes="h3" Text="Optics" />
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Brightness" /><TextBlock Grid.Column="1" Classes="value" Text="{Binding Scope.Brightness, StringFormat={}{0:+0.00;−0.00;0.00}}" /></Grid>
+                    <Slider Minimum="-1" Maximum="1" Value="{Binding Scope.Brightness}" />
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Contrast" /><TextBlock Grid.Column="1" Classes="value" Text="{Binding Scope.Contrast, StringFormat={}{0:0.00}×}" /></Grid>
+                    <Slider Minimum="0.5" Maximum="1.8" Value="{Binding Scope.Contrast}" />
+                    <TextBlock Classes="h3" Text="Colour balance" Margin="0,6,0,0" />
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Temperature · cool to warm" /><TextBlock Grid.Column="1" Classes="value" Text="{Binding Scope.Temperature, StringFormat={}{0:+0.00;−0.00;0.00}}" /></Grid>
+                    <Slider Minimum="-1" Maximum="1" Value="{Binding Scope.Temperature}" />
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Tint · green to magenta" /><TextBlock Grid.Column="1" Classes="value" Text="{Binding Scope.Tint, StringFormat={}{0:+0.00;−0.00;0.00}}" /></Grid>
+                    <Slider Minimum="-1" Maximum="1" Value="{Binding Scope.Tint}" />
+                    <TextBlock Classes="h3" Text="Stain intensity" Margin="0,6,0,0" />
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Counterstain (nuclear)" /><TextBlock Grid.Column="1" Classes="value" Text="{Binding Scope.Counterstain, StringFormat={}{0:0.00}×}" /></Grid>
+                    <Slider Minimum="0" Maximum="2" Value="{Binding Scope.Counterstain}" />
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="Primary stain" /><TextBlock Grid.Column="1" Classes="value" Text="{Binding Scope.Primary, StringFormat={}{0:0.00}×}" /></Grid>
+                    <Slider Minimum="0" Maximum="2" Value="{Binding Scope.Primary}" />
+                    <Button Classes="line" HorizontalAlignment="Left" Content="Reset optics" Command="{Binding Scope.ResetStainCommand}" />
+                </StackPanel>
+
+                <!-- ───────────── Focus ───────────── -->
+                <StackPanel Classes="section" IsVisible="{Binding IsFocusTab}">
+                    <TextBlock Classes="eyebrow" Text="FINE FOCUS" />
+                    <TextBlock Classes="h2" Text="Focal plane" />
+                    <TextBlock Classes="body muted" Text="Turn the knob or drag the plane. Each nucleus sits at its own depth in the section, so different cells come into focus as the plane moves." />
+                    <WrapPanel HorizontalAlignment="Center" ItemSpacing="16" LineSpacing="10">
+                        <c:FocusKnob Value="{Binding Scope.Focus}" Width="168" Height="168" />
+                        <c:FocalPlaneView Value="{Binding Scope.Focus}" Height="190" />
+                    </WrapPanel>
+                    <TextBlock Classes="serifbody" FontSize="14" Text="{Binding Scope.FocusText}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                        <Button Classes="line" Content="− 0.25 µm" Command="{Binding Scope.FocusStepCommand}">
+                            <Button.CommandParameter><sys:Double>-0.25</sys:Double></Button.CommandParameter>
+                        </Button>
+                        <Button Classes="accent" Content="Auto-focus" Command="{Binding Scope.AutoFocusCommand}" />
+                        <Button Classes="line" Content="+ 0.25 µm" Command="{Binding Scope.FocusStepCommand}">
+                            <Button.CommandParameter><sys:Double>0.25</sys:Double></Button.CommandParameter>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- ───────────── Annotations ───────────── -->
+                <StackPanel Classes="section" IsVisible="{Binding IsAnnotateTab}">
+                    <TextBlock Classes="eyebrow" Text="ANNOTATIONS" />
+                    <TextBlock Classes="h2" Text="Marks on the slide" />
+                    <ListBox Classes="palette" ItemsSource="{Binding Scope.Tools}" SelectedItem="{Binding Scope.SelectedTool}">
+                        <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ToolItem">
+                                <StackPanel Width="56" Margin="0,6" Spacing="3" ToolTip.Tip="{Binding Hint}">
+                                    <c:Glyph Data="{Binding Icon}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding Name}" FontSize="10.5" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Classes="body muted small" Text="{Binding Scope.SelectedTool.Hint}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <ItemsControl ItemsSource="{Binding Scope.Palette}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ColourSwatch">
+                                    <Button Width="26" Height="26" Margin="0,0,5,0" Padding="0" CornerRadius="13" Background="{Binding Brush}" BorderThickness="2" BorderBrush="#FBF7F0"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).Scope.PickColourCommand}" CommandParameter="{Binding}" ToolTip.Tip="Ink colour" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Scope.ShowAnnotations}" OnContent="Shown" OffContent="Hidden" />
+                    </Grid>
+
+                    <!-- Selected annotation -->
+                    <Border Classes="sheet" Padding="12" IsVisible="{Binding Scope.HasSelection}" Background="{StaticResource RoseWashBrush}">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="eyebrow" Text="{Binding Scope.SelectedAnnotation.KindLabel, StringFormat=SELECTED · {0}}" />
+                                <Button Grid.Column="1" Classes="ghost icon" Width="28" Height="28" Command="{Binding Scope.DeleteAnnotationCommand}" CommandParameter="{Binding Scope.SelectedAnnotation}" ToolTip.Tip="Delete">
+                                    <c:Glyph Kind="trash" Width="16" Height="16" />
+                                </Button>
+                            </Grid>
+                            <TextBox Classes="title" Text="{Binding Scope.SelectedAnnotation.Label}" PlaceholderText="Label" />
+                            <TextBlock Classes="mono" Text="{Binding Scope.SelectedAnnotation.Measurement}" TextWrapping="Wrap" />
+                            <TextBox Classes="hand" Text="{Binding Scope.SelectedAnnotation.Notes}" PlaceholderText="Notes" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Classes="label" Text="Fill" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1" Minimum="0" Maximum="0.7" Value="{Binding Scope.SelectedAnnotation.Opacity}" Margin="10,0" />
+                                <CheckBox Grid.Column="2" IsChecked="{Binding Scope.SelectedAnnotation.IsVisible}" Content="Visible" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Classes="h3" Text="On this slide" />
+                    <TextBlock Classes="body muted small" IsVisible="{Binding !Scope.HasAnnotations}" Text="No marks yet. Pick a tool and draw on the tissue." />
+                    <ListBox Classes="plain" ItemsSource="{Binding Scope.SpecimenAnnotations}" SelectedItem="{Binding Scope.SelectedAnnotation}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:Annotation">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="8,6">
+                                    <Ellipse Width="10" Height="10" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Label}" FontWeight="Medium" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="mono muted" FontSize="10.5" Text="{Binding Measurement}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Classes="ghost icon" Width="28" Height="28" ToolTip.Tip="Go to"
+                                            Command="{Binding $parent[ListBox].((vm:MainViewModel)DataContext).Scope.GoToAnnotationCommand}" CommandParameter="{Binding}">
+                                        <c:Glyph Kind="inspect" Width="15" Height="15" />
+                                    </Button>
+                                    <Button Grid.Column="3" Classes="ghost icon" Width="28" Height="28" ToolTip.Tip="Show or hide"
+                                            Command="{Binding $parent[ListBox].((vm:MainViewModel)DataContext).Scope.ToggleAnnotationVisibleCommand}" CommandParameter="{Binding}">
+                                        <Panel>
+                                            <c:Glyph Kind="eye" Width="15" Height="15" IsVisible="{Binding IsVisible}" />
+                                            <c:Glyph Kind="eyeoff" Width="15" Height="15" IsVisible="{Binding !IsVisible}" />
+                                        </Panel>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+
+                <!-- ───────────── Analysis ───────────── -->
+                <StackPanel Classes="section" IsVisible="{Binding IsAnalysisTab}">
+                    <TextBlock Classes="eyebrow" Text="QUANTITATIVE ANALYSIS" />
+                    <TextBlock Classes="h2" Text="Measure the field" />
+                    <TextBlock Classes="body muted small" Text="Nuclei are segmented from the simulated chromatin, cell territories are grown around them, and the numbers below describe geometry only. Nothing is classified or diagnosed." />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="accent" Command="{Binding Scope.RunAnalysisCommand}" IsEnabled="{Binding !Scope.IsAnalysing}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <c:Glyph Kind="sparkle" Foreground="White" Width="16" Height="16" />
+                                <TextBlock Text="Analyse region" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="line" Content="Clear" Command="{Binding Scope.ClearAnalysisCommand}" IsVisible="{Binding Scope.HasAnalysis}" />
+                    </StackPanel>
+                    <TextBlock Classes="body muted small" Text="Analyses the selected closed annotation, or else the central field of view." />
+                    <ProgressBar Value="{Binding Scope.AnalysisProgress}" IsVisible="{Binding Scope.IsAnalysing}" Height="4" />
+                    <StackPanel Spacing="10" IsVisible="{Binding Scope.HasAnalysis}">
+                        <TextBlock Classes="label" Text="{Binding Scope.AnalysisScope}" />
+                        <TextBlock Classes="serifbody" FontSize="14" Text="{Binding Scope.AnalysisSummary}" />
+                        <ItemsControl ItemsSource="{Binding Scope.AnalysisStats}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChartPoint">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                        <TextBlock Classes="body small muted" Text="{Binding Label}" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Value, StringFormat='{}{0:#,0.##}'}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Classes="rule" />
+                        <TextBlock Classes="h3" Text="Layers" />
+                        <WrapPanel ItemSpacing="14" LineSpacing="4">
+                            <CheckBox Content="Overlay" IsChecked="{Binding Scope.ShowAnalysis}" />
+                            <CheckBox Content="Nuclei" IsChecked="{Binding Scope.ShowNuclei}" />
+                            <CheckBox Content="Cell boundaries" IsChecked="{Binding Scope.ShowCells}" />
+                            <CheckBox Content="Density heatmap" IsChecked="{Binding Scope.ShowHeatmap}" />
+                            <CheckBox Content="Region" IsChecked="{Binding Scope.ShowRegion}" />
+                        </WrapPanel>
+                        <Button Classes="line" HorizontalAlignment="Left" Click="OnInspectClick">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <c:Glyph Kind="inspect" Width="15" Height="15" />
+                                <TextBlock Text="Inspect a cell" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Border Classes="sheet" Padding="10" Background="{StaticResource RoseWashBrush}" IsVisible="{Binding Scope.HasCell}">
+                            <TextBlock Classes="mono" FontSize="11" LineHeight="17" Text="{Binding Scope.CellText}" TextWrapping="Wrap" />
+                        </Border>
+                        <Border Classes="rule" />
+                        <TextBlock Classes="h3" Text="Composition by compartment (%)" />
+                        <charts:PieChart Height="280" InnerRadiusFactor="0.58" IsAnimationEnabled="False" ShowLegend="True" LegendPosition="Bottom" Palette="{Binding Scope.ChartColours}">
+                            <charts:PieChart.Series>
+                                <charts:PieSeries ItemsSource="{Binding Scope.Composition}" ValuePath="Value" LabelPath="Label" ShowLabels="True" IsSelectionEnabled="True" SelectedIndex="-1" />
+                            </charts:PieChart.Series>
+                        </charts:PieChart>
+                        <TextBlock Classes="h3" Text="Nuclear area (µm²)" />
+                        <charts:CartesianChart Height="170" IsAnimationEnabled="False" Palette="{Binding Scope.ChartColours}">
+                            <charts:CartesianChart.HorizontalAxis><charts:CategoryAxis /></charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis><charts:NumericalAxis Title="Nuclei" /></charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:BarSeries ItemsSource="{Binding Scope.AreaDistribution}" ValuePath="Value" CategoryPath="Label" IsSelectionEnabled="True" SelectedIndex="-1" ShowLabels="False" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                        <TextBlock Classes="h3" Text="Nuclear eccentricity (0 round · 1 elongated)" TextWrapping="Wrap" />
+                        <charts:CartesianChart Height="160" IsAnimationEnabled="False" Palette="{Binding Scope.ChartColours}">
+                            <charts:CartesianChart.HorizontalAxis><charts:CategoryAxis /></charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis><charts:NumericalAxis Title="Nuclei" /></charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:BarSeries ItemsSource="{Binding Scope.ShapeDistribution}" ValuePath="Value" CategoryPath="Label" IsSelectionEnabled="True" SelectedIndex="-1" ShowLabels="False" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- ───────────── Journal ───────────── -->
+                <StackPanel Classes="section" IsVisible="{Binding IsJournalTab}">
+                    <TextBlock Classes="eyebrow" Text="BENCH JOURNAL" />
+                    <TextBlock Classes="h2" Text="Pages" />
+                    <UniformGrid Columns="4">
+                        <Button Classes="tab" Command="{Binding Scope.AddRegionCommand}" ToolTip.Tip="Remember this region">
+                            <StackPanel Spacing="3"><c:Glyph Kind="region" HorizontalAlignment="Center" /><TextBlock Text="Region" HorizontalAlignment="Center" /></StackPanel>
+                        </Button>
+                        <Button Classes="tab" Command="{Binding Scope.AddCaptureCommand}" ToolTip.Tip="Capture the field">
+                            <StackPanel Spacing="3"><c:Glyph Kind="capture" HorizontalAlignment="Center" /><TextBlock Text="Capture" HorizontalAlignment="Center" /></StackPanel>
+                        </Button>
+                        <Button Classes="tab" Command="{Binding Scope.AddObservationCommand}" ToolTip.Tip="Write an observation">
+                            <StackPanel Spacing="3"><c:Glyph Kind="observation" HorizontalAlignment="Center" /><TextBlock Text="Observe" HorizontalAlignment="Center" /></StackPanel>
+                        </Button>
+                        <Button Classes="tab" Command="{Binding Scope.AddBookmarkCommand}" ToolTip.Tip="Bookmark this view">
+                            <StackPanel Spacing="3"><c:Glyph Kind="bookmark" HorizontalAlignment="Center" /><TextBlock Text="Bookmark" HorizontalAlignment="Center" /></StackPanel>
+                        </Button>
+                    </UniformGrid>
+                    <TextBlock Classes="body muted small" Text="Select a page to fly back to its view." />
+                    <ListBox Classes="plain" ItemsSource="{Binding Scope.Journal}" SelectedItem="{Binding Scope.SelectedJournal}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:JournalEntry">
+                                <StackPanel Margin="8" Spacing="6">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Width="108" Height="72" CornerRadius="3" ClipToBounds="True" Background="{StaticResource MauveBrush}" Margin="0,0,10,0" VerticalAlignment="Top">
+                                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <c:Glyph Data="{Binding Icon}" Width="13" Height="13" Foreground="{StaticResource RoseBrush}" />
+                                                <TextBlock Classes="eyebrow" FontSize="9.5" Text="{Binding KindLabel}" />
+                                            </StackPanel>
+                                            <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Classes="mono muted" FontSize="10" Text="{Binding Magnification}" />
+                                            <TextBlock Classes="mono muted" FontSize="10" Text="{Binding StainLabel}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Classes="hand" FontSize="15" Text="{Binding Notes}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsSelected}" />
+                                    <StackPanel Spacing="6" IsVisible="{Binding IsSelected}">
+                                        <TextBox Classes="title" Text="{Binding Title}" PlaceholderText="Title" />
+                                        <TextBox Classes="hand" Text="{Binding Notes}" PlaceholderText="Notes" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <CheckBox Content="In report" IsChecked="{Binding InReport}" />
+                                            <Button Grid.Column="1" Classes="ghost icon" Width="28" Height="28" ToolTip.Tip="Delete page"
+                                                    Command="{Binding $parent[ListBox].((vm:MainViewModel)DataContext).Scope.DeleteJournalCommand}" CommandParameter="{Binding}">
+                                                <c:Glyph Kind="trash" Width="15" Height="15" />
+                                            </Button>
+                                        </Grid>
+                                        <TextBlock Classes="mono muted" FontSize="10" Text="{Binding Coordinates}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+
+                <!-- ───────────── Specimen ───────────── -->
+                <StackPanel Classes="section" IsVisible="{Binding IsSpecimenTab}">
+                    <TextBlock Classes="eyebrow" Text="ON THE STAGE" />
+                    <c:SlideView Specimen="{Binding Scope.Specimen}" IsSelected="True" />
+                    <TextBlock Classes="h1" Text="{Binding Scope.Specimen.Name}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Classes="mono muted" Text="{Binding Scope.Specimen.Accession}" />
+                        <TextBlock Classes="mono muted" Text="{Binding Scope.Specimen.Block, StringFormat=block {0}}" />
+                    </StackPanel>
+                    <TextBlock Classes="hand" Text="{Binding Scope.Specimen.Note}" TextWrapping="Wrap" />
+                    <TextBlock Classes="serifbody" FontSize="14" Text="{Binding Scope.Specimen.Description}" />
+                    <Border Classes="rule" />
+                    <TextBlock Classes="h3" Text="Tour stops" />
+                    <ItemsControl ItemsSource="{Binding Scope.Specimen.Tour}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="e:TourStop">
+                                <StackPanel Margin="0,0,0,10" Spacing="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Classes="h3" Text="{Binding Title}" />
+                                        <TextBlock Classes="mono muted" FontSize="10.5" VerticalAlignment="Center" Text="{Binding Magnification, StringFormat={}{0:0}×}" />
+                                    </StackPanel>
+                                    <TextBlock Classes="body muted small" Text="{Binding Caption}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="accent" HorizontalAlignment="Left" Command="{Binding StartTourCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:Glyph Kind="tour" Foreground="White" Width="16" Height="16" />
+                            <TextBlock Text="Start the guided tour" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Classes="body muted small" Text="Procedurally generated tissue. Illustrative, non-clinical simulation." />
+                </StackPanel>
+            </Panel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

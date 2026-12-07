@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:c="using:Atrium.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Atrium.Views.AnalysisView"
+             x:DataType="vm:AnalysisViewModel">
+    <UserControl.Styles>
+        <Style Selector="StackPanel.stat">
+            <Setter Property="Margin" Value="0,0,24,6" />
+        </Style>
+        <Style Selector="WrapPanel.ctl > :is(Control)">
+            <Setter Property="Margin" Value="0,0,10,8" />
+        </Style>
+        <Style Selector="Border.half">
+            <Setter Property="Margin" Value="0,0,7,0" />
+        </Style>
+        <Style Selector="Border.half2">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="7,0,0,0" />
+        </Style>
+        <Style Selector="Border.half[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="Border.half2[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,14,0,0" />
+        </Style>
+        <Style Selector="charts|ChartBase">
+            <Setter Property="FontFamily" Value="{StaticResource Hum}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="LabelForeground" Value="{StaticResource Ink2}" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16,14,16,24" Spacing="14">
+            <WrapPanel Classes="ctl">
+                <StackPanel Margin="0,0,24,8">
+                    <TextBlock Classes="label" Text="HISTORY" />
+                    <TextBlock Classes="h1" Text="Occupancy over time" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="SCOPE" />
+                    <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}" Width="260" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="RANGE" />
+                    <ComboBox ItemsSource="{Binding Ranges}" SelectedItem="{Binding Range}" Width="120" Margin="0,4,0,0" />
+                </StackPanel>
+            </WrapPanel>
+
+            <WrapPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="MEAN OCCUPANCY" /><TextBlock Classes="big" Text="{Binding AverageText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="PEAK" /><TextBlock Classes="big" Text="{Binding PeakText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="MEAN STAY" /><TextBlock Classes="big" Text="{Binding StayText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="MEAN TURNOVER" /><TextBlock Classes="big" Text="{Binding TurnoverText}" /></StackPanel>
+            </WrapPanel>
+
+            <!-- shared cursor -->
+            <Border Classes="sheet" Padding="14,10">
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                    <Button Classes="icon" Command="{Binding PreviousDayCommand}" ToolTip.Tip="Previous day">
+                        <Path Classes="ic" Data="{StaticResource IcLeft}" Width="14" Height="14" />
+                    </Button>
+                    <Slider Grid.Column="1" Minimum="0" Maximum="{Binding CursorMax}" Value="{Binding Cursor}" TickFrequency="1"
+                            IsSnapToTickEnabled="True" Margin="10,0" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Classes="icon" Command="{Binding NextDayCommand}" ToolTip.Tip="Next day">
+                        <Path Classes="ic" Data="{StaticResource IcRight}" Width="14" Height="14" />
+                    </Button>
+                    <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,6,0,0">
+                        <StackPanel Classes="stat"><TextBlock Classes="label" Text="CURSOR" /><TextBlock Classes="h2" Text="{Binding CursorTitle}" /></StackPanel>
+                        <StackPanel Classes="stat"><TextBlock Classes="label" Text="OCCUPANCY" /><TextBlock Classes="h2 num" Text="{Binding CursorOccupancy}" /></StackPanel>
+                        <StackPanel Classes="stat"><TextBlock Classes="label" Text="PEAK HOUR" /><TextBlock Classes="h2 num" Text="{Binding CursorPeak}" /></StackPanel>
+                        <StackPanel Classes="stat"><TextBlock Classes="label" Text="ADMISSIONS" /><TextBlock Classes="h2 num" Text="{Binding CursorAdmissions}" /></StackPanel>
+                        <StackPanel Classes="stat"><TextBlock Classes="label" Text="DISCHARGES" /><TextBlock Classes="h2 num" Text="{Binding CursorDischarges}" /></StackPanel>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+
+            <!-- stacked occupancy -->
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="label" Text="OCCUPIED BEDS · DAILY MEAN, STACKED" />
+                    <TextBlock Classes="small" Text="Click a day to move the cursor." />
+                    <charts:CartesianChart x:Name="StackChart" Height="300" ShowLegend="False" IsAnimationEnabled="False">
+                        <charts:CartesianChart.HorizontalAxis>
+                            <charts:CategoryAxis ShowGridLines="False" LabelFitMode="Hide" />
+                        </charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis>
+                            <charts:NumericalAxis Minimum="0" LabelFormat="0" />
+                        </charts:CartesianChart.VerticalAxis>
+                    </charts:CartesianChart>
+                    <!-- own legend so it wraps on narrow widths -->
+                    <WrapPanel x:Name="StackLegend" HorizontalAlignment="Center" ItemSpacing="14" LineSpacing="4" />
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                <Border Classes="sheet half" Padding="14,12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="OCCUPANCY BY WEEKDAY AND HOUR · % OF BEDS" />
+                        <TextBlock Classes="small" Text="Click a cell to move the cursor to the latest matching weekday." />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <charts:HeatmapChart x:Name="Heat" Height="280" MinWidth="440" RowPath="Row" ColumnPath="Column" ValuePath="Value"
+                                                 ShowLabels="False" CellGap="2" CellCornerRadius="3" ShowLegend="False" IsAnimationEnabled="False"
+                                                 LowBrush="#FBF5E1" HighBrush="#D3843A" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+                <Border Classes="sheet half2" Padding="14,12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="UTILISATION · % OF BEDS IN USE" />
+                        <TextBlock Classes="small" Text="{Binding CompareTitle}" />
+                        <TextBlock Classes="h2 num" Text="{Binding CompareSummary}" />
+                        <charts:CartesianChart x:Name="CompareChart" Height="250" ShowLegend="True" LegendPosition="Bottom" IsAnimationEnabled="False">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis ShowGridLines="False" LabelFitMode="Hide" />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis Minimum="0" Maximum="100" MajorStep="25" LabelFormat="0'%'" />
+                            </charts:CartesianChart.VerticalAxis>
+                        </charts:CartesianChart>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="label" Text="FLOW ON THE CURSOR DAY" />
+                    <TextBlock Classes="small" Text="{Binding CursorTitle}" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <charts:SankeyChart x:Name="DaySankey" Height="300" MinWidth="560" ItemsSource="{Binding CursorLinks}"
+                                            SourcePath="Source" TargetPath="Target" ValuePath="Value" NodeWidth="12" NodePadding="10"
+                                            ShowLegend="False" IsAnimationEnabled="False" LabelForeground="{StaticResource Ink}" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

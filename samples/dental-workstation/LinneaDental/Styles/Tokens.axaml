@@ -1,0 +1,63 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The visual identity. Drawing/Palette.cs carries the same values for custom-drawn controls. -->
+
+    <!-- Porcelain and paper -->
+    <Color x:Key="Porcelain">#FAF7F2</Color>
+    <Color x:Key="Paper">#F5F1E8</Color>
+    <Color x:Key="PaperDeep">#EEE8DB</Color>
+    <Color x:Key="White">#FFFEFB</Color>
+    <!-- Sage -->
+    <Color x:Key="SageMist">#EDF1EA</Color>
+    <Color x:Key="SageLight">#E1E8DD</Color>
+    <Color x:Key="Sage">#CBD6C6</Color>
+    <Color x:Key="SageStrong">#9FB39B</Color>
+    <Color x:Key="SageDeep">#6F8A70</Color>
+    <!-- Forest type -->
+    <Color x:Key="Forest">#1F3A2D</Color>
+    <Color x:Key="ForestSoft">#3F5A4B</Color>
+    <Color x:Key="Muted">#6E8074</Color>
+    <Color x:Key="Faint">#9AA79D</Color>
+    <!-- Copper -->
+    <Color x:Key="Copper">#B26B36</Color>
+    <Color x:Key="CopperLight">#D6A074</Color>
+    <Color x:Key="CopperPale">#F1DFCB</Color>
+    <!-- Lines -->
+    <Color x:Key="Divider">#DCD8CA</Color>
+    <Color x:Key="DividerSoft">#E8E4D8</Color>
+    <Color x:Key="Alert">#B4533A</Color>
+
+    <SolidColorBrush x:Key="PorcelainBrush" Color="{StaticResource Porcelain}" />
+    <SolidColorBrush x:Key="PaperBrush" Color="{StaticResource Paper}" />
+    <SolidColorBrush x:Key="PaperDeepBrush" Color="{StaticResource PaperDeep}" />
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}" />
+    <SolidColorBrush x:Key="SageMistBrush" Color="{StaticResource SageMist}" />
+    <SolidColorBrush x:Key="SageLightBrush" Color="{StaticResource SageLight}" />
+    <SolidColorBrush x:Key="SageBrush" Color="{StaticResource Sage}" />
+    <SolidColorBrush x:Key="SageStrongBrush" Color="{StaticResource SageStrong}" />
+    <SolidColorBrush x:Key="SageDeepBrush" Color="{StaticResource SageDeep}" />
+    <SolidColorBrush x:Key="ForestBrush" Color="{StaticResource Forest}" />
+    <SolidColorBrush x:Key="ForestSoftBrush" Color="{StaticResource ForestSoft}" />
+    <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource Muted}" />
+    <SolidColorBrush x:Key="FaintBrush" Color="{StaticResource Faint}" />
+    <SolidColorBrush x:Key="CopperBrush" Color="{StaticResource Copper}" />
+    <SolidColorBrush x:Key="CopperLightBrush" Color="{StaticResource CopperLight}" />
+    <SolidColorBrush x:Key="CopperPaleBrush" Color="{StaticResource CopperPale}" />
+    <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource Divider}" />
+    <SolidColorBrush x:Key="DividerSoftBrush" Color="{StaticResource DividerSoft}" />
+    <SolidColorBrush x:Key="AlertBrush" Color="{StaticResource Alert}" />
+    <SolidColorBrush x:Key="ScrimBrush" Color="#1F3A2D" Opacity="0.28" />
+
+    <!-- Type: Spectral for names and headings, Inter for clinical information. Both are embedded. -->
+    <FontFamily x:Key="Serif">avares://LinneaDental/Assets/Fonts#Spectral</FontFamily>
+    <FontFamily x:Key="Sans">fonts:Inter#Inter</FontFamily>
+
+    <!-- Fluent accent, retuned to sage so stock controls sit inside the palette. -->
+    <Color x:Key="SystemAccentColor">#6F8A70</Color>
+    <Color x:Key="SystemAccentColorDark1">#5F7A61</Color>
+    <Color x:Key="SystemAccentColorDark2">#4E6A53</Color>
+    <Color x:Key="SystemAccentColorDark3">#3F5A4B</Color>
+    <Color x:Key="SystemAccentColorLight1">#86A087</Color>
+    <Color x:Key="SystemAccentColorLight2">#9FB39B</Color>
+    <Color x:Key="SystemAccentColorLight3">#CBD6C6</Color>
+</ResourceDictionary>

@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.PaymentView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="on-cream" HorizontalScrollBarVisibility="Disabled">
+        <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                <StackPanel Classes="colA" VerticalAlignment="Center">
+                    <TextBlock Classes="eyebrow rise" Text="STEP 4 OF 5  ·  PAYMENT" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="h1 rise d1" Text="{Binding PayHeadline}" HorizontalAlignment="Left" />
+                    <TextBlock Classes="lead rise d2" Text="{Binding PayDetail}" Margin="0,18,0,0" MaxWidth="500"
+                               HorizontalAlignment="Left" />
+
+                    <StackPanel Classes="rise d2" Margin="0,24,0,0">
+                        <Rectangle Classes="rule" Margin="0,0,0,14" />
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <TextBlock Classes="num l ultra" Text="{Binding HoldText}" VerticalAlignment="Bottom" />
+                            <TextBlock Classes="unit" Text="reserved, never more&#10;than you use" VerticalAlignment="Bottom"
+                                       Margin="0,0,0,8" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Classes="rise d3" Margin="0,26,0,0" IsVisible="{Binding IsPayChoose}">
+                        <TextBlock Classes="label" Text="HOLD IT TO THE READER, OR CHOOSE" Margin="0,0,0,12" />
+                        <WrapPanel>
+                            <Button Classes="k cta" Margin="0,0,12,12" Command="{Binding PayCommand}"
+                                    CommandParameter="Contactless card" Content="Card" />
+                            <Button Classes="k ghost" MinHeight="68" Margin="0,0,12,12" Command="{Binding PayCommand}"
+                                    CommandParameter="Phone wallet" Content="Phone or watch" />
+                            <Button Classes="k ghost" MinHeight="68" Margin="0,0,12,12" Command="{Binding PayCommand}"
+                                    CommandParameter="Volthavn app" Content="Volthavn app" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <TextBlock Classes="label rise d3" Margin="0,26,0,0" IsVisible="{Binding !IsPayChoose}">
+                        <Run Text="PAYING WITH " /><Run Text="{Binding PayMethod}" />
+                    </TextBlock>
+                </StackPanel>
+
+                <c:PayArt Classes="colB rise d1" MinHeight="300" MaxHeight="620" Stage="{Binding PayStageIndex}" />
+            </Grid>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

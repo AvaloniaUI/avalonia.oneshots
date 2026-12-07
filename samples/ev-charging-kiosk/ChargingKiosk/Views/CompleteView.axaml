@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:v="using:ChargingKiosk.Views"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.CompleteView"
+             x:DataType="vm:MainViewModel">
+    <Panel>
+        <ScrollViewer Classes="on-green" HorizontalScrollBarVisibility="Disabled">
+            <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+                <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                    <StackPanel Classes="colA" VerticalAlignment="Center">
+                        <TextBlock Classes="eyebrow rise" Text="SESSION COMPLETE  ·  UNPLUG WHEN READY" Margin="0,10,0,14" />
+                        <c:DisplayText Classes="hero rise d1" Text="{Binding CompleteHeadline}" HorizontalAlignment="Left" />
+
+                        <!-- The two numbers that matter, at two different scales. -->
+                        <StackPanel Classes="rise d2" Margin="0,20,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Classes="num xl" Text="{Binding CompleteEnergy}" FontWeight="Regular" />
+                                <TextBlock Classes="unit" Text="kWh&#10;delivered" VerticalAlignment="Bottom" Margin="0,0,0,20" />
+                            </StackPanel>
+                            <Rectangle Classes="rule" Margin="0,2,0,8" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="38,0,0,0">
+                                <TextBlock Classes="num xl" FontWeight="Regular">
+                                    <Run Text="+" /><Run Text="{Binding CompleteRange}" />
+                                </TextBlock>
+                                <TextBlock Classes="unit" Text="km of&#10;new range" VerticalAlignment="Bottom" Margin="0,0,0,20" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <WrapPanel Classes="rise d3" Margin="0,24,0,0">
+                            <Button Classes="k cta" Margin="0,0,12,12" Command="{Binding DoneCommand}" Content="Done" />
+                            <Button Classes="k ghost" MinHeight="68" Margin="0,0,12,12" Command="{Binding ShowHistoryCommand}"
+                                    Content="All sessions" />
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <Panel Classes="colB rise d2" VerticalAlignment="Center">
+                        <Border Background="{StaticResource Cream}" CornerRadius="6" Padding="24,26" MaxWidth="440"
+                                BoxShadow="0 18 0 0 #26080C4A" RenderTransform="rotate(-1.4deg)">
+                            <v:ReceiptView DataContext="{Binding LastReceipt}" />
+                        </Border>
+                    </Panel>
+                </Grid>
+            </Panel>
+        </ScrollViewer>
+        <c:Confetti IsHitTestVisible="False" />
+    </Panel>
+</UserControl>

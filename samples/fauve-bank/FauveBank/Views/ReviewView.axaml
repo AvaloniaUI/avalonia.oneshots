@@ -1,0 +1,328 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FauveBank.ViewModels"
+             xmlns:ctl="using:FauveBank.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="FauveBank.Views.ReviewView"
+             x:DataType="vm:ReviewViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.month">
+            <Setter Property="FontSize" Value="176" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="-10" />
+            <Setter Property="LineHeight" Value="204" />
+        </Style>
+        <Style Selector="TextBlock.year">
+            <Setter Property="FontSize" Value="44" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="-1.5" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+        </Style>
+        <Style Selector="TextBlock.big">
+            <Setter Property="FontSize" Value="58" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="-2.8" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+        </Style>
+        <Style Selector="TextBlock.numeral">
+            <Setter Property="FontSize" Value="72" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="-4" />
+            <Setter Property="LineHeight" Value="70" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="Foreground" Value="{StaticResource Violet}" />
+        </Style>
+        <Style Selector="StackPanel.figure">
+            <Setter Property="Width" Value="240" />
+            <Setter Property="Margin" Value="0,0,26,26" />
+        </Style>
+        <Style Selector="StackPanel.note">
+            <Setter Property="Width" Value="300" />
+            <Setter Property="Margin" Value="0,0,36,28" />
+        </Style>
+        <ContainerQuery Name="page" Query="max-width:1100">
+            <Style Selector="TextBlock.month">
+                <Setter Property="FontSize" Value="120" />
+                <Setter Property="LetterSpacing" Value="-6.5" />
+                <Setter Property="LineHeight" Value="140" />
+            </Style>
+            <Style Selector="TextBlock.big">
+                <Setter Property="FontSize" Value="48" />
+            </Style>
+            <Style Selector="StackPanel.figure">
+                <Setter Property="Width" Value="210" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="page" Query="max-width:720">
+            <Style Selector="TextBlock.month">
+                <Setter Property="FontSize" Value="62" />
+                <Setter Property="LetterSpacing" Value="-3.2" />
+                <Setter Property="LineHeight" Value="74" />
+            </Style>
+            <Style Selector="TextBlock.year">
+                <Setter Property="FontSize" Value="24" />
+            </Style>
+            <Style Selector="TextBlock.big">
+                <Setter Property="FontSize" Value="34" />
+                <Setter Property="LetterSpacing" Value="-1.6" />
+            </Style>
+            <Style Selector="TextBlock.numeral">
+                <Setter Property="FontSize" Value="52" />
+                <Setter Property="LineHeight" Value="52" />
+            </Style>
+            <Style Selector="StackPanel.figure">
+                <Setter Property="Width" Value="150" />
+                <Setter Property="Margin" Value="0,0,12,22" />
+            </Style>
+            <Style Selector="StackPanel.note">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Margin" Value="0,0,0,24" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Classes="pad">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Classes="label crumb" Text="08 · REVIEW" />
+                    <TextBlock Classes="label wide" Text="{Binding Issue}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                    <Button Classes="f ghost" Command="{Binding PrevCommand}" IsEnabled="{Binding CanPrev}" Padding="12,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Path Data="M7,1 L1,7 L7,13" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" VerticalAlignment="Center" />
+                            <TextBlock Classes="btn wide" Text="EARLIER" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="f ghost" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" Padding="12,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="btn wide" Text="LATER" />
+                            <Path Data="M1,1 L7,7 L1,13" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+
+            <!-- Masthead -->
+            <Grid ColumnDefinitions="Auto,*" Margin="-6,4,0,-18" Classes="r0">
+                <TextBlock Classes="month" Text="{Binding MonthName}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="12,0,0,44">
+                    <TextBlock Classes="year" Text="{Binding Year}" Foreground="{StaticResource Violet}" />
+                    <Border Classes="in notNarrow" HorizontalAlignment="Left" Padding="6,3" Margin="0,4,0,0">
+                        <TextBlock Classes="tag" Text="{Binding Status}" FontSize="10" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <Border Classes="in narrow" HorizontalAlignment="Left" Padding="6,3" Margin="0,10,0,2">
+                <TextBlock Classes="tag" Text="{Binding Status}" FontSize="10" />
+            </Border>
+            <Rectangle Classes="heavy" Margin="0,8,0,0" />
+
+            <ctl:SplitPanel Classes="split r1" Weights="7,5" Gap="64" StackGap="16" Margin="0,22,0,0">
+                <TextBlock Classes="h2" Text="{Binding Headline}" TextWrapping="Wrap" />
+                <TextBlock Classes="body" Text="{Binding Standfirst}" />
+            </ctl:SplitPanel>
+
+            <!-- The four figures -->
+            <WrapPanel Classes="r2" Margin="0,40,0,0">
+                <StackPanel Classes="figure">
+                    <TextBlock Classes="label" Text="SPENT" />
+                    <ctl:MoneyText Classes="big" Amount="{Binding Spent}" ShowCents="False" Roll="True" />
+                    <TextBlock Classes="label num" Text="{Binding SpentDelta}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Classes="figure">
+                    <TextBlock Classes="label" Text="CAME IN" />
+                    <ctl:MoneyText Classes="big" Amount="{Binding Income}" ShowCents="False" Roll="True" />
+                    <TextBlock Classes="label num" Text="{Binding IncomeDelta}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Classes="figure">
+                    <TextBlock Classes="label" Text="MOVED TO SAVINGS" />
+                    <ctl:MoneyText Classes="big" Amount="{Binding Saved}" ShowCents="False" Roll="True" />
+                    <TextBlock Classes="label num" Text="{Binding SavedDelta}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Classes="figure">
+                    <TextBlock Classes="label" Text="SAVINGS RATE" />
+                    <Border Classes="in" HorizontalAlignment="Left" Padding="6,0">
+                        <TextBlock Classes="big" Text="{Binding Rate}" />
+                    </Border>
+                    <TextBlock Classes="label num" Text="{Binding RateDelta}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </WrapPanel>
+
+            <!-- Charts -->
+            <ctl:SplitPanel Classes="split" Weights="7,5" Gap="56" StackGap="36" Margin="0,22,0,0">
+                <StackPanel>
+                    <TextBlock Classes="label" Text="DAY BY DAY" />
+                    <Rectangle Classes="rule" Margin="0,10,0,0" />
+                    <TextBlock Classes="body soft" Text="{Binding DailyNote}" Margin="0,10,0,0" />
+                    <charts:CartesianChart Height="250" ShowLegend="False" ctl:ChartPrivacy.Mask="True" Margin="0,8,0,0" AnimationDuration="0:0:0.7">
+                        <charts:CartesianChart.HorizontalAxis>
+                            <charts:CategoryAxis ShowGridLines="False" ShowTickLines="False" LabelFontSize="10"
+                                                 LabelForeground="{StaticResource Ink}" AxisLineStroke="{StaticResource Ink}" />
+                        </charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis>
+                            <charts:NumericalAxis ShowAxisLine="False" ShowTickLines="False" GridLineBrush="{StaticResource Rule}"
+                                                  LabelFontSize="10" LabelForeground="{StaticResource InkSoft}" Minimum="0" />
+                        </charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:BarSeries ItemsSource="{Binding Daily}" CategoryPath="Label" ValuePath="Value" Title="Spent"
+                                              Fill="{StaticResource Violet}" BarWidth="0.72" BarCornerRadius="0" />
+                        </charts:CartesianChart.Series>
+                    </charts:CartesianChart>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Classes="label" Text="SIX MONTHS IN VIEW" />
+                    <Rectangle Classes="rule" Margin="0,10,0,0" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4">
+                            <Rectangle Width="11" Height="11" Fill="{StaticResource Chartreuse}" Stroke="{StaticResource Ink}" StrokeThickness="1" VerticalAlignment="Center" />
+                            <TextBlock Classes="label" Text="CAME IN" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4">
+                            <Rectangle Width="11" Height="11" Fill="{StaticResource Violet}" Stroke="{StaticResource Ink}" StrokeThickness="1" VerticalAlignment="Center" />
+                            <TextBlock Classes="label" Text="SPENT" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4">
+                            <Rectangle Width="11" Height="11" Fill="{StaticResource Ink}" VerticalAlignment="Center" />
+                            <TextBlock Classes="label" Text="SAVED" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <charts:CartesianChart Height="262" ShowLegend="False" ctl:ChartPrivacy.Mask="True" Margin="0,6,0,0" AnimationDuration="0:0:0.7">
+                        <charts:CartesianChart.HorizontalAxis>
+                            <charts:CategoryAxis ShowGridLines="False" ShowTickLines="False" LabelFontSize="10"
+                                                 LabelForeground="{StaticResource Ink}" AxisLineStroke="{StaticResource Ink}" />
+                        </charts:CartesianChart.HorizontalAxis>
+                        <charts:CartesianChart.VerticalAxis>
+                            <charts:NumericalAxis ShowAxisLine="False" ShowTickLines="False" GridLineBrush="{StaticResource Rule}"
+                                                  LabelFontSize="10" LabelForeground="{StaticResource InkSoft}" />
+                        </charts:CartesianChart.VerticalAxis>
+                        <charts:CartesianChart.Series>
+                            <charts:BarSeries ItemsSource="{Binding TrendIncome}" CategoryPath="Label" ValuePath="Value" Title="Came in"
+                                              Fill="{StaticResource Chartreuse}" Stroke="{StaticResource Ink}" StrokeThickness="1" BarCornerRadius="0" />
+                            <charts:BarSeries ItemsSource="{Binding TrendSpend}" CategoryPath="Label" ValuePath="Value" Title="Spent"
+                                              Fill="{StaticResource Violet}" Stroke="{StaticResource Ink}" StrokeThickness="1" BarCornerRadius="0" />
+                            <charts:BarSeries ItemsSource="{Binding TrendSaved}" CategoryPath="Label" ValuePath="Value" Title="Saved"
+                                              Fill="{StaticResource Ink}" BarCornerRadius="0" />
+                        </charts:CartesianChart.Series>
+                    </charts:CartesianChart>
+                </StackPanel>
+            </ctl:SplitPanel>
+
+            <!-- Category comparison -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,48,0,0">
+                <TextBlock Classes="label" Text="{Binding CompareTitle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" Margin="12,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Rectangle Width="11" Height="11" Fill="{StaticResource Ink}" VerticalAlignment="Center" />
+                        <TextBlock Classes="label" Text="{Binding ThisLabel}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Rectangle Width="11" Height="11" Fill="{StaticResource Lilac}" VerticalAlignment="Center" />
+                        <TextBlock Classes="label" Text="{Binding PrevLabel}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+            <ItemsControl ItemsSource="{Binding Compare}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CompareRowVm">
+                        <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1" Padding="0,12">
+                            <ctl:SplitPanel Classes="split2" Weights="4,7" Gap="28" StackGap="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <ctl:CategoryGlyph CategoryId="{Binding CategoryId}" Width="34" Height="34" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" LetterSpacing="-0.3"
+                                               Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <Border Grid.Column="2" Padding="6,3" VerticalAlignment="Center" Classes.in="{Binding !IsUp}"
+                                            BorderBrush="{StaticResource Ink}" BorderThickness="1">
+                                        <TextBlock Classes="tag num" Text="{Binding Delta}" FontSize="10" />
+                                    </Border>
+                                </Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <Grid ColumnDefinitions="*,84">
+                                        <ctl:Meter Value="{Binding NowBar}" Height="12" Fill="{StaticResource Ink}" VerticalAlignment="Center" />
+                                        <ctl:MoneyText Grid.Column="1" Classes="amount" Amount="{Binding Now}" ShowCents="False" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,84" Margin="0,3,0,0">
+                                        <ctl:Meter Value="{Binding BeforeBar}" Height="12" Fill="{StaticResource Lilac}" VerticalAlignment="Center" />
+                                        <ctl:MoneyText Grid.Column="1" Classes="small num soft" Amount="{Binding Before}" ShowCents="False" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </StackPanel>
+                            </ctl:SplitPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- What stood out -->
+            <TextBlock Classes="label" Text="WHAT STOOD OUT" Margin="0,48,0,0" />
+            <Rectangle Classes="heavy" Margin="0,10,0,0" />
+            <ItemsControl ItemsSource="{Binding Highlights}" Margin="0,22,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HighlightVm">
+                        <StackPanel Classes="note">
+                            <TextBlock Classes="numeral" Text="{Binding Number}" />
+                            <Rectangle Classes="rule" Margin="0,6,0,8" />
+                            <TextBlock Classes="label" Text="{Binding Kicker}" />
+                            <TextBlock Classes="body" Text="{Binding Text}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Closing block -->
+            <Border Background="{StaticResource Violet}" Padding="28,26" Margin="0,18,0,0">
+                <ctl:SplitPanel Classes="split" Weights="5,7" Gap="48" StackGap="28">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="THE MONTH IN NUMBERS" Foreground="{StaticResource Paper}" />
+                        <Grid ColumnDefinitions="*,*,*" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Classes="big" Text="{Binding Purchases}" Foreground="{StaticResource Chartreuse}" />
+                                <TextBlock Classes="label" Text="PURCHASES" Foreground="{StaticResource Paper}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="big" Text="{Binding NoSpendDays}" Foreground="{StaticResource Chartreuse}" />
+                                <TextBlock Classes="label" Text="NO-SPEND DAYS" Foreground="{StaticResource Paper}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <ctl:MoneyText Classes="big" Amount="{Binding PerDay}" ShowCents="False" Foreground="{StaticResource Chartreuse}" />
+                                <TextBlock Classes="label" Text="A DAY" Foreground="{StaticResource Paper}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel>
+                        <StackPanel IsVisible="{Binding HasTopMerchant}">
+                            <TextBlock Classes="label" Text="MOST VISITED" Foreground="{StaticResource Paper}" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+                                <ctl:MerchantLogo Key="{Binding TopMerchantLogo}" Width="46" Height="46" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+                                    <TextBlock Classes="h3" Text="{Binding TopMerchant}" Foreground="{StaticResource Paper}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="label" Text="{Binding TopMerchantNote}" Foreground="{StaticResource Paper}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <ctl:MoneyText Grid.Column="2" Classes="h3 num" Amount="{Binding TopMerchantAmount}" ShowCents="False"
+                                               Foreground="{StaticResource Chartreuse}" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding HasBiggest}" Margin="0,22,0,0">
+                            <TextBlock Classes="label" Text="LARGEST SINGLE PURCHASE" Foreground="{StaticResource Paper}" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+                                <ctl:MerchantLogo Key="{Binding Biggest.LogoKey}" Width="46" Height="46" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+                                    <TextBlock Classes="h3" Text="{Binding Biggest.Title}" Foreground="{StaticResource Paper}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="label" Text="{Binding Biggest.Sub}" Foreground="{StaticResource Paper}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <ctl:MoneyText Grid.Column="2" Classes="h3 num" Amount="{Binding Biggest.Amount}" ShowCents="False"
+                                               Foreground="{StaticResource Chartreuse}" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </ctl:SplitPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

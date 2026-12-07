@@ -1,0 +1,282 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeliPos.ViewModels"
+             xmlns:m="using:DeliPos.Models"
+             xmlns:c="using:DeliPos.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="DeliPos.Views.ReportView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.sheet">
+            <Setter Property="Padding" Value="20,16,20,18" />
+        </Style>
+        <Style Selector="TextBlock.card-title">
+            <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+            <Setter Property="FontSize" Value="24" />
+        </Style>
+        <Style Selector="Border.verdict">
+            <Setter Property="Background" Value="{StaticResource Good}" />
+        </Style>
+        <Style Selector="Border.verdict.short">
+            <Setter Property="Background" Value="{StaticResource Terra}" />
+        </Style>
+        <Style Selector="Border.verdict.over">
+            <Setter Property="Background" Value="{StaticResource Warn}" />
+        </Style>
+        <Style Selector="StackPanel#RepBody">
+            <Setter Property="Margin" Value="26,20,26,34" />
+        </Style>
+        <Style Selector="TextBlock#RepTitle">
+            <Setter Property="FontSize" Value="46" />
+            <Setter Property="LineHeight" Value="52" />
+        </Style>
+        <ContainerQuery Name="root" Query="max-width:599">
+            <Style Selector="StackPanel#RepBody">
+                <Setter Property="Margin" Value="14,14,14,24" />
+            </Style>
+            <Style Selector="TextBlock#RepTitle">
+                <Setter Property="FontSize" Value="32" />
+                <Setter Property="LineHeight" Value="36" />
+            </Style>
+            <Style Selector="Border.sheet">
+                <Setter Property="Padding" Value="14,12,14,14" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel x:Name="RepBody" Spacing="16" MaxWidth="1500">
+            <WrapPanel>
+                <StackPanel Spacing="1" Margin="0,0,30,8">
+                    <TextBlock Classes="kicker" Text="{Binding ReportPeriod}" />
+                    <TextBlock x:Name="RepTitle" Classes="serif" Text="Chiusura di giornata" TextWrapping="Wrap" />
+                    <TextBlock Classes="it" Text="Everything rung through this till since it opened, counted from the receipts." FontSize="16"
+                               Foreground="{StaticResource Ink2}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Classes="dark" VerticalAlignment="Bottom" Margin="0,0,0,10" Command="{Binding PrintZCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                        <c:Icon Data="{StaticResource IcoPrinter}" Width="18" Height="18" />
+                        <TextBlock Text="Print the Z report" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <!-- headline figures -->
+            <ItemsControl ItemsSource="{Binding Kpis}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <c:FlowGridPanel MinItemWidth="210" Spacing="12" MaxColumns="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:Kpi">
+                        <Border Classes="sheet">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="kicker" Text="{Binding Label}" />
+                                <TextBlock Classes="mono" Text="{Binding Value}" FontSize="30" FontWeight="Medium" />
+                                <TextBlock Classes="mono" Text="{Binding Detail}" FontSize="10.5" Foreground="{StaticResource Ink2}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- charts -->
+            <c:FlowGridPanel MinItemWidth="330" Spacing="12" MaxColumns="2">
+                <Border Classes="sheet">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="kicker" Text="GROSS TAKINGS, BY THE HOUR OF SALE" />
+                        <TextBlock Classes="card-title" Text="Hour by hour" />
+                        <charts:CartesianChart x:Name="HourChart" Height="270" ShowLegend="False" IsAnimationEnabled="False"
+                                               LabelForeground="{StaticResource Ink2}" Margin="0,6,0,0">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis ShowGridLines="False" LabelFontSize="11" LabelForeground="{StaticResource Ink2}"
+                                                     ShowTickLines="False" AxisLineStroke="{StaticResource Hair}" />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis LabelFormat="€0" LabelFontSize="11" LabelForeground="{StaticResource Ink2}"
+                                                      GridLineBrush="{StaticResource HairSoft}" ShowAxisLine="False" ShowTickLines="False" Minimum="0" />
+                            </charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:BarSeries Title="Takings" ItemsSource="{Binding HourlySales}" ValuePath="Value" CategoryPath="Label"
+                                                  Fill="{StaticResource Terra}" IsSelectionEnabled="False" SelectedIndex="-1" ShowLabels="False" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="sheet">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="kicker" Text="NET SALES AFTER REFUNDS" />
+                        <TextBlock Classes="card-title" Text="By counter" />
+                        <WrapPanel Margin="0,6,0,0">
+                            <charts:PieChart x:Name="CategoryChart" Width="230" Height="230" InnerRadiusFactor="0.62" ShowLegend="False"
+                                             IsAnimationEnabled="False" Margin="0,0,16,8">
+                                <charts:PieChart.Series>
+                                    <charts:PieSeries ItemsSource="{Binding CategorySales}" ValuePath="Value" LabelPath="Label" ShowLabels="False"
+                                                      IsSelectionEnabled="False" SelectedIndex="-1" />
+                                </charts:PieChart.Series>
+                            </charts:PieChart>
+                            <ItemsControl ItemsSource="{Binding CategoryRows}" MinWidth="230" VerticalAlignment="Center">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:ReportRow">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,44" Margin="0,4">
+                                            <Rectangle Width="10" Height="10" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="0,0,9,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="13" />
+                                            <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Value}" FontSize="12.5" Margin="12,0,0,0" />
+                                            <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Share}" FontSize="11" Foreground="{StaticResource Ink2}"
+                                                       TextAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </c:FlowGridPanel>
+
+            <c:FlowGridPanel MinItemWidth="330" Spacing="12" MaxColumns="2">
+                <!-- bestsellers -->
+                <Border Classes="sheet">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="kicker" Text="BY NET REVENUE" />
+                        <TextBlock Classes="card-title" Text="Bestsellers" />
+                        <ItemsControl ItemsSource="{Binding Bestsellers}" Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:ReportRow">
+                                    <Grid ColumnDefinitions="26,Auto,*,Auto" Margin="0,5">
+                                        <TextBlock Classes="mono" Text="{Binding Rank}" FontSize="11" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                                        <c:ProductArt Grid.Column="1" Kind="{Binding Product.Art}" C1="{Binding Product.C1}" C2="{Binding Product.C2}"
+                                                      Width="38" Height="38" Margin="0,0,10,0" />
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3">
+                                            <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="4" MinWidth="40" Foreground="{Binding Brush}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="3" Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Classes="mono" Text="{Binding Value}" FontSize="13" TextAlignment="Right" />
+                                            <TextBlock Classes="mono" Text="{Binding Detail}" FontSize="10" Foreground="{StaticResource Ink2}" TextAlignment="Right" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- how it was paid, and the IVA inside it -->
+                <Border Classes="sheet">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="kicker" Text="NET OF REFUNDS" />
+                        <TextBlock Classes="card-title" Text="How it was paid" />
+                        <ItemsControl ItemsSource="{Binding PaymentRows}" Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:ReportRow">
+                                    <StackPanel Margin="0,5" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto,44">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <TextBlock Text="{Binding Label}" FontSize="14" FontWeight="Medium" />
+                                                <TextBlock Classes="mono" Text="{Binding Detail}" FontSize="10.5" Foreground="{StaticResource Ink2}"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Value}" FontSize="13.5" />
+                                            <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Share}" FontSize="11" Foreground="{StaticResource Ink2}"
+                                                       TextAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="5" Foreground="{Binding Brush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="kicker" Text="IVA INCLUDED IN NET SALES" Margin="0,12,0,2" />
+                        <ItemsControl ItemsSource="{Binding VatRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:ReportRow">
+                                    <Grid ColumnDefinitions="70,*,Auto,Auto" Margin="0,3">
+                                        <TextBlock Classes="mono" Text="{Binding Label}" FontSize="12" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Detail}" FontSize="11" Foreground="{StaticResource Ink2}" />
+                                        <TextBlock Grid.Column="2" Classes="mono" FontSize="12">
+                                            <Run Text="tax " /><Run Text="{Binding Value}" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Share}" FontSize="11" Foreground="{StaticResource Ink2}"
+                                                   MinWidth="78" TextAlignment="Right" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </c:FlowGridPanel>
+
+            <!-- the drawer -->
+            <Border Classes="sheet">
+                <StackPanel Spacing="10">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="kicker" Text="COUNT THE DRAWER AGAINST WHAT THE TILL EXPECTS" />
+                        <TextBlock Classes="card-title" Text="Cash reconciliation" />
+                    </StackPanel>
+                    <c:FlowGridPanel MinItemWidth="300" Spacing="22" MaxColumns="2">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Opening float" FontSize="13.5" />
+                                <c:RollingNumber Grid.Column="1" Value="{Binding OpeningFloat}" FontSize="13.5" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Cash sales, less change" FontSize="13.5" />
+                                <c:RollingNumber Grid.Column="1" Value="{Binding CashTaken}" FontSize="13.5" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Cash refunds" FontSize="13.5" />
+                                <c:RollingNumber Grid.Column="1" Kind="less" Value="{Binding CashRefunded}" FontSize="13.5" />
+                            </Grid>
+                            <Border Classes="rule" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="serif" Text="Expected in the drawer" FontSize="19" />
+                                <c:RollingNumber Grid.Column="1" Value="{Binding ExpectedCash}" FontSize="19" FontWeight="Medium" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="serif" Text="Counted" FontSize="19" />
+                                <c:RollingNumber Grid.Column="1" Value="{Binding CountedCash}" FontSize="19" FontWeight="Medium" />
+                            </Grid>
+                            <Border Classes="verdict" Classes.short="{Binding IsShort}" Classes.over="{Binding IsOver}" Padding="14,10" Margin="0,6,0,0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="serif" Text="{Binding VarianceText}" FontSize="20" Foreground="#FFFDF7" TextWrapping="Wrap" />
+                                    <c:RollingNumber Grid.Column="1" Value="{Binding Variance}" FontSize="18" FontWeight="SemiBold" Foreground="#FFFDF7"
+                                                     VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding Denoms}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <c:FlowGridPanel MinItemWidth="200" Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:DenomCount">
+                                    <Grid ColumnDefinitions="48,Auto,38,Auto,*" Margin="0,0,16,0">
+                                        <TextBlock Classes="mono" Text="{Binding Label}" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="tool" Width="38" Height="38" ToolTip.Tip="One fewer"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DecDenomCommand}"
+                                                CommandParameter="{Binding}">
+                                            <c:Icon Data="{StaticResource IcoMinus}" Width="15" Height="15" />
+                                        </Button>
+                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Count}" FontSize="14" TextAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                        <Button Grid.Column="3" Classes="tool" Width="38" Height="38" ToolTip.Tip="One more"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).IncDenomCommand}"
+                                                CommandParameter="{Binding}">
+                                            <c:Icon Data="{StaticResource IcoPlus}" Width="15" Height="15" />
+                                        </Button>
+                                        <TextBlock Grid.Column="4" Classes="mono" Text="{Binding TotalText}" FontSize="12.5" Foreground="{StaticResource Ink2}"
+                                                   TextAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </c:FlowGridPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

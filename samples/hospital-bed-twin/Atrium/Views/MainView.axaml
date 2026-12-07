@@ -1,0 +1,333 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:v="using:Atrium.Views"
+             xmlns:c="using:Atrium.Controls"
+             mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
+             x:Class="Atrium.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{StaticResource Ivory}">
+
+    <UserControl.Styles>
+        <!-- header tabs shrink to a scrolling strip on smaller screens -->
+        <Style Selector="ScrollViewer.tabs"><Setter Property="Grid.Column" Value="2" /></Style>
+        <Style Selector="ScrollViewer.tabs[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="6" />
+            <Setter Property="Margin" Value="4,0,4,0" />
+        </Style>
+        <Style Selector="Button.tab[(c|Responsive.Narrow)=True]">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+
+        <!-- floor directory: a column on wide screens, a drawer below 1100 px -->
+        <Style Selector="Panel.navhost[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Border.nav"><Setter Property="Width" Value="284" /></Style>
+        <Style Selector="Border.insp"><Setter Property="Width" Value="376" /><Setter Property="BorderThickness" Value="1,0,0,0" /></Style>
+        <Style Selector="Panel.insphost"><Setter Property="Grid.Column" Value="2" /></Style>
+        <Style Selector="Border.drawer"><Setter Property="Width" Value="344" /><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,8,10,8" /></Style>
+        <Style Selector="Border.nav[(c|Responsive.Medium)=True]">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="BoxShadow" Value="6 0 24 0 #331C2A4E" />
+        </Style>
+        <Style Selector="Border.nav.open[(c|Responsive.Medium)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border.nav[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="310" />
+        </Style>
+
+        <!-- inspector: a column on wide screens, a floating panel on medium, a bottom sheet on narrow -->
+        <Style Selector="Panel.insphost[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="0,10,10,10" />
+        </Style>
+        <Style Selector="Border.insp[(c|Responsive.Medium)=True]">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="0 8 30 0 #331C2A4E" />
+        </Style>
+        <Style Selector="Panel.insphost[(c|Responsive.Narrow)=True]">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="Border.insp[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="MaxHeight" Value="470" />
+            <Setter Property="CornerRadius" Value="14,14,0,0" />
+        </Style>
+
+        <Style Selector="Border.drawer[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="6" />
+        </Style>
+
+        <!-- floor rows in the directory -->
+        <Style Selector="Button.floor">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineSoft}" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="12,9,10,9" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.floor.current">
+            <Setter Property="Background" Value="{StaticResource ButterPale}" />
+        </Style>
+        <Style Selector="Button.dept">
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="FontFamily" Value="{StaticResource Hum}" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.dept.on">
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="Margin" Value="0,-6,0,-4" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="Root" Container.Name="root" Container.Sizing="Width">
+
+        <!-- The container queries live on this one zero-size element; the shell copies its flags and every control inherits them. -->
+        <Border x:Name="Probe" Width="0" Height="0" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Border.Styles>
+                <ContainerQuery Name="root" Query="max-width:1099">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Medium" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="root" Query="max-width:719">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Narrow" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+
+        <Grid x:Name="Shell" RowDefinitions="Auto,*"
+              c:Responsive.Medium="{Binding #Probe.(c:Responsive.Medium)}"
+              c:Responsive.Narrow="{Binding #Probe.(c:Responsive.Narrow)}">
+
+            <!-- ======================================================== header -->
+            <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"
+                    IsVisible="{Binding !IsWallboard}">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+                    <Button Classes="ghost icon medium-only" Margin="6,0,0,0" Command="{Binding ToggleNavCommand}"
+                            ToolTip.Tip="Floor directory" VerticalAlignment="Center">
+                        <Path Classes="ic" Data="{StaticResource IcMenu}" />
+                    </Button>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="12,8,16,8" VerticalAlignment="Center">
+                        <Panel Width="30" Height="30" VerticalAlignment="Center">
+                            <Path Data="M15,2 L28,9.5 L15,17 L2,9.5 Z" Fill="{StaticResource Butter}" Stroke="{StaticResource Ink}" StrokeThickness="1.2" />
+                            <Path Data="M2,9.5 L15,17 L15,28 L2,20.5 Z" Fill="#C9DCEB" Stroke="{StaticResource Ink}" StrokeThickness="1.2" />
+                            <Path Data="M15,17 L28,9.5 L28,20.5 L15,28 Z" Fill="#F2C8B6" Stroke="{StaticResource Ink}" StrokeThickness="1.2" />
+                        </Panel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atrium" FontFamily="{StaticResource Geo}" FontWeight="Medium" FontSize="19" LineHeight="20" />
+                            <TextBlock Classes="label not-narrow" Text="ST AURELIA GENERAL · BED &amp; FLOW" FontSize="9.5" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <ScrollViewer Classes="tabs" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Orientation="Horizontal" Spacing="0">
+                            <Button Classes="tab" Classes.on="{Binding IsModel}" Content="Model" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Workspace.Model}" />
+                            <Button Classes="tab" Classes.on="{Binding IsTransfers}" Content="Transfers" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Workspace.Transfers}" />
+                            <Button Classes="tab" Classes.on="{Binding IsBoard}" Content="Arrivals &amp; departures" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Workspace.Board}" />
+                            <Button Classes="tab" Classes.on="{Binding IsTurnover}" Content="Turnover" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Workspace.Turnover}" />
+                            <Button Classes="tab" Classes.on="{Binding IsBeds}" Content="Bed table" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Workspace.Beds}" />
+                            <Button Classes="tab" Classes.on="{Binding IsFlow}" Content="Patient flow" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Workspace.Flow}" />
+                            <Button Classes="tab" Classes.on="{Binding IsAnalysis}" Content="History" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Workspace.Analysis}" />
+                            <Button Classes="tab" Classes.on="{Binding IsWallboard}" Content="Wallboard" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Workspace.Wallboard}" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Column="3" Classes="wide-only" Orientation="Horizontal" Spacing="18" Margin="10,0" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="OCCUPANCY" />
+                            <TextBlock Classes="num" Text="{Binding OccupancyText}" FontSize="17" FontWeight="Medium" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="FREE BEDS" />
+                            <TextBlock Classes="num" Text="{Binding AvailableText}" FontSize="17" FontWeight="Medium" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="WAITING" />
+                            <TextBlock Classes="num" Text="{Binding WaitingText}" FontSize="17" FontWeight="Medium" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4" Margin="8,0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <TextBlock Classes="num" Text="{Binding ClockText}" FontSize="22" FontWeight="Light" HorizontalAlignment="Right" LineHeight="23" />
+                        <TextBlock Classes="small not-narrow" Text="{Binding DateText}" FontSize="11" HorizontalAlignment="Right" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" Margin="4,0,10,0" VerticalAlignment="Center">
+                        <Button Classes="icon" Command="{Binding TogglePauseCommand}" ToolTip.Tip="Pause or resume the simulation">
+                            <Panel>
+                                <Path Classes="ic" Data="{StaticResource IcPause}" IsVisible="{Binding !Paused}" />
+                                <Path Classes="ic" Data="{StaticResource IcPlay}" Fill="{StaticResource Ink}" IsVisible="{Binding Paused}" />
+                            </Panel>
+                        </Button>
+                        <Button Classes="icon" Classes.on="{Binding SimPanelOpen}" Command="{Binding ToggleSimPanelCommand}" ToolTip.Tip="Scenarios and simulation">
+                            <Path Classes="ic" Data="{StaticResource IcSliders}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ======================================================== body -->
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+
+                <!-- workspaces -->
+                <Panel Grid.Column="1">
+                    <v:ModelView IsVisible="{Binding IsModel}" />
+                    <Panel IsVisible="{Binding IsTransfers}"><v:TransfersView DataContext="{Binding Transfers}" /></Panel>
+                    <Panel IsVisible="{Binding IsBoard}"><v:BoardView DataContext="{Binding Board}" /></Panel>
+                    <Panel IsVisible="{Binding IsTurnover}"><v:TurnoverView DataContext="{Binding Turnover}" /></Panel>
+                    <Panel IsVisible="{Binding IsBeds}"><v:BedsView DataContext="{Binding Beds}" /></Panel>
+                    <Panel IsVisible="{Binding IsFlow}"><v:FlowView DataContext="{Binding Flow}" /></Panel>
+                    <Panel IsVisible="{Binding IsAnalysis}"><v:AnalysisView DataContext="{Binding Analysis}" /></Panel>
+                    <Panel IsVisible="{Binding IsWallboard}"><v:WallboardView DataContext="{Binding Wallboard}" /></Panel>
+                </Panel>
+
+                <!-- drawer scrim on medium screens -->
+                <Panel Grid.Column="1" Classes="medium-only">
+                    <Border Background="{StaticResource Scrim}" IsVisible="{Binding NavOpen}" PointerPressed="OnScrimPressed" />
+                </Panel>
+
+                <!-- floor directory -->
+                <Panel Classes="navhost" IsVisible="{Binding ShowNavigator}">
+                    <Border Classes="nav" Classes.open="{Binding NavOpen}" Background="{StaticResource Paper}"
+                            BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="14,14,12,8" Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="label" Text="BUILDING DIRECTORY" />
+                                        <TextBlock Classes="h2" Text="Seven floors" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="ghost icon medium-only" Command="{Binding ToggleNavCommand}" VerticalAlignment="Top">
+                                        <Path Classes="ic" Data="{StaticResource IcClose}" />
+                                    </Button>
+                                </Grid>
+                                <Button Classes="small" Classes.on="{Binding IsOverview}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Command="{Binding OverviewCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Path Classes="ic" Data="{StaticResource IcBuilding}" Width="15" Height="15" />
+                                        <TextBlock Text="Whole building" VerticalAlignment="Center" />
+                                        <TextBlock Classes="num" Text="{Binding TotalBedsText}" Opacity="0.7" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- status key -->
+                            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Padding="14,10">
+                                <ItemsControl ItemsSource="{Binding Statuses}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:StatusCount">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2">
+                                                <Border Classes="swatch" Background="{Binding Bedding}" />
+                                                <Border Classes="dot" Background="{Binding Marker}" Width="6" Height="6" />
+                                                <TextBlock Text="{Binding Label}" FontSize="11.5" VerticalAlignment="Center" />
+                                                <TextBlock Classes="num muted" Text="{Binding Count}" FontSize="11.5" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+
+                            <ScrollViewer>
+                                <ItemsControl ItemsSource="{Binding Floors}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FloorRow">
+                                            <Button Classes="floor" Classes.current="{Binding IsCurrent}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectFloorCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="34,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                                                    <TextBlock Grid.RowSpan="2" Text="{Binding Numeral}" FontFamily="{StaticResource Geo}" FontWeight="Light"
+                                                               FontSize="30" LineHeight="30" VerticalAlignment="Top" />
+                                                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Geo}" FontWeight="Medium" FontSize="13.5"
+                                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                        <c:FloorSilhouette Grid.Column="1" Floor="{Binding Floor}" Revision="{Binding Revision}" IsCurrent="{Binding IsCurrent}"
+                                                                           Width="62" Height="26" Margin="6,0,0,0" />
+                                                    </Grid>
+                                                    <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Departments}" Margin="0,3,0,0">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:DeptChip">
+                                                                <Button Classes="dept" Classes.on="{Binding IsSelected}" Background="{Binding Tint}"
+                                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectDepartmentCommand}"
+                                                                        CommandParameter="{Binding}" ToolTip.Tip="Show this department in the model">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                        <TextBlock Text="{Binding Name}" />
+                                                                        <TextBlock Classes="num" Text="{Binding Free}" Foreground="{Binding Deep}" FontWeight="SemiBold" />
+                                                                    </StackPanel>
+                                                                </Button>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <c:SegmentBar Grid.Row="2" Grid.Column="1" Floor="{Binding Floor}" Revision="{Binding Revision}" Height="7" Margin="0,7,0,3" />
+                                                    <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="Auto,*,Auto">
+                                                        <TextBlock Classes="num small" Text="{Binding CapacityText}" />
+                                                        <TextBlock Grid.Column="1" Classes="small" Text="{Binding AvailableText}" Margin="8,0,0,0" />
+                                                        <TextBlock Grid.Column="2" Classes="num" Text="{Binding OccupancyText}" FontSize="12" FontWeight="Medium" />
+                                                    </Grid>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Panel>
+
+                <!-- room inspector -->
+                <Panel Classes="insphost" IsVisible="{Binding ShowInspector}">
+                    <Border Classes="insp" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" ClipToBounds="True">
+                        <v:InspectorView DataContext="{Binding Inspector}" />
+                    </Border>
+                </Panel>
+
+                <!-- simulation drawer -->
+                <Panel Grid.Column="0" Grid.ColumnSpan="3" IsVisible="{Binding SimPanelOpen}">
+                    <Border Classes="sheet drawer" VerticalAlignment="Top">
+                        <v:SimPanelView />
+                    </Border>
+                </Panel>
+
+                <!-- toast -->
+                <Border Grid.Column="0" Grid.ColumnSpan="3" Classes="sheet" Background="{StaticResource Ink}" BorderThickness="0"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16,0,16,22" Padding="16,9" IsHitTestVisible="False"
+                        IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding Toast}" Foreground="{StaticResource Ivory}" FontSize="13" TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

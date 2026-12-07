@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:c="using:Atrium.Controls"
+             x:Class="Atrium.Views.TurnoverView"
+             x:DataType="vm:TurnoverViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.second"><Setter Property="Grid.Column" Value="1" /><Setter Property="Margin" Value="7,0,0,0" /></Style>
+        <Style Selector="Border.first"><Setter Property="Margin" Value="0,0,7,0" /></Style>
+        <Style Selector="Border.second[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+        <Style Selector="Border.first[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="StackPanel.stat">
+            <Setter Property="Margin" Value="0,0,26,8" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16,14,16,24" Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Classes="label" Text="BED TURNOVER" />
+                    <TextBlock Classes="h1" Text="From discharge to ready" />
+                </StackPanel>
+            </Grid>
+            <WrapPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="DISCHARGE DUE · 4 H" /><TextBlock Classes="big" Text="{Binding DueText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="AWAITING CLEAN" /><TextBlock Classes="big" Text="{Binding AwaitingText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="CLEANING" /><TextBlock Classes="big" Text="{Binding CleaningText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="INSPECTION" /><TextBlock Classes="big" Text="{Binding InspectionText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="READY TODAY" /><TextBlock Classes="big" Text="{Binding ReadyText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="AVERAGE TURNAROUND" /><TextBlock Classes="big" Text="{Binding AverageText}" /></StackPanel>
+            </WrapPanel>
+
+            <Border Classes="sheet" ClipToBounds="True" Padding="0">
+                <c:TurnoverTrack x:Name="Track" Model="{Binding}" />
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                <!-- selected job -->
+                <Border Classes="sheet first" Padding="14">
+                    <Panel>
+                        <TextBlock Classes="small wrap" Text="Select a bed on the track to see its timeline, assign a housekeeper or sign off the inspection." IsVisible="{Binding !HasJob}" />
+                        <StackPanel Spacing="10" IsVisible="{Binding HasJob}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="label" Text="{Binding JobStage}" />
+                                    <TextBlock Classes="h1 num" Text="{Binding JobTitle}" />
+                                    <TextBlock Classes="small" Text="{Binding JobPlace}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="small" Command="{Binding LocateCommand}" VerticalAlignment="Top">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Path Classes="ic" Data="{StaticResource IcPin}" Width="13" Height="13" />
+                                        <TextBlock Text="Show in model" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding JobEta}" FontSize="13" />
+                                <TextBlock Classes="small" Text="{Binding JobDischarged}" />
+                                <TextBlock Classes="small"><Run Text="Housekeeper: " /><Run Text="{Binding JobKeeper}" /></TextBlock>
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding CanAssign}">
+                                <ComboBox ItemsSource="{Binding Assignable}" SelectedItem="{Binding AssignTo}" PlaceholderText="Choose a housekeeper" HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:HousekeeperRow">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{Binding Name}" />
+                                                <TextBlock Classes="small" Text="{Binding Zone}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Grid.Column="1" Classes="primary" Content="Assign" Command="{Binding AssignCommand}" />
+                            </Grid>
+                            <Button Classes="primary" Content="Inspection passed · make available" Command="{Binding CompleteCommand}" IsVisible="{Binding CanComplete}" HorizontalAlignment="Left" />
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="label" Text="TIMELINE" />
+                                <ItemsControl ItemsSource="{Binding Timeline}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TimelineRow">
+                                            <Grid ColumnDefinitions="46,16,*" Margin="0,3">
+                                                <TextBlock Classes="num small" Text="{Binding Time}" />
+                                                <Border Grid.Column="1" Classes="dot" Background="{Binding Dot}" VerticalAlignment="Top" Margin="0,4,0,0" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="12.5" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Panel>
+                </Border>
+
+                <!-- housekeeping team -->
+                <Border Classes="sheet second" Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="label" Text="HOUSEKEEPING TEAM" />
+                        <ItemsControl ItemsSource="{Binding Housekeepers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HousekeeperRow">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4" Opacity="{Binding Opacity}">
+                                        <Border Width="28" Height="28" CornerRadius="14" Background="{Binding Tint}" BorderBrush="{StaticResource Ink}" BorderThickness="1" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource Geo}" FontWeight="SemiBold" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" FontSize="13" />
+                                            <TextBlock Classes="small" FontSize="11.5"><Run Text="{Binding Zone}" /><Run Text=" · " /><Run Text="{Binding Status}" /></TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Classes="num small" Text="{Binding Done}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

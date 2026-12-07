@@ -1,0 +1,586 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:c="using:LinneaDental.Controls"
+             x:Class="LinneaDental.Views.ConsultationView"
+             x:DataType="vm:ConsultationViewModel"
+             Focusable="True"
+             KeyboardNavigation.TabNavigation="Cycle">
+
+    <UserControl.Resources>
+        <!-- A progress dot: one per screen, the current one drawn long and in copper. -->
+        <DataTemplate x:Key="Dot" x:DataType="vm:ConsultationScreen">
+            <Button Classes="quiet c-dotbutton" ToolTip.Tip="{Binding Label}"
+                    Command="{Binding $parent[UserControl].((vm:ConsultationViewModel)DataContext).GoToCommand}" CommandParameter="{Binding}">
+                <Border Classes="c-dot" Classes.current="{Binding IsCurrent}" />
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Large, quiet type for someone sitting a little way from the screen. -->
+        <Style Selector="TextBlock.c-hello">
+            <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+            <Setter Property="FontSize" Value="76" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="88" />
+            <Setter Property="Padding" Value="0,0,0,20" />
+        </Style>
+        <Style Selector="TextBlock.c-title">
+            <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+            <Setter Property="FontSize" Value="44" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="52" />
+            <Setter Property="Padding" Value="0,0,0,12" />
+        </Style>
+        <Style Selector="TextBlock.c-lead">
+            <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+            <Setter Property="FontStyle" Value="Italic" />
+            <Setter Property="FontSize" Value="23" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.c-body">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="LineHeight" Value="31" />
+            <Setter Property="Foreground" Value="{StaticResource ForestSoftBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.c-note">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="LineHeight" Value="24" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.c-note.copper">
+            <Setter Property="Foreground" Value="{StaticResource CopperBrush}" />
+        </Style>
+        <Style Selector="TextBlock.c-label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.6" />
+            <Setter Property="Foreground" Value="{StaticResource CopperBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.c-figure">
+            <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+            <Setter Property="FontSize" Value="58" />
+            <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+        </Style>
+        <Style Selector="TextBlock.c-amount">
+            <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+        </Style>
+
+        <Style Selector="Button.c-nav">
+            <Setter Property="MinHeight" Value="54" />
+            <Setter Property="MinWidth" Value="132" />
+            <Setter Property="Padding" Value="24,0" />
+            <Setter Property="CornerRadius" Value="27" />
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+        <Style Selector="Button.c-dotbutton">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="MinWidth" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="19" />
+        </Style>
+        <Style Selector="Border.c-dot">
+            <Setter Property="Width" Value="9" />
+            <Setter Property="Height" Value="9" />
+            <Setter Property="CornerRadius" Value="4.5" />
+            <Setter Property="Background" Value="{StaticResource SageBrush}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Width" Duration="0:0:0.3" Easing="CubicEaseOut" />
+                    <BrushTransition Property="Background" Duration="0:0:0.3" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.c-dot.current">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Background" Value="{StaticResource CopperBrush}" />
+        </Style>
+
+        <!-- Sizes that follow the layout: side by side when wide, illustration above the words otherwise. -->
+        <Style Selector="Panel.c-chart">
+            <Setter Property="MinHeight" Value="340" />
+            <Setter Property="MaxHeight" Value="640" />
+        </Style>
+        <Style Selector="Border.c-tooth">
+            <Setter Property="Height" Value="390" />
+            <Setter Property="MaxWidth" Value="720" />
+        </Style>
+        <Style Selector="Panel.c-locator">
+            <Setter Property="Width" Value="330" />
+            <Setter Property="Height" Value="168" />
+        </Style>
+        <Style Selector="StackPanel.c-where">
+            <Setter Property="Margin" Value="18,6,0,6" />
+            <Setter Property="MaxWidth" Value="250" />
+        </Style>
+        <Style Selector="StackPanel.c-words">
+            <Setter Property="Margin" Value="12,10,56,10" />
+        </Style>
+        <Style Selector="StackPanel.c-column">
+            <Setter Property="Margin" Value="0,10,0,18" />
+        </Style>
+        <Style Selector="c|Portrait.c-face">
+            <Setter Property="Width" Value="148" />
+            <Setter Property="Height" Value="148" />
+        </Style>
+        <Style Selector="Border.c-number">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="BorderBrush" Value="{StaticResource CopperBrush}" />
+            <Setter Property="Background" Value="{StaticResource CopperPaleBrush}" />
+        </Style>
+        <Style Selector="Border.c-number.done">
+            <Setter Property="BorderBrush" Value="{StaticResource SageStrongBrush}" />
+            <Setter Property="Background" Value="{StaticResource SageLightBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.c-hello[(c|Responsive.Compact)=True]">
+            <Setter Property="FontSize" Value="62" />
+            <Setter Property="LineHeight" Value="72" />
+        </Style>
+        <Style Selector="TextBlock.c-title[(c|Responsive.Compact)=True]">
+            <Setter Property="FontSize" Value="38" />
+            <Setter Property="LineHeight" Value="45" />
+        </Style>
+        <Style Selector="Panel.c-chart[(c|Responsive.Compact)=True]">
+            <Setter Property="Height" Value="400" />
+        </Style>
+        <Style Selector="Border.c-tooth[(c|Responsive.Compact)=True]">
+            <Setter Property="Height" Value="350" />
+        </Style>
+        <Style Selector="StackPanel.c-words[(c|Responsive.Compact)=True]">
+            <Setter Property="Margin" Value="28,6,28,24" />
+        </Style>
+
+        <Style Selector="TextBlock.c-hello[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="46" />
+            <Setter Property="LineHeight" Value="54" />
+            <Setter Property="Padding" Value="0,0,0,14" />
+        </Style>
+        <Style Selector="TextBlock.c-title[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="31" />
+            <Setter Property="LineHeight" Value="37" />
+        </Style>
+        <Style Selector="TextBlock.c-lead[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="19" />
+        </Style>
+        <Style Selector="TextBlock.c-body[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="17.5" />
+            <Setter Property="LineHeight" Value="27" />
+        </Style>
+        <Style Selector="TextBlock.c-figure[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="42" />
+        </Style>
+        <Style Selector="TextBlock.c-amount[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style Selector="Panel.c-chart[(c|Responsive.Narrow)=True]">
+            <Setter Property="Height" Value="430" />
+        </Style>
+        <Style Selector="Border.c-tooth[(c|Responsive.Narrow)=True]">
+            <Setter Property="Height" Value="250" />
+        </Style>
+        <Style Selector="Panel.c-locator[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="160" />
+            <Setter Property="Height" Value="84" />
+        </Style>
+        <Style Selector="StackPanel.c-where[(c|Responsive.Narrow)=True]">
+            <Setter Property="Margin" Value="14,2,0,2" />
+            <Setter Property="MaxWidth" Value="152" />
+        </Style>
+        <Style Selector="StackPanel.c-words[(c|Responsive.Narrow)=True]">
+            <Setter Property="Margin" Value="14,6,14,20" />
+        </Style>
+        <Style Selector="c|Portrait.c-face[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="112" />
+            <Setter Property="Height" Value="112" />
+        </Style>
+        <Style Selector="Button.c-nav[(c|Responsive.Narrow)=True]">
+            <Setter Property="MinHeight" Value="50" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.c-dotbutton[(c|Responsive.Narrow)=True]">
+            <Setter Property="MinWidth" Value="28" />
+        </Style>
+        <Style Selector="Border.c-number[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="CornerRadius" Value="18" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel x:Name="Root">
+        <!-- The presentation covers the whole application, so it brings its own paper. -->
+        <c:PaperBackground Tone="Porcelain" />
+
+        <Grid x:Name="Stage" RowDefinitions="Auto,*,Auto">
+
+            <!-- Who it is from, where we are, and the way out -->
+            <Border Classes="gutter">
+                <Grid ColumnDefinitions="*,Auto,*" Margin="0,14,0,4">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource WhiteBrush}"
+                                BorderBrush="{StaticResource CopperLightBrush}" BorderThickness="1">
+                            <c:Glyph Kind="leaf" Foreground="{StaticResource CopperBrush}" Width="19" Height="19" />
+                        </Border>
+                        <TextBlock Classes="italic roomy" Text="Linnea Dental Atelier" VerticalAlignment="Center" FontSize="16" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding PositionText}" VerticalAlignment="Center" FontSize="13" />
+                    <Button Grid.Column="2" HorizontalAlignment="Right" MinHeight="42" Padding="16,0" CornerRadius="21"
+                            Command="{Binding FinishCommand}" ToolTip.Tip="Close the presentation (Escape)">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:Glyph Kind="close" Width="17" Height="17" />
+                            <TextBlock Text="Close" VerticalAlignment="Center" FontSize="14" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- The screens -->
+            <TransitioningContentControl Grid.Row="1" Content="{Binding Current}" IsTransitionReversed="{Binding IsReversed}">
+                <TransitioningContentControl.PageTransition>
+                    <c:ConsultationTransition />
+                </TransitioningContentControl.PageTransition>
+                <TransitioningContentControl.DataTemplates>
+
+                    <!-- 1. Welcome -->
+                    <DataTemplate DataType="{x:Type vm:WelcomeScreen}" x:DataType="vm:WelcomeScreen">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <Border Classes="gutter">
+                                <StackPanel Classes="c-column" MaxWidth="780" VerticalAlignment="Center" Spacing="16">
+                                    <c:ConsultationReveal GrowFrom="0.9" Duration="620" HorizontalAlignment="Center">
+                                        <Border CornerRadius="90" BorderBrush="{StaticResource CopperLightBrush}" BorderThickness="1" Padding="6">
+                                            <c:Portrait Classes="c-face" Seed="{Binding Seed}" Presentation="{Binding Presentation}" Age="{Binding Age}" />
+                                        </Border>
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="140">
+                                        <TextBlock Classes="c-hello" Text="{Binding Greeting}" TextAlignment="Center" />
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="260">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Classes="c-lead" Text="{Binding With}" TextAlignment="Center" />
+                                            <TextBlock Classes="c-note" Text="{Binding Date}" TextAlignment="Center" />
+                                        </StackPanel>
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="380">
+                                        <TextBlock Classes="c-body" Text="{Binding Intro}" TextAlignment="Center" Margin="0,8,0,0" />
+                                    </c:ConsultationReveal>
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <!-- 2. Your teeth today -->
+                    <DataTemplate DataType="{x:Type vm:TeethScreen}" x:DataType="vm:TeethScreen">
+                        <ScrollViewer Classes="page">
+                            <c:SplitPanel Classes="split" SideWidth="520">
+                                <Border Classes="gutter">
+                                    <c:ConsultationReveal GrowFrom="0.95" Duration="640" VerticalAlignment="Center">
+                                        <Panel Classes="c-chart" Margin="0,8">
+                                            <c:DentalChartControl State="{Binding State}" IsInteractive="False" Compact="True" ShowPlanned="False"
+                                                                  HighlightTeeth="{Binding Highlight}" Focusable="False" />
+                                            <c:ConsultationPulse Teeth="{Binding Highlight}" Compact="True" Hold="True" Delay="800" />
+                                        </Panel>
+                                    </c:ConsultationReveal>
+                                </Border>
+                                <Border>
+                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                        <StackPanel Classes="c-words" VerticalAlignment="Center" Spacing="16">
+                                            <c:ConsultationReveal Delay="120">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Classes="c-label" Text="AS RECORDED TODAY" />
+                                                    <TextBlock Classes="c-title" Text="Your teeth today" />
+                                                </StackPanel>
+                                            </c:ConsultationReveal>
+                                            <c:ConsultationReveal Delay="240">
+                                                <TextBlock Classes="c-body" Text="{Binding Summary}" />
+                                            </c:ConsultationReveal>
+                                            <c:ConsultationReveal Delay="360">
+                                                <StackPanel Spacing="12">
+                                                    <TextBlock Classes="c-note" Text="{Binding HighlightNote}" IsVisible="{Binding HasHighlight}" />
+                                                    <Border Classes="rule" IsVisible="{Binding HasLegend}" />
+                                                    <TextBlock Classes="c-label" Text="ON THE PICTURE" IsVisible="{Binding HasLegend}" />
+                                                    <ItemsControl ItemsSource="{Binding Legend}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel ItemWidth="224" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:LegendLine">
+                                                                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+                                                                    <c:ConditionSwatch Condition="{Binding Condition}" Width="24" Height="24" VerticalAlignment="Center" />
+                                                                    <TextBlock Text="{Binding Text}" FontSize="16.5" Foreground="{StaticResource ForestSoftBrush}" VerticalAlignment="Center" />
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </c:ConsultationReveal>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </Border>
+                            </c:SplitPanel>
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <!-- 3. A closer look at one tooth -->
+                    <DataTemplate DataType="{x:Type vm:ToothScreen}" x:DataType="vm:ToothScreen">
+                        <ScrollViewer Classes="page">
+                            <c:SplitPanel Classes="split" SideWidth="560">
+                                <Border Classes="gutter">
+                                    <StackPanel VerticalAlignment="Center" Margin="0,8" Spacing="14">
+                                        <c:ConsultationReveal GrowFrom="0.94" Duration="560">
+                                            <Border Classes="sheet c-tooth" Padding="10">
+                                                <c:ConsultationTooth State="{Binding State}" Tooth="{Binding Tooth}" />
+                                            </Border>
+                                        </c:ConsultationReveal>
+                                        <c:ConsultationReveal Delay="420" HorizontalAlignment="Center">
+                                            <WrapPanel HorizontalAlignment="Center">
+                                                <Panel Classes="c-locator">
+                                                    <c:DentalChartControl State="{Binding State}" IsInteractive="False" Compact="True" ShowPlanned="False"
+                                                                          Focusable="False" />
+                                                    <c:ConsultationPulse Teeth="{Binding Where}" Compact="True" Hold="True" Delay="900" />
+                                                </Panel>
+                                                <StackPanel Classes="c-where" VerticalAlignment="Center" Spacing="4">
+                                                    <TextBlock Classes="c-label" Text="WHERE IT IS" />
+                                                    <TextBlock Classes="c-note roomy"
+                                                               Text="Ringed in copper. Your upper teeth are on the left of the picture and your lower teeth on the right." />
+                                                    <TextBlock Classes="c-note narrow"
+                                                               Text="Ringed in copper. Upper teeth on the left, lower teeth on the right." />
+                                                </StackPanel>
+                                            </WrapPanel>
+                                        </c:ConsultationReveal>
+                                    </StackPanel>
+                                </Border>
+                                <Border>
+                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                        <StackPanel Classes="c-words" VerticalAlignment="Center" Spacing="20">
+                                            <c:ConsultationReveal Delay="120">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Classes="c-label" Text="{Binding Eyebrow}" />
+                                                    <TextBlock Classes="c-title" Text="{Binding Title}" />
+                                                </StackPanel>
+                                            </c:ConsultationReveal>
+                                            <c:ConsultationReveal Delay="240">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Classes="c-label" Text="WHAT IS RECORDED HERE" />
+                                                    <TextBlock Classes="c-body" Text="{Binding Recorded}" />
+                                                </StackPanel>
+                                            </c:ConsultationReveal>
+                                            <c:ConsultationReveal Delay="360" IsVisible="{Binding HasDiscussed}">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Classes="c-label" Text="WHAT HAS BEEN DISCUSSED" />
+                                                    <TextBlock Classes="c-body" Text="{Binding Discussed}" />
+                                                </StackPanel>
+                                            </c:ConsultationReveal>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </Border>
+                            </c:SplitPanel>
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <!-- 4. Your plan -->
+                    <DataTemplate DataType="{x:Type vm:PlanScreen}" x:DataType="vm:PlanScreen">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <Border Classes="gutter">
+                                <StackPanel Classes="c-column" MaxWidth="860" VerticalAlignment="Center" Spacing="14">
+                                    <c:ConsultationReveal>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Classes="c-label" Text="WHAT HAS BEEN DISCUSSED" />
+                                            <TextBlock Classes="c-title" Text="Your plan" />
+                                        </StackPanel>
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="120">
+                                        <TextBlock Classes="c-body" Text="{Binding Intro}" />
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="240" IsVisible="{Binding HasSteps}">
+                                        <StackPanel>
+                                            <TextBlock Classes="c-note" Text="{Binding Earlier}" IsVisible="{Binding HasEarlier}" FontStyle="Italic" Margin="0,0,0,6" />
+                                            <Border Classes="rule" />
+                                            <ItemsControl ItemsSource="{Binding Steps}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:PlanStep">
+                                                        <StackPanel>
+                                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,12">
+                                                                <Border Classes="c-number" Classes.done="{Binding IsDone}" VerticalAlignment="Top" Margin="0,1,16,0">
+                                                                    <Panel>
+                                                                        <TextBlock Text="{Binding Number}" IsVisible="{Binding IsToCome}" FontFamily="{StaticResource Serif}" FontSize="20"
+                                                                                   Foreground="{StaticResource CopperBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                        <c:Glyph Kind="check" IsVisible="{Binding IsDone}" Width="20" Height="20"
+                                                                                 Foreground="{StaticResource SageDeepBrush}" />
+                                                                    </Panel>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Name}" FontSize="19" TextWrapping="Wrap" Foreground="{StaticResource ForestBrush}" />
+                                                                    <TextBlock Classes="c-note" Text="{Binding Detail}" Classes.copper="{Binding IsToCome}" />
+                                                                </StackPanel>
+                                                                <TextBlock Grid.Column="2" Classes="c-amount" Text="{Binding Cost}" VerticalAlignment="Top" Margin="14,4,0,0" />
+                                                            </Grid>
+                                                            <Border Classes="rule" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0" IsVisible="{Binding HasTotal}">
+                                                <TextBlock Classes="c-body" Text="Estimated total for the steps to come" VerticalAlignment="Bottom" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Total}" FontFamily="{StaticResource Serif}" FontSize="32" FontWeight="Medium"
+                                                           Foreground="{StaticResource CopperBrush}" VerticalAlignment="Bottom" Margin="14,0,0,0" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </c:ConsultationReveal>
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <!-- 5. Progress -->
+                    <DataTemplate DataType="{x:Type vm:ProgressScreen}" x:DataType="vm:ProgressScreen">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <Border Classes="gutter">
+                                <StackPanel Classes="c-column" MaxWidth="860" VerticalAlignment="Center" Spacing="16">
+                                    <c:ConsultationReveal>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Classes="c-label" Text="SO FAR" />
+                                            <TextBlock Classes="c-title" Text="Your progress" />
+                                        </StackPanel>
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="140" GrowFrom="0.96">
+                                        <ItemsControl ItemsSource="{Binding Facts}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Rows="1" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ProgressFact">
+                                                    <StackPanel Margin="0,0,14,0">
+                                                        <TextBlock Classes="c-figure" Text="{Binding Figure}" />
+                                                        <TextBlock Classes="c-note" Text="{Binding Label}" Margin="0,-8,0,0" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="260">
+                                        <StackPanel Spacing="10">
+                                            <Border Classes="rule" />
+                                            <TextBlock Classes="c-lead" Text="{Binding Next}" />
+                                            <Border Classes="rule" />
+                                        </StackPanel>
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="380">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Classes="c-body" Text="{Binding Intro}" />
+                                            <ItemsControl ItemsSource="{Binding Completed}" IsVisible="{Binding HasCompleted}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ProgressLine">
+                                                        <Grid ColumnDefinitions="Auto,*" Margin="0,7">
+                                                            <Border Width="26" Height="26" CornerRadius="13" Background="{StaticResource SageLightBrush}"
+                                                                    VerticalAlignment="Top" Margin="0,1,14,0">
+                                                                <c:Glyph Kind="check" Width="15" Height="15" Foreground="{StaticResource SageDeepBrush}" />
+                                                            </Border>
+                                                            <StackPanel Grid.Column="1">
+                                                                <TextBlock Text="{Binding What}" FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource ForestBrush}" />
+                                                                <TextBlock Classes="c-note" Text="{Binding When}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </c:ConsultationReveal>
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <!-- 6. Close -->
+                    <DataTemplate DataType="{x:Type vm:CloseScreen}" x:DataType="vm:CloseScreen">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <Border Classes="gutter">
+                                <StackPanel Classes="c-column" MaxWidth="760" VerticalAlignment="Center" Spacing="16">
+                                    <c:ConsultationReveal GrowFrom="0.9" HorizontalAlignment="Center">
+                                        <Border Width="72" Height="72" CornerRadius="36" Background="{StaticResource WhiteBrush}"
+                                                BorderBrush="{StaticResource CopperLightBrush}" BorderThickness="1">
+                                            <c:Glyph Kind="leaf" Foreground="{StaticResource CopperBrush}" Width="36" Height="36" />
+                                        </Border>
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="140">
+                                        <TextBlock Classes="c-hello" Text="Any questions?" TextAlignment="Center" />
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="260">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Classes="c-body" Text="{Binding Thanks}" TextAlignment="Center" />
+                                            <TextBlock Classes="c-lead" Text="{Binding Practice}" TextAlignment="Center" />
+                                        </StackPanel>
+                                    </c:ConsultationReveal>
+                                    <c:ConsultationReveal Delay="380" HorizontalAlignment="Center">
+                                        <WrapPanel HorizontalAlignment="Center" Margin="0,10,0,0">
+                                            <Button Classes="c-nav" Content="Start again" Margin="5"
+                                                    Command="{Binding $parent[UserControl].((vm:ConsultationViewModel)DataContext).FirstCommand}" />
+                                            <Button Classes="primary c-nav" Content="Finish" Margin="5"
+                                                    Command="{Binding $parent[UserControl].((vm:ConsultationViewModel)DataContext).FinishCommand}" />
+                                        </WrapPanel>
+                                    </c:ConsultationReveal>
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
+                    </DataTemplate>
+                </TransitioningContentControl.DataTemplates>
+            </TransitioningContentControl>
+
+            <!-- Getting about -->
+            <Border Grid.Row="2" Classes="gutter">
+                <StackPanel Margin="0,4,0,10" Spacing="4">
+                    <ItemsControl Classes="narrow" ItemsSource="{Binding Screens}" ItemTemplate="{StaticResource Dot}" HorizontalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <Grid ColumnDefinitions="*,Auto,*">
+                        <Button Classes="c-nav" HorizontalAlignment="Left" Command="{Binding BackCommand}" ToolTip.Tip="Previous screen (Left arrow)">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <c:Glyph Kind="arrow-left" />
+                                <TextBlock Text="Back" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <ItemsControl Grid.Column="1" Classes="roomy" ItemsSource="{Binding Screens}" ItemTemplate="{StaticResource Dot}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <Button Grid.Column="2" Classes="primary c-nav" HorizontalAlignment="Right" Command="{Binding NextCommand}"
+                                ToolTip.Tip="Next screen (Right arrow or Space)">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <TextBlock Text="{Binding NextLabel}" VerticalAlignment="Center" />
+                                <c:Glyph Kind="arrow-right" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock Classes="caption" Text="Illustration for discussion with your dentist · fictional demonstration"
+                               HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Panel>
+</UserControl>

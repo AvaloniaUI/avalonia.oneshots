@@ -1,0 +1,251 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TheatreOps.ViewModels"
+             xmlns:m="using:TheatreOps.Models"
+             x:Class="TheatreOps.Views.ProcedureDrawer"
+             x:DataType="vm:ProcedureDetailViewModel">
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{Binding SpecialityTint}" BorderBrush="{Binding SpecialityBrush}" BorderThickness="6,0,0,0" Padding="18,14,14,14">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="kicker" Text="{Binding Id}" Foreground="{StaticResource Cobalt}" />
+                        <TextBlock Classes="kicker" Text="{Binding SpecialityName}" />
+                    </StackPanel>
+                    <TextBlock Classes="h1" Text="{Binding Name}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small" Text="{Binding PhaseText}" Foreground="{StaticResource Ink}" FontWeight="Bold" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="flat icon" VerticalAlignment="Top"
+                        Command="{Binding CloseCommand}">
+    <Path Classes="cross" />
+</Button>
+            </Grid>
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel Margin="18,14,18,24" Spacing="16">
+                <!-- Timing and progress -->
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="disp" Text="{Binding TimeWindow}" FontSize="26" FontWeight="Light" Foreground="{StaticResource Cobalt}" />
+                        <TextBlock Grid.Column="1" Classes="disp" Text="{Binding TheatreName}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Cobalt}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ProgressBar Classes="thin" Value="{Binding Progress}" />
+                    <TextBlock Classes="small" Text="{Binding SlipText}" Classes.alert="{Binding HasSlip}" FontWeight="Bold" />
+                    <TextBlock Classes="small" Text="{Binding PlannedText}" />
+                    <TextBlock Classes="small" Text="{Binding TurnaroundText}" />
+                </StackPanel>
+
+                <!-- Rescheduling -->
+                <Border Classes="panel" Padding="12" Background="{StaticResource CornflowerLight}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="kicker" Text="RESCHEDULE" />
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+                            <TextBlock Classes="small" Text="Theatre" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding Theatres}" SelectedItem="{Binding SelectedTheatre}" HorizontalAlignment="Stretch" />
+                            <TextBlock Grid.Row="1" Classes="small" Text="Start" VerticalAlignment="Center" />
+                            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Classes="flat" Content="− 15 min" Command="{Binding EarlierCommand}" />
+                                <Button Classes="flat" Content="+ 15 min" Command="{Binding LaterCommand}" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="2" Classes="small" Text="Duration" VerticalAlignment="Center" />
+                            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Classes="flat" Content="Shorter" Command="{Binding ShorterDurationCommand}" />
+                                <Button Classes="flat" Content="Longer" Command="{Binding LongerDurationCommand}" />
+                                <TextBlock Classes="disp" Text="{Binding DurationText}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Cobalt}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Conflicts -->
+                <Border IsVisible="{Binding HasConflicts}" Background="{StaticResource AlertSoft}" BorderBrush="{StaticResource Alert}" BorderThickness="3,0,0,0" Padding="12,10">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="kicker" Text="CONFLICTS" Foreground="{StaticResource Alert}" />
+                        <ItemsControl ItemsSource="{Binding Conflicts}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Classes="small" Text="{Binding}" Foreground="{StaticResource Ink}" Margin="0,1" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Patient (fictional) -->
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="kicker" Text="PATIENT" />
+                        <Border Grid.Column="1" Classes="pill" Background="{StaticResource ApricotSoft}" Padding="6,1">
+                            <TextBlock Text="FICTIONAL" Foreground="{StaticResource ApricotDeep}" FontSize="9.5" />
+                        </Border>
+                    </Grid>
+                    <Border Classes="rule" />
+                    <TextBlock Classes="disp" Text="{Binding PatientLine}" FontSize="17" FontWeight="Medium" Foreground="{StaticResource Ink}" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                        <StackPanel><TextBlock Classes="kicker" Text="RECORD" /><TextBlock Text="{Binding Mrn}" FontSize="12.5" FontWeight="Bold" /></StackPanel>
+                        <StackPanel Grid.Column="1"><TextBlock Classes="kicker" Text="ASSESSMENT" /><TextBlock FontSize="12.5"><Run Text="{Binding Asa}" /><Run Text=" · " /><Run Text="{Binding Bmi}" /></TextBlock></StackPanel>
+                        <StackPanel Grid.Row="1"><TextBlock Classes="kicker" Text="WARD" /><TextBlock Text="{Binding Ward}" FontSize="12.5" /></StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1"><TextBlock Classes="kicker" Text="ADMISSION" /><TextBlock Text="{Binding Admission}" FontSize="12.5" /></StackPanel>
+                        <StackPanel Grid.Row="2"><TextBlock Classes="kicker" Text="PRIORITY" /><TextBlock Text="{Binding Priority}" FontSize="12.5" /></StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="1"><TextBlock Classes="kicker" Text="ANAESTHETIC" /><TextBlock Text="{Binding Anaesthetic}" FontSize="12.5" /></StackPanel>
+                        <StackPanel Grid.Row="3"><TextBlock Classes="kicker" Text="SIDE" /><TextBlock Text="{Binding Side}" FontSize="12.5" /></StackPanel>
+                        <StackPanel Grid.Row="3" Grid.Column="1"><TextBlock Classes="kicker" Text="ALLERGIES" /><TextBlock Text="{Binding Allergies}" FontSize="12.5" TextWrapping="Wrap" /></StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Vertical preparation progression -->
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="kicker" Text="PREPARATION PROGRESSION" />
+                    <Border Classes="rule" />
+                    <ItemsControl ItemsSource="{Binding Stages}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StageViewModel">
+                                <Grid ColumnDefinitions="30,*" MinHeight="46">
+                                    <Panel>
+                                        <Grid RowDefinitions="*,*" HorizontalAlignment="Center" Width="2">
+                                            <Border Classes="line" IsVisible="{Binding !IsFirst}" Classes.done="{Binding IsDone}" Classes.active="{Binding IsActive}" />
+                                            <Border Grid.Row="1" Classes="line" IsVisible="{Binding !IsLast}" Classes.done="{Binding IsDone}" />
+                                        </Grid>
+                                        <Ellipse Classes="node" Classes.done="{Binding IsDone}" Classes.active="{Binding IsActive}" Width="16" Height="16" />
+                                        <Ellipse Width="6" Height="6" Fill="White" IsVisible="{Binding IsDone}" />
+                                    </Panel>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,4,0,4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Label}" FontWeight="Bold" FontSize="13" Classes.pending="{Binding IsPending}" />
+                                            <TextBlock Grid.Column="1" Classes="kicker" Text="{Binding StateText}" Classes.now="{Binding IsActive}" />
+                                        </Grid>
+                                        <TextBlock Classes="small" Text="{Binding Detail}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Personnel -->
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="kicker" Text="PERSONNEL" />
+                    <Border Classes="rule" />
+                    <ItemsControl ItemsSource="{Binding Personnel}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PersonViewModel">
+                                <Button Classes="row" Command="{Binding $parent[ItemsControl].((vm:ProcedureDetailViewModel)DataContext).OpenPersonCommand}" CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="40,*,Auto" Margin="0,5">
+                                        <Border Width="32" Height="32" CornerRadius="16" BorderBrush="{StaticResource Cobalt}" BorderThickness="1.5" HorizontalAlignment="Left">
+                                            <TextBlock Classes="disp" Text="{Binding Initials}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Cobalt}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="12.5" />
+                                            <TextBlock Classes="small"><Run Text="{Binding Duty}" /><Run Text=" · " /><Run Text="{Binding Grade}" /></TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="Timeline →" FontSize="11" FontWeight="Bold" Foreground="{StaticResource ApricotDeep}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Equipment -->
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="kicker" Text="EQUIPMENT RESERVED" />
+                    <Border Classes="rule" />
+                    <ItemsControl ItemsSource="{Binding Reservations}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EquipmentReservationViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                    <Button Classes="row" Command="{Binding $parent[ItemsControl].((vm:ProcedureDetailViewModel)DataContext).OpenEquipmentCommand}" CommandParameter="{Binding}">
+                                        <StackPanel Margin="0,2">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{Binding Id}" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource Cobalt}" />
+                                                <Border Classes="pill" Background="{StaticResource Alert}" Padding="5,0" IsVisible="{Binding IsConflict}">
+                                                    <TextBlock Text="CONFLICT" Foreground="White" FontSize="9" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Classes="small"><Run Text="{Binding Kind}" /><Run Text=" · " /><Run Text="{Binding Model}" /><Run Text=" · " /><Run Text="{Binding State}" /></TextBlock>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="1" Classes="flat" Content="Release" VerticalAlignment="Center"
+                                            Command="{Binding $parent[ItemsControl].((vm:ProcedureDetailViewModel)DataContext).ReleaseEquipmentCommand}" CommandParameter="{Binding}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <ComboBox ItemsSource="{Binding AssignableEquipment}" SelectedItem="{Binding EquipmentToAssign}" PlaceholderText="Assign another device…" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:EquipmentItem">
+                                    <TextBlock><Run Text="{Binding Id}" FontWeight="Bold" /><Run Text=" · " /><Run Text="{Binding KindLabel}" /></TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="1" Classes="solid" Content="Assign" Command="{Binding AssignEquipmentCommand}" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- Milestone log -->
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="kicker" Text="MILESTONE LOG" />
+                    <Border Classes="rule" />
+                    <ItemsControl ItemsSource="{Binding Milestones}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MilestoneViewModel">
+                                <Grid ColumnDefinitions="52,*" Margin="0,3" Classes.waiting="{Binding !IsDone}">
+                                    <TextBlock Classes="disp" Text="{Binding Time}" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Cobalt}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock Classes="small" Text="{Binding By}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <TextBlock Classes="small" Text="Fictional administrative record for simulation only. Not clinical advice." Foreground="{StaticResource ApricotDeep}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+
+    <UserControl.Styles>
+        <Style Selector="Ellipse.node">
+            <Setter Property="Fill" Value="{StaticResource Paper}" />
+            <Setter Property="Stroke" Value="{StaticResource CornflowerDeep}" />
+            <Setter Property="StrokeThickness" Value="2" />
+        </Style>
+        <Style Selector="Ellipse.node.done">
+            <Setter Property="Fill" Value="{StaticResource Cobalt}" />
+            <Setter Property="Stroke" Value="{StaticResource Cobalt}" />
+        </Style>
+        <Style Selector="Ellipse.node.active">
+            <Setter Property="Fill" Value="{StaticResource Apricot}" />
+            <Setter Property="Stroke" Value="{StaticResource ApricotDeep}" />
+            <Style.Animations>
+                <Animation Duration="0:0:1.4" IterationCount="Infinite" PlaybackDirection="Alternate">
+                    <KeyFrame Cue="0%"><Setter Property="StrokeThickness" Value="2" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="StrokeThickness" Value="5" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Border.line">
+            <Setter Property="Background" Value="{StaticResource Rule}" />
+        </Style>
+        <Style Selector="Border.line.done">
+            <Setter Property="Background" Value="{StaticResource Cobalt}" />
+        </Style>
+        <Style Selector="Border.line.active">
+            <Setter Property="Background" Value="{StaticResource Cobalt}" />
+        </Style>
+        <Style Selector="TextBlock.pending">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <Style Selector="TextBlock.now">
+            <Setter Property="Foreground" Value="{StaticResource ApricotDeep}" />
+        </Style>
+        <Style Selector="Grid.waiting">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

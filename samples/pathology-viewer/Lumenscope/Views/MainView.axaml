@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Lumenscope.ViewModels"
+             xmlns:v="using:Lumenscope.Views"
+             xmlns:c="using:Lumenscope.Controls"
+             mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
+             x:Class="Lumenscope.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{StaticResource ParchmentBrush}">
+    <UserControl.Styles>
+        <Style Selector="Border#Header">
+            <Setter Property="Padding" Value="10,0" />
+        </Style>
+        <Style Selector="Border#Header[(c|Breakpoints.Mid)=True]">
+            <Setter Property="Padding" Value="20,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Name="Shell" RowDefinitions="Auto,*"
+          Container.Name="shell" Container.Sizing="Width"
+          c:Breakpoints.Wide="{Binding #Probe.(c:Breakpoints.ProbeWide)}"
+          c:Breakpoints.Mid="{Binding #Probe.(c:Breakpoints.ProbeMid)}">
+
+        <!-- Masthead -->
+        <Border Name="Header" Grid.Row="0" IsVisible="{Binding ShowChrome}" Background="{StaticResource PaperBrush}"
+                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0" Classes="ghost" Padding="4,6" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:AppPage.Collection}"
+                        ToolTip.Tip="Slide collection">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                        <Border Width="32" Height="32" CornerRadius="16" Background="{StaticResource RoseGoldBrush}">
+                            <c:Glyph Kind="microscope" Width="19" Height="19" Foreground="White" StrokeThickness="1.7" />
+                        </Border>
+                        <StackPanel c:Breakpoints.Show="mid" VerticalAlignment="Center">
+                            <TextBlock Text="Lumenscope" FontFamily="{StaticResource SerifFont}" FontSize="21" FontWeight="SemiBold" />
+                            <TextBlock c:Breakpoints.Show="mid" Text="A bench journal for virtual slides" FontFamily="{StaticResource SerifFont}" FontStyle="Italic"
+                                       FontSize="11.5" Foreground="{StaticResource PlumSoftBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2" Margin="6,0">
+                    <Button Classes="nav" Classes.active="{Binding IsCollection}" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:AppPage.Collection}" ToolTip.Tip="Collection">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <c:Glyph Kind="collection" />
+                            <TextBlock c:Breakpoints.Show="wide" Text="Collection" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Classes.active="{Binding IsMicroscope}" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:AppPage.Microscope}" ToolTip.Tip="Microscope">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <c:Glyph Kind="microscope" />
+                            <TextBlock c:Breakpoints.Show="wide" Text="Microscope" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Classes.active="{Binding IsCompare}" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:AppPage.Compare}" ToolTip.Tip="Compare">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <c:Glyph Kind="compare" />
+                            <TextBlock c:Breakpoints.Show="wide" Text="Compare" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Classes.active="{Binding IsReport}" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:AppPage.Report}" ToolTip.Tip="Report">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <c:Glyph Kind="report" />
+                            <TextBlock c:Breakpoints.Show="wide" Text="Report" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Border c:Breakpoints.Show="wide" Classes="pill" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <TextBlock Text="Illustrative simulation · not for clinical use" FontSize="11" FontWeight="Medium" Foreground="{StaticResource RoseDeepBrush}" />
+                    </Border>
+                    <Button Classes="ghost icon" Command="{Binding StartTourCommand}" ToolTip.Tip="Guided tour">
+                        <c:Glyph Kind="tour" />
+                    </Button>
+                    <Button Classes="ghost icon" Command="{Binding ToggleImmersiveCommand}" ToolTip.Tip="Full-screen mode">
+                        <c:Glyph Kind="fullscreen" />
+                    </Button>
+                    <Button Classes="ghost icon" Command="{Binding ToggleAboutCommand}" ToolTip.Tip="About this simulation">
+                        <c:Glyph Kind="info" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Pages -->
+        <Panel Grid.Row="1">
+            <v:CollectionPage IsVisible="{Binding IsCollection}" />
+            <v:MicroscopePage IsVisible="{Binding IsMicroscope}" />
+            <v:ComparePage IsVisible="{Binding IsCompare}" />
+            <v:ReportPage IsVisible="{Binding IsReport}" />
+        </Panel>
+
+        <!-- About sheet -->
+        <Border Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding ShowAbout}" Background="#803B1F3A" PointerPressed="OnScrimPressed">
+            <Border Classes="sheet" MaxWidth="560" Margin="16" Padding="26,22" VerticalAlignment="Center" BoxShadow="{StaticResource SheetShadow}"
+                    PointerPressed="OnSheetPressed">
+                <ScrollViewer>
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="eyebrow" Text="ABOUT THIS INSTRUMENT" />
+                        <TextBlock Classes="h1" Text="Every cell here is invented." TextWrapping="Wrap" />
+                        <TextBlock Classes="serifbody" Text="Lumenscope is an illustrative, non-clinical simulation. The seven specimens are procedural tissue models generated on your device from a handful of numbers. Nothing comes from a patient, nothing is uploaded, and no measurement or analysis here classifies or diagnoses anything." />
+                        <TextBlock Classes="serifbody" Text="Stains are computed with a Beer–Lambert model from simulated stain densities. The IHC-inspired stain marks invented targets." />
+                        <Border Classes="rule" Margin="0,4" />
+                        <TextBlock Classes="h3" Text="At the stage" />
+                        <TextBlock Classes="body muted" Text="Scroll or pinch to zoom around the pointer · drag to pan and let go to glide · Alt or Shift + scroll (or a two-finger twist) to rotate · arrow keys pan, + and − zoom, R rotates · Space + drag pans with any tool · Delete removes the selected annotation." />
+                        <Button Classes="accent" HorizontalAlignment="Right" Content="Back to the bench" Command="{Binding ToggleAboutCommand}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Border>
+
+        <!-- Breakpoint probe: the only element the container queries style (see Controls/Breakpoints.cs). -->
+        <Border Name="Probe" Grid.Row="0" Width="0" Height="0" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Border.Styles>
+                <ContainerQuery Name="shell" Query="min-width:720">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="(c:Breakpoints.ProbeMid)" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="shell" Query="min-width:1100">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="(c:Breakpoints.ProbeWide)" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+    </Grid>
+</UserControl>

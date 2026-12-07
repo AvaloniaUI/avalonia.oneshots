@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:c="using:Quartermaster.Controls"
+             xmlns:d="using:Quartermaster.Drawing"
+             x:Class="Quartermaster.Views.WarehouseView"
+             x:DataType="vm:WarehouseVm">
+
+    <UserControl.Styles>
+        <Style Selector="c|WarehouseIso.depot">
+            <Setter Property="Height" Value="300" />
+        </Style>
+        <Style Selector="c|WarehouseIso.depot[(c|Responsive.Mid)=True]">
+            <Setter Property="Height" Value="400" />
+        </Style>
+        <Style Selector="c|WarehouseIso.depot[(c|Responsive.Wide)=True]">
+            <Setter Property="Height" Value="440" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Classes="page">
+        <Grid RowDefinitions="Auto,*">
+            <WrapPanel Margin="0,0,0,2">
+                <StackPanel Margin="0,0,16,6" VerticalAlignment="Center">
+                    <c:StencilText Text="WAREHOUSING" Size="21" />
+                    <TextBlock Classes="lbl" Text="CENTRAL DEPOT 04 · STORES HALL B · ISOMETRIC FLOOR PLAN" />
+                </StackPanel>
+                <WrapPanel Margin="0,0,12,6" VerticalAlignment="Center">
+                    <TextBlock Classes="lbl" Text="OVERLAY" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Button Content="OCCUPANCY" Classes.on="{Binding IsOccupancy}" Command="{Binding OverlayCommand}" CommandParameter="0" />
+                    <Button Content="INVENTORY CATEGORY" Classes.on="{Binding IsCategory}" Command="{Binding OverlayCommand}" CommandParameter="1" Margin="-1,0,0,0" />
+                    <Button Content="STORAGE CONDITIONS" Classes.on="{Binding IsConditions}" Command="{Binding OverlayCommand}" CommandParameter="2" Margin="-1,0,0,0" />
+                </WrapPanel>
+            </WrapPanel>
+
+            <c:SplitPanel Grid.Row="1" Classes="split" SideWidth="410">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="6">
+                        <Border Classes="plate" Background="{x:Static d:Ink.PaperTexture}">
+                            <c:WarehouseIso Classes="depot" Locations="{Binding Locations}" Overlay="{Binding OverlayIx}" Selected="{Binding SelectedLocation}"
+                                            Marked="{Binding Marked}" Revision="{Binding Revision}" />
+                        </Border>
+
+                        <StackPanel IsVisible="{Binding HasLocation}" Spacing="6">
+                            <Border Classes="band">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding LocTitle}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding LocZone}" FontFamily="{StaticResource MonoFont}" FontSize="10" FontWeight="Normal" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <StackPanel Margin="2,0">
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="112,*">
+                                        <TextBlock Classes="lbl" Text="DESIGNATED FOR" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding LocHolds}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="112,*">
+                                        <TextBlock Classes="lbl" Text="CAPACITY" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Classes="mono" Text="{Binding LocCapacity}" TextWrapping="Wrap" />
+                                            <c:Meter Value="{Binding LocOccupancy}" Margin="0,3,0,1" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="112,*">
+                                        <TextBlock Classes="lbl" Text="CONDITIONS" VerticalAlignment="Center" />
+                                        <Grid Grid.Column="1" ColumnDefinitions="Auto,*">
+                                            <Rectangle Width="9" Height="9" Margin="0,0,6,0" Fill="{StaticResource OrangeBrush}" VerticalAlignment="Center" IsVisible="{Binding ClimateWatch}" />
+                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding LocClimate}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3" IsVisible="{Binding LocNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <Grid ColumnDefinitions="112,*,Auto">
+                                        <TextBlock Classes="lbl" Text="PRESENT USE" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding LocNote}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" Classes="small" Content="OPEN DOSSIER" Command="{Binding OpenOccupantCommand}" IsVisible="{Binding HasOccupant}" Margin="6,0,0,0" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <c:SplitPanel Classes="split" SideWidth="330">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="CONTENTS · SELECT A LINE FOR THE PART RECORD" Margin="0,2,0,2" TextWrapping="Wrap" />
+                                    <TextBlock Classes="lbl" Text="NOTHING STOWED AT THIS LOCATION" Margin="2,2" IsVisible="{Binding NoContents}" />
+                                    <ItemsControl ItemsSource="{Binding Contents}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:Line4">
+                                                <Button Classes="bare"
+                                                        Command="{Binding $parent[ItemsControl].((vm:WarehouseVm)DataContext).ShowPartCommand}" CommandParameter="{Binding}">
+                                                    <Border Classes="rule" Padding="0,3">
+                                                        <Grid ColumnDefinitions="4,Auto,*,Auto">
+                                                            <Rectangle Fill="{Binding Brush}" Margin="0,1" />
+                                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding A}" Width="86" Margin="7,0,6,0" FontSize="10.5" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding B}" FontWeight="Medium" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                            <StackPanel Grid.Column="3" Margin="6,0,2,0">
+                                                                <TextBlock Classes="mono" Text="{Binding C}" TextAlignment="Right" FontSize="10.5" />
+                                                                <TextBlock Classes="lbl" Text="{Binding D}" TextAlignment="Right" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="MOVEMENT HISTORY" Margin="0,2,0,2" />
+                                    <TextBlock Classes="lbl" Text="NO STOCK MOVEMENTS RECORDED" Margin="2,2" IsVisible="{Binding NoMoves}" />
+                                    <ItemsControl ItemsSource="{Binding LocMoves}" ItemTemplate="{StaticResource Line4Row}" />
+                                </StackPanel>
+                            </c:SplitPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="band">
+                        <TextBlock Text="SPARE PARTS CATALOGUE" />
+                    </Border>
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,6,0,0">
+                        <TextBox Text="{Binding PartSearch}" PlaceholderText="PART NO, NAME, SUPPLIER, RACK" Width="212" Margin="0,0,6,6" />
+                        <ComboBox ItemsSource="{Binding KindOptions}" SelectedIndex="{Binding KindIx}" Width="150" Margin="0,0,6,6" />
+                        <CheckBox Content="AT OR BELOW REORDER" IsChecked="{Binding LowOnly}" Margin="0,0,6,6" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Classes="lbl" Text="{Binding PartSummary}" Margin="0,0,0,4" TextWrapping="Wrap" />
+
+                    <Border DockPanel.Dock="Bottom" Classes="plate" Background="{StaticResource PaperBrush}" Padding="8" Margin="0,6,0,0" IsVisible="{Binding HasPart}">
+                        <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Classes="plate" Background="{StaticResource WhiteBrush}" Width="92" Height="70" VerticalAlignment="Top">
+                                    <c:PartIllustration Kind="{Binding PartKind}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="{Binding PartTitle}" FontWeight="SemiBold" FontSize="14.5" TextWrapping="Wrap" />
+                                    <TextBlock Classes="lbl" Text="{Binding PartDetail}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="lbl" Text="{Binding PartStock}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="lbl" Text="{Binding PartFits}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                            <WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,8,4">
+                                    <Button Classes="small" Content="-5" Command="{Binding QtyCommand}" CommandParameter="-5" MinHeight="28" />
+                                    <Border BorderBrush="{StaticResource OliveBrush}" BorderThickness="0,1" Background="{StaticResource WhiteBrush}" MinWidth="52">
+                                        <TextBlock Text="{Binding RaiseQty}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Button Classes="small" Content="+5" Command="{Binding QtyCommand}" CommandParameter="5" MinHeight="28" />
+                                </StackPanel>
+                                <Button Classes="accent" Content="RAISE PURCHASE REQUEST" Command="{Binding RaiseRequestCommand}" Margin="0,0,6,4" />
+                                <Button Content="LOCATE IN STORE" Command="{Binding LocateCommand}" Margin="0,0,6,4" />
+                            </WrapPanel>
+                            <TextBlock Classes="h2" Text="REPLENISHMENT RECORDS" />
+                            <TextBlock Classes="lbl" Text="NO REPLENISHMENT ON RECORD" IsVisible="{Binding NoReplen}" />
+                            <ScrollViewer MaxHeight="132" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding Replen}" ItemTemplate="{StaticResource Line4Row}" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="plate" Background="{StaticResource PaperBrush}" c:Responsive.NarrowHeight="380" MinHeight="120">
+                        <ListBox ItemsSource="{Binding PartRows}" SelectedItem="{Binding SelectedPart}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PartRow">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="5,3">
+                                        <c:PartIllustration Kind="{Binding Kind}" Width="40" Height="30" />
+                                        <StackPanel Grid.Column="1" Margin="7,0,0,0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Classes="lbl" Text="{Binding PartNo}" />
+                                                <TextBlock Classes="lbl" Text="{Binding Location}" />
+                                            </StackPanel>
+                                            <TextBlock Classes="lbl" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center">
+                                            <Border Background="{Binding StockBrush}" Padding="6,1" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding StockText}" Foreground="{StaticResource WhiteBrush}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="12" />
+                                            </Border>
+                                            <TextBlock Classes="lbl" Text="{Binding ReorderText}" TextAlignment="Right" FontSize="9" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </DockPanel>
+            </c:SplitPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

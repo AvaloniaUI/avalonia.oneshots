@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lumenscope.ViewModels"
+             xmlns:c="using:Lumenscope.Controls"
+             x:Class="Lumenscope.Views.ComparePage"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="ComboBox.stain">
+            <Setter Property="Background" Value="{StaticResource PaperGlassBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="ItemTemplate">
+                <DataTemplate x:DataType="vm:StainOption">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <StackPanel Orientation="Horizontal" Spacing="-4" VerticalAlignment="Center">
+                            <Ellipse Width="11" Height="11" Fill="{Binding SwatchA}" />
+                            <Ellipse Width="11" Height="11" Fill="{Binding SwatchB}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.objective">
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+        </Style>
+        <Style Selector="CheckBox.sync">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+            <WrapPanel ItemSpacing="14" LineSpacing="6" VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Classes="eyebrow" Text="COMPARE STAINS" />
+                    <TextBlock Classes="h3" Text="{Binding Compare.Specimen.Name}" />
+                </StackPanel>
+                <Border Classes="float" Padding="3" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Classes="objective" Classes.active="{Binding Compare.IsSplit}" Command="{Binding Compare.SetModeCommand}" CommandParameter="Split" ToolTip.Tip="One field, two stains, a draggable divider">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><c:Glyph Kind="split" Width="14" Height="14" /><TextBlock Text="Split" VerticalAlignment="Center" /></StackPanel>
+                        </Button>
+                        <Button Classes="objective" Classes.active="{Binding Compare.IsTwo}" Command="{Binding Compare.SetModeCommand}" CommandParameter="Two" ToolTip.Tip="Two viewports">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><c:Glyph Kind="compare" Width="14" Height="14" /><TextBlock Text="Two" VerticalAlignment="Center" /></StackPanel>
+                        </Button>
+                        <Button Classes="objective" Classes.active="{Binding Compare.IsFour}" Command="{Binding Compare.SetModeCommand}" CommandParameter="Four" ToolTip.Tip="Four viewports">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><c:Glyph Kind="grid4" Width="14" Height="14" /><TextBlock Text="Four" VerticalAlignment="Center" /></StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" IsVisible="{Binding !Compare.IsSplit}">
+                    <c:Glyph Kind="link" Width="15" Height="15" VerticalAlignment="Center" />
+                    <CheckBox Classes="sync" Content="Magnification" IsChecked="{Binding Compare.SyncMagnification}" />
+                    <CheckBox Classes="sync" Content="Pan" IsChecked="{Binding Compare.SyncPan}" />
+                    <CheckBox Classes="sync" Content="Rotation" IsChecked="{Binding Compare.SyncRotation}" />
+                </StackPanel>
+                <Button Classes="line" Command="{Binding Compare.AlignCommand}" VerticalAlignment="Center" IsVisible="{Binding !Compare.IsSplit}"
+                        ToolTip.Tip="Line every viewport up with A">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Glyph Kind="compass" Width="14" Height="14" /><TextBlock Text="Align to A" VerticalAlignment="Center" /></StackPanel>
+                </Button>
+                <TextBlock Classes="body muted small" VerticalAlignment="Center" IsVisible="{Binding Compare.IsSplit}" TextWrapping="Wrap"
+                           Text="Drag the rose-gold divider to wipe between the two stains." />
+            </WrapPanel>
+        </Border>
+
+        <!-- Viewports -->
+        <UniformGrid Name="Panes" Grid.Row="1" Background="{StaticResource HairlineBrush}">
+            <Panel Name="PaneA">
+                <c:MicroscopeView Viewport="{Binding Compare.A.Viewport}" Caption="{Binding Compare.A.Caption}"
+                                  SplitProfile="{Binding Compare.SplitProfile}" SplitFraction="{Binding Compare.SplitFraction, Mode=TwoWay}" />
+                <ComboBox Classes="stain" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                          ItemsSource="{Binding Compare.A.StainOptions}" SelectedItem="{Binding Compare.A.SelectedStain}" />
+            </Panel>
+            <Panel Name="PaneB">
+                <c:MicroscopeView Viewport="{Binding Compare.B.Viewport}" Caption="{Binding Compare.B.Caption}" />
+                <ComboBox Classes="stain" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                          ItemsSource="{Binding Compare.B.StainOptions}" SelectedItem="{Binding Compare.B.SelectedStain}" />
+            </Panel>
+            <Panel Name="PaneC">
+                <c:MicroscopeView Viewport="{Binding Compare.C.Viewport}" Caption="{Binding Compare.C.Caption}" />
+                <ComboBox Classes="stain" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                          ItemsSource="{Binding Compare.C.StainOptions}" SelectedItem="{Binding Compare.C.SelectedStain}" />
+            </Panel>
+            <Panel Name="PaneD">
+                <c:MicroscopeView Viewport="{Binding Compare.D.Viewport}" Caption="{Binding Compare.D.Caption}" />
+                <ComboBox Classes="stain" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                          ItemsSource="{Binding Compare.D.StainOptions}" SelectedItem="{Binding Compare.D.SelectedStain}" />
+            </Panel>
+        </UniformGrid>
+        <Border Name="SplitRightPicker" Grid.Row="1" Classes="pill" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8,46,8,0" Padding="8,4"
+                IsVisible="{Binding Compare.IsSplit}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="Right of divider" FontSize="11.5" VerticalAlignment="Center" Foreground="{StaticResource RoseDeepBrush}" />
+                <ComboBox Classes="stain" ItemsSource="{Binding Compare.B.StainOptions}" SelectedItem="{Binding Compare.B.SelectedStain}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

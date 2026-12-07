@@ -1,0 +1,341 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:c="using:Quartermaster.Controls"
+             x:Class="Quartermaster.App"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <FontFamily x:Key="CondFont">avares://Quartermaster/Assets/Fonts#Barlow Condensed</FontFamily>
+            <FontFamily x:Key="MonoFont">avares://Quartermaster/Assets/Fonts#IBM Plex Mono</FontFamily>
+
+            <SolidColorBrush x:Key="SandBrush" Color="#E2D6B4" />
+            <SolidColorBrush x:Key="SandDarkBrush" Color="#C9BA90" />
+            <SolidColorBrush x:Key="PaperBrush" Color="#EEE6CD" />
+            <SolidColorBrush x:Key="PaperDeepBrush" Color="#D5C7A0" />
+            <SolidColorBrush x:Key="OliveBrush" Color="#4B5330" />
+            <SolidColorBrush x:Key="OliveDarkBrush" Color="#33391F" />
+            <SolidColorBrush x:Key="OliveLightBrush" Color="#7B8457" />
+            <SolidColorBrush x:Key="OlivePaleBrush" Color="#B7BB93" />
+            <SolidColorBrush x:Key="CharcoalBrush" Color="#23251F" />
+            <SolidColorBrush x:Key="MutedBrush" Color="#5F6152" />
+            <SolidColorBrush x:Key="FaintBrush" Color="#8E8C6E" />
+            <SolidColorBrush x:Key="OrangeBrush" Color="#C2551B" />
+            <SolidColorBrush x:Key="OrangeDarkBrush" Color="#98400F" />
+            <SolidColorBrush x:Key="WhiteBrush" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="RuleBrush" Color="#504B5330" />
+
+            <!-- Fluent theme tokens: square corners, olive accent, paper surfaces -->
+            <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+            <Color x:Key="SystemAccentColor">#4B5330</Color>
+            <Color x:Key="SystemAccentColorDark1">#3F4628</Color>
+            <Color x:Key="SystemAccentColorDark2">#33391F</Color>
+            <Color x:Key="SystemAccentColorDark3">#262B17</Color>
+            <Color x:Key="SystemAccentColorLight1">#66703F</Color>
+            <Color x:Key="SystemAccentColorLight2">#7B8457</Color>
+            <Color x:Key="SystemAccentColorLight3">#B7BB93</Color>
+            <SolidColorBrush x:Key="TextControlBackground" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FBF8EC" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#4B5330" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#33391F" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#C2551B" />
+            <SolidColorBrush x:Key="TextControlForeground" Color="#23251F" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#23251F" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#23251F" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#8E8C6E" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#8E8C6E" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#8E8C6E" />
+            <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+            <x:Double x:Key="TextControlThemeMinHeight">28</x:Double>
+            <Thickness x:Key="TextControlThemePadding">7,4,7,4</Thickness>
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#EEE6CD" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#D5C7A0" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#4B5330" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#33391F" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#33391F" />
+            <SolidColorBrush x:Key="ComboBoxForeground" Color="#23251F" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#4B5330" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#B7BB93" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#B7BB93" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#D5C7A0" />
+            <Thickness x:Key="ComboBoxBorderThemeThickness">1</Thickness>
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#4B5330" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#EEE6CD" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#33391F" />
+            <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#D5C7A0" />
+            <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#C9BA90" />
+            <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#B7BB93" />
+            <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#4B5330" />
+            <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#4B5330" />
+            <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#4B5330" />
+            <SolidColorBrush x:Key="ExpanderContentBackground" Color="#EEE6CD" />
+            <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#4B5330" />
+            <x:Double x:Key="ExpanderMinHeight">30</x:Double>
+            <Thickness x:Key="ExpanderHeaderPadding">10,0,0,0</Thickness>
+            <Thickness x:Key="ExpanderContentPadding">10,8</Thickness>
+
+            <SolidColorBrush x:Key="TreeDataGridLineBrush" Color="#404B5330" />
+            <SolidColorBrush x:Key="TreeDataGridColumnHeaderBackground" Color="#4B5330" />
+            <SolidColorBrush x:Key="TreeDataGridColumnHeaderBackgroundPointerOver" Color="#4B5330" />
+            <SolidColorBrush x:Key="TreeDataGridColumnHeaderBackgroundPressed" Color="#33391F" />
+            <SolidColorBrush x:Key="TreeDataGridColumnHeaderForeground" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="TreeDataGridColumnHeaderForegroundPointerOver" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="TreeDataGridColumnHeaderForegroundPressed" Color="#F6F1DF" />
+            <SolidColorBrush x:Key="TreeDataGridRowBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="TreeDataGridRowBackgroundPointerOver" Color="#30C2551B" />
+            <SolidColorBrush x:Key="TreeDataGridRowBackgroundSelected" Color="#B7BB93" />
+            <SolidColorBrush x:Key="TreeDataGridRowBackgroundSelectedPointerOver" Color="#B7BB93" />
+            <SolidColorBrush x:Key="TreeDataGridRowForegroundSelected" Color="#23251F" />
+            <x:Double x:Key="TreeDataGridRowMinHeight">24</x:Double>
+
+            <!-- a dated record line: colour tick, date or reference, then two or three lines of detail -->
+            <DataTemplate x:Key="Line4Row" x:DataType="vm:Line4">
+                <Border Classes="rule" Padding="0,4">
+                    <Grid ColumnDefinitions="4,Auto,*">
+                        <Rectangle Fill="{Binding Brush}" Margin="0,1" />
+                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding A}" Width="78" Margin="7,1,6,0" FontSize="10.5" TextWrapping="Wrap" />
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{Binding B}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding C}" FontSize="13" TextWrapping="Wrap" IsVisible="{Binding C, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Classes="lbl" Text="{Binding D}" TextWrapping="Wrap" IsVisible="{Binding D, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+            <DataTemplate x:Key="KVRow" x:DataType="vm:KV">
+                <Border Classes="rule" Padding="0,3">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="lbl" Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding Value}" Margin="10,0,0,0" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="230" />
+                    </Grid>
+                </Border>
+            </DataTemplate>
+
+            <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource WhiteBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource OliveBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="10,3" />
+                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Name="frame"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource PaperDeepBrush}" />
+                </Style>
+                <!-- tactile feedback: the plate sinks a pixel and darkens while pressed -->
+                <Style Selector="^:pressed /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource OlivePaleBrush}" />
+                    <Setter Property="RenderTransform" Value="translate(0px, 1px)" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.42" />
+                </Style>
+                <Style Selector="^.primary">
+                    <Setter Property="Background" Value="{StaticResource OliveBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+                </Style>
+                <Style Selector="^.primary:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource OliveDarkBrush}" />
+                </Style>
+                <Style Selector="^.accent">
+                    <Setter Property="Background" Value="{StaticResource OrangeBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource OrangeDarkBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+                </Style>
+                <Style Selector="^.accent:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource OrangeDarkBrush}" />
+                </Style>
+                <Style Selector="^.on">
+                    <Setter Property="Background" Value="{StaticResource OliveBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+                </Style>
+                <Style Selector="^.on:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource OliveDarkBrush}" />
+                </Style>
+                <Style Selector="^.nav">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderThickness" Value="0,0,1,0" />
+                    <Setter Property="BorderBrush" Value="#557B8457" />
+                    <Setter Property="Foreground" Value="{StaticResource OlivePaleBrush}" />
+                    <Setter Property="Padding" Value="12,0" />
+                    <Setter Property="MinHeight" Value="36" />
+                    <Setter Property="FontSize" Value="15" />
+                </Style>
+                <Style Selector="^.nav:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="#33391F" />
+                </Style>
+                <Style Selector="^.nav.on">
+                    <Setter Property="Background" Value="{StaticResource SandBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+                </Style>
+                <Style Selector="^.nav.on:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource SandBrush}" />
+                </Style>
+                <Style Selector="^.bare">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    <Setter Property="FontWeight" Value="Normal" />
+                </Style>
+                <Style Selector="^.bare:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="#26C2551B" />
+                </Style>
+                <Style Selector="^.bare.on">
+                    <Setter Property="Background" Value="{StaticResource OlivePaleBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+                </Style>
+                <Style Selector="^.bare.on:pointerover /template/ Border#frame">
+                    <Setter Property="Background" Value="{StaticResource OlivePaleBrush}" />
+                </Style>
+                <Style Selector="^.small">
+                    <Setter Property="MinHeight" Value="22" />
+                    <Setter Property="Padding" Value="7,1" />
+                    <Setter Property="FontSize" Value="12.5" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml" />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+
+        <Style Selector="TreeDataGridColumnHeader">
+            <Setter Property="Foreground" Value="{StaticResource PaperBrush}" />
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <!-- scroll bars overlay their content, so a pane keeps a gutter for them -->
+        <Style Selector="c|SplitPanel > ScrollViewer">
+            <Setter Property="Padding" Value="0,0,10,0" />
+        </Style>
+        <Style Selector="TextBlock.h">
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="{StaticResource OliveDarkBrush}" />
+        </Style>
+        <Style Selector="TextBlock.lbl">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+        <Style Selector="TextBlock.val">
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="8,2,0,2" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="26" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="6,0,0,0" />
+        </Style>
+        <Style Selector="Expander">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+        </Style>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource OlivePaleBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#30C2551B" />
+        </Style>
+        <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource OlivePaleBrush}" />
+        </Style>
+        <Style Selector="Border.plate">
+            <Setter Property="BorderBrush" Value="{StaticResource OliveBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.rule">
+            <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="Border.band">
+            <Setter Property="Background" Value="{StaticResource OliveBrush}" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+        <Style Selector="Border.band TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+            <Setter Property="FontFamily" Value="{StaticResource CondFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14.5" />
+        </Style>
+        <Style Selector="GridSplitter">
+            <Setter Property="Background" Value="{StaticResource OliveBrush}" />
+        </Style>
+    </Application.Styles>
+</Application>

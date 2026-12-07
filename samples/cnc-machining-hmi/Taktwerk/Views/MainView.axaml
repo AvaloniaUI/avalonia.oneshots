@@ -1,0 +1,1384 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Taktwerk.ViewModels"
+             xmlns:c="using:Taktwerk.Controls"
+             xmlns:sim="using:Taktwerk.Sim"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Taktwerk.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource Display}"
+             FontSize="14"
+             Foreground="#E4E8EC">
+
+    <UserControl.Styles>
+        <!-- Page: fitted to the window when wide, scrolling otherwise -->
+        <Style Selector="ScrollViewer.page[(c|Responsive.Wide)=True]">
+            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style Selector="c|BodyPanel[(c|Responsive.Wide)=True]">
+            <Setter Property="Layout" Value="0" />
+        </Style>
+        <Style Selector="c|BodyPanel[(c|Responsive.Narrow)=True]">
+            <Setter Property="Layout" Value="2" />
+        </Style>
+
+        <!-- Header: one row when wide, readouts on a second row when medium, three rows when narrow -->
+        <Style Selector="UniformGrid.info">
+            <Setter Property="Rows" Value="1" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Margin" Value="0,7,0,0" />
+        </Style>
+        <Style Selector="UniformGrid.info[(c|Responsive.Wide)=True]">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="UniformGrid.info[(c|Responsive.Narrow)=True]">
+            <Setter Property="Rows" Value="3" />
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="Grid.ctl">
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+        </Style>
+        <Style Selector="Grid.ctl[(c|Responsive.Narrow)=True]">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Margin" Value="0,7,0,0" />
+        </Style>
+        <Style Selector="Border.cell">
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="8,3,8,4" />
+        </Style>
+        <Style Selector="UniformGrid.info[(c|Responsive.Narrow)=True] Border.cell">
+            <Setter Property="Margin" Value="2" />
+        </Style>
+        <Style Selector="TextBlock.big">
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.sub">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#7E8791" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <!-- Mode tabs and the simulation notice -->
+        <Style Selector="Border.sim">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,5,0,0" />
+        </Style>
+        <Style Selector="Border.sim[(c|Responsive.Wide)=True]">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.hint[(c|Responsive.Wide)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="ItemsControl.tabs">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="ItemsControl.tabs Button">
+            <Setter Property="Padding" Value="18,4" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="ItemsControl.tabs[(c|Responsive.Narrow)=True]">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ItemsControl.tabs[(c|Responsive.Narrow)=True] Button">
+            <Setter Property="Padding" Value="2,4" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- Collapsed explorer: a vertical rail when wide, a bar otherwise -->
+        <Style Selector="LayoutTransformControl.rail[(c|Responsive.Wide)=True]">
+            <Setter Property="LayoutTransform" Value="rotate(90deg)" />
+        </Style>
+
+        <!-- Lists -->
+        <Style Selector="TextBlock.note">
+            <Setter Property="Foreground" Value="#7E8791" />
+        </Style>
+        <Style Selector="TextBlock.act">
+            <Setter Property="Foreground" Value="#FF6A13" />
+        </Style>
+        <Style Selector="StackPanel.done">
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="TextBlock.h">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.v">
+            <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="#E4E8EC" />
+        </Style>
+
+        <!-- Notifications slide in -->
+        <Style Selector="Border.toast">
+            <Style.Animations>
+                <Animation Duration="0:0:0.22" Easing="CubicEaseOut">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.X" Value="24" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.X" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <!-- Retractable setup drawer -->
+        <Style Selector="Border.drawer">
+            <Setter Property="Margin" Value="0,0,-380,0" />
+        </Style>
+        <Style Selector="Border.drawer.open">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+
+        <!-- Job library -->
+        <Style Selector="UniformGrid.jobs">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="UniformGrid.jobs[(c|Responsive.Narrow)=True]">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+        <Style Selector="TextBlock.hint[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="Root" Container.Name="root" Container.Sizing="Width" Background="#111315" ClipToBounds="True">
+
+        <!-- Breakpoints. The queries run on this one element; the flags inherit from Page downwards. -->
+        <Border x:Name="Probe" Width="0" Height="0" IsHitTestVisible="False" HorizontalAlignment="Left"
+                VerticalAlignment="Top">
+            <Border.Styles>
+                <ContainerQuery Name="root" Query="min-width:1200">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Wide" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="root" Query="max-width:719">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Narrow" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+
+        <Panel x:Name="Page" ClipToBounds="True" c:Responsive.Wide="{Binding #Probe.(c:Responsive.Wide)}"
+               c:Responsive.Narrow="{Binding #Probe.(c:Responsive.Narrow)}">
+
+            <ScrollViewer Classes="page" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+                    <!-- ============================== INSTRUMENT HEADER ============================== -->
+                    <c:BrushedPanel>
+                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" Margin="10,7">
+                            <StackPanel VerticalAlignment="Center" Margin="2,0,14,0">
+                                <TextBlock Text="TAKTWERK" FontSize="25" FontWeight="SemiBold" LetterSpacing="3.5"
+                                           Foreground="#1C1F23" />
+                                <TextBlock Classes="engA" Text="TX-500 · 3-AXIS VMC · SIMULATOR" />
+                            </StackPanel>
+
+                            <UniformGrid Classes="info">
+                                <Border Classes="well cell">
+                                    <StackPanel>
+                                        <TextBlock Classes="eng" Text="ACTIVE PROGRAMME" />
+                                        <TextBlock Classes="big mono" Text="{Binding ProgrammeNo}" Foreground="#FF6A13" />
+                                        <TextBlock Classes="sub" Text="{Binding ProjectName}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="well cell">
+                                    <StackPanel>
+                                        <TextBlock Classes="eng" Text="MACHINE STATUS" />
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <Ellipse Width="11" Height="11" Fill="{Binding StatusBrush}"
+                                                     VerticalAlignment="Center" />
+                                            <TextBlock Classes="big" FontWeight="SemiBold" Text="{Binding StatusText}"
+                                                       Foreground="{Binding StatusBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Classes="sub" Text="{Binding OpText}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="well cell">
+                                    <StackPanel>
+                                        <TextBlock Classes="eng" Text="OPERATING MODE" />
+                                        <TextBlock Classes="big" FontWeight="SemiBold" Text="{Binding ModeText}"
+                                                   Foreground="#BFE6F5" />
+                                        <TextBlock Classes="sub" Text="{Binding OverrideText, StringFormat='FEED OVERRIDE {0} %'}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="well cell">
+                                    <StackPanel>
+                                        <TextBlock Classes="eng" Text="ELAPSED" />
+                                        <TextBlock Classes="big mono" Text="{Binding Elapsed}" />
+                                        <TextBlock Classes="sub" Text="{Binding TotalText, StringFormat='CYCLE {0}'}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="well cell">
+                                    <StackPanel>
+                                        <TextBlock Classes="eng" Text="EST. COMPLETION" />
+                                        <TextBlock Classes="big mono" Text="{Binding Completion}" />
+                                        <TextBlock Classes="sub" Text="{Binding Remaining, StringFormat='REMAINING {0}'}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="well cell">
+                                    <StackPanel>
+                                        <TextBlock Classes="eng" Text="SIMULATION RATE" />
+                                        <TextBlock Classes="big mono" Text="{Binding SpeedText}" Foreground="#BFE6F5" />
+                                        <TextBlock Classes="sub" Text="{Binding ProgressText, StringFormat='{}{0} % COMPLETE'}" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <Grid Classes="ctl" ColumnDefinitions="*,*,*,Auto,Auto">
+                                <Button Theme="{StaticResource LampButton}" Classes="start" Classes.on="{Binding IsCycleOn}"
+                                        Command="{Binding StartCommand}" Content="START" Margin="2,0"
+                                        HorizontalAlignment="Stretch" />
+                                <Button Grid.Column="1" Theme="{StaticResource LampButton}" Classes="pause"
+                                        Classes.on="{Binding IsHold}" Command="{Binding PauseCommand}" Content="PAUSE"
+                                        Margin="2,0" HorizontalAlignment="Stretch" />
+                                <Button Grid.Column="2" Theme="{StaticResource LampButton}" Classes="reset"
+                                        Classes.on="{Binding IsFault}" Command="{Binding ResetCommand}" Content="RESET"
+                                        Margin="2,0" HorizontalAlignment="Stretch" />
+                                <Button Grid.Column="3" Theme="{StaticResource KeyButton}" Height="56" MinWidth="54"
+                                        Margin="8,0,2,0" Command="{Binding OpenProjectsCommand}" Content="JOBS" />
+                                <Button Grid.Column="4" Theme="{StaticResource KeyButton}" Classes="opt"
+                                        Classes.sel="{Binding IsConfigOpen}" Height="56" MinWidth="54" Margin="2,0"
+                                        Command="{Binding ToggleConfigCommand}" Content="SETUP" />
+                            </Grid>
+                        </Grid>
+                    </c:BrushedPanel>
+
+                    <!-- ============================== MODE STRIP ============================== -->
+                    <Border Grid.Row="1" Background="#15171A" BorderBrush="#0B0C0E" BorderThickness="0,1">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="6,4">
+                            <ItemsControl Classes="tabs" ItemsSource="{Binding Modes}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:Choice">
+                                        <Button Theme="{StaticResource KeyButton}" Classes="opt"
+                                                Classes.sel="{Binding IsSelected}" Command="{Binding PickCommand}"
+                                                Content="{Binding Label}" MinHeight="34" Margin="0,0,3,0"
+                                                HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Classes="sim" Background="#1F1B10" BorderBrush="#5A4310"
+                                    BorderThickness="1" VerticalAlignment="Center">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Width="18">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="8,8" SpreadMethod="Repeat">
+                                                <GradientStop Offset="0" Color="#FFB020" />
+                                                <GradientStop Offset="0.5" Color="#FFB020" />
+                                                <GradientStop Offset="0.5" Color="#15171A" />
+                                                <GradientStop Offset="1" Color="#15171A" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Margin="9,4" FontSize="12.5" FontWeight="Medium"
+                                               LetterSpacing="0.6" Foreground="#FFB020" TextWrapping="Wrap"
+                                               Text="NON-OPERATIONAL SIMULATION · NO MACHINE CONNECTED · ILLUSTRATIVE TOOL PATHS" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- ============================== WORK AREAS ============================== -->
+                    <c:BodyPanel Grid.Row="2" Margin="6,6,6,0" SideCollapsed="{Binding IsSideCollapsed}">
+
+                        <!-- ============ side panel ============ -->
+                        <Border Classes="plate">
+                            <Panel>
+
+                                <!-- Programme explorer -->
+                                <Panel IsVisible="{Binding IsMachining}">
+                                    <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding IsExplorerOpen}">
+                                        <Border Classes="head">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                                    <TextBlock Classes="eng" Text="PROGRAMME EXPLORER" />
+                                                    <TextBlock Classes="unit" Text="{Binding SectionSummary}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Theme="{StaticResource KeyButton}" MinHeight="22"
+                                                        Padding="9,0" FontSize="12" Command="{Binding ToggleExplorerCommand}"
+                                                        Content="HIDE" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <ScrollViewer Grid.Row="1" MaxHeight="236">
+                                            <ItemsControl ItemsSource="{Binding Sections}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OpItem">
+                                                        <Button Theme="{StaticResource RowButton}"
+                                                                Classes.sel="{Binding IsSelected}"
+                                                                Command="{Binding PickCommand}">
+                                                            <Grid ColumnDefinitions="4,44,*,Auto" RowDefinitions="Auto,Auto">
+                                                                <Border Grid.RowSpan="2" Background="{Binding StageBrush}" />
+                                                                <TextBlock Grid.Column="1" Classes="mono" FontSize="12"
+                                                                           Text="{Binding Number}" Foreground="#FF6A13"
+                                                                           Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                                <StackPanel Grid.Column="2" Margin="2,3,0,3"
+                                                                            Classes.done="{Binding IsDone}">
+                                                                    <TextBlock Classes="h" Classes.act="{Binding IsActive}"
+                                                                               Text="{Binding Title}" />
+                                                                    <TextBlock Classes="unit" Text="{Binding ToolText}"
+                                                                               TextTrimming="CharacterEllipsis" />
+                                                                </StackPanel>
+                                                                <StackPanel Grid.Column="3" Margin="6,3,9,3">
+                                                                    <TextBlock Classes="v" FontSize="11.5"
+                                                                               Text="{Binding DurationText}"
+                                                                               HorizontalAlignment="Right" />
+                                                                    <TextBlock Classes="unit" Text="{Binding Stage}"
+                                                                               HorizontalAlignment="Right" />
+                                                                </StackPanel>
+                                                                <c:SegmentBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
+                                                                              Height="2" Segments="48"
+                                                                              Value="{Binding Progress}" OnColor="#2FD6F0" />
+                                                            </Grid>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        <c:GCodeView Grid.Row="2" x:Name="Code" Programme="{Binding Programme}"
+                                                     CurrentLine="{Binding CurrentLine}" RangeStart="{Binding RangeStart}"
+                                                     RangeEnd="{Binding RangeEnd}" Follow="{Binding Follow}" />
+                                        <Border Grid.Row="3" Background="#23272C" BorderBrush="#0B0C0E"
+                                                BorderThickness="0,1,0,0" Padding="5,5,5,3">
+                                            <StackPanel Spacing="4">
+                                                <UniformGrid Rows="1">
+                                                    <ToggleButton Theme="{StaticResource KeyToggle}" Content="SINGLE BLOCK"
+                                                                  IsChecked="{Binding IsSingleBlock}" Margin="1,0"
+                                                                  HorizontalAlignment="Stretch" />
+                                                    <Button Theme="{StaticResource KeyButton}" Content="STEP"
+                                                            Command="{Binding StepCommand}" Margin="1,0"
+                                                            HorizontalAlignment="Stretch" />
+                                                    <ToggleButton Theme="{StaticResource KeyToggle}" Content="FOLLOW"
+                                                                  IsChecked="{Binding Follow}" Margin="1,0"
+                                                                  HorizontalAlignment="Stretch" />
+                                                </UniformGrid>
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <TextBlock Classes="eng" Text="RATE" VerticalAlignment="Center"
+                                                               Margin="4,0,8,0" />
+                                                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Speeds}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <UniformGrid Rows="1" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:Choice">
+                                                                <Button Theme="{StaticResource KeyButton}" Classes="opt"
+                                                                        Classes.sel="{Binding IsSelected}"
+                                                                        Command="{Binding PickCommand}"
+                                                                        Content="{Binding Label}" Padding="2,3"
+                                                                        FontFamily="{StaticResource Mono}" FontSize="12"
+                                                                        Margin="1,0" HorizontalAlignment="Stretch" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Button IsVisible="{Binding !IsExplorerOpen}" Theme="{StaticResource KeyButton}"
+                                            Command="{Binding ToggleExplorerCommand}" HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" Padding="4,6">
+                                        <LayoutTransformControl Classes="rail">
+                                            <TextBlock Classes="eng" Foreground="#E4E8EC"
+                                                       Text="SHOW PROGRAMME EXPLORER" />
+                                        </LayoutTransformControl>
+                                    </Button>
+                                </Panel>
+
+                                <!-- Tool magazine -->
+                                <Grid IsVisible="{Binding IsTools}" RowDefinitions="Auto,*,Auto">
+                                    <Border Classes="head">
+                                        <TextBlock Classes="eng" Text="TOOL MAGAZINE · 12 POCKETS · HSK-A63"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <c:MagazineView Grid.Row="1" x:Name="Magazine" Margin="4"
+                                                    Selected="{Binding SelectedToolNumber}" />
+                                    <ItemsControl Grid.Row="2" ItemsSource="{Binding Tools}" Margin="4,0,4,5">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ToolItem">
+                                                <Button Theme="{StaticResource KeyButton}" Classes="opt"
+                                                        Classes.sel="{Binding IsSelected}" Command="{Binding PickCommand}"
+                                                        Margin="1" Padding="2,3" HorizontalAlignment="Stretch">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Classes="mono" FontSize="12" Text="{Binding Label}"
+                                                                   HorizontalAlignment="Center" />
+                                                        <Border Height="3" Width="26" Background="{Binding WearBrush}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+
+                                <!-- Analysis: where the tool was -->
+                                <Grid IsVisible="{Binding IsAnalysis}" RowDefinitions="Auto,Auto,Auto,*,Auto">
+                                    <Border Classes="head">
+                                        <TextBlock Classes="eng" Text="TOOL POSITION AT CURSOR" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border Grid.Row="1" Classes="well" Height="190" Margin="6,6,6,0">
+                                        <c:PositionMap />
+                                    </Border>
+                                    <Border Grid.Row="2" Classes="head" Margin="0,6,0,0" BorderThickness="0,1">
+                                        <TextBlock Classes="eng" Text="ANOMALIES IN THIS CYCLE" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ScrollViewer Grid.Row="3">
+                                        <ItemsControl ItemsSource="{Binding Anomalies}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:AnomalyItem">
+                                                    <Button Theme="{StaticResource RowButton}"
+                                                            Classes.sel="{Binding IsSelected}"
+                                                            Command="{Binding PickCommand}">
+                                                        <Grid ColumnDefinitions="4,*,Auto" Margin="0,0,0,1">
+                                                            <Border Background="#FFB020" />
+                                                            <StackPanel Grid.Column="1" Margin="9,4,4,5">
+                                                                <TextBlock Classes="h" Text="{Binding Title}" />
+                                                                <TextBlock Classes="unit" Text="{Binding StageText}"
+                                                                           TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Classes="unit" Text="{Binding PosText}"
+                                                                           Foreground="#BFE6F5" />
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="2" Margin="0,4,9,4">
+                                                                <TextBlock Classes="v" FontSize="11.5"
+                                                                           Text="{Binding TimeText}"
+                                                                           HorizontalAlignment="Right" />
+                                                                <TextBlock Classes="unit" Text="{Binding KindText}"
+                                                                           Foreground="#FFB020"
+                                                                           HorizontalAlignment="Right" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                    <Button Grid.Row="4" Theme="{StaticResource KeyButton}" Margin="6"
+                                            HorizontalAlignment="Stretch"
+                                            Command="{Binding ShowCursorInWorkspaceCommand}"
+                                            Content="SHOW CURSOR INSTANT IN WORKSPACE" />
+                                </Grid>
+
+                                <!-- Inspection report -->
+                                <Grid IsVisible="{Binding IsInspection}" RowDefinitions="Auto,Auto,*">
+                                    <Border Classes="head">
+                                        <TextBlock Classes="eng" Text="INSPECTION REPORT · FICTIONAL CMM DATA"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border Grid.Row="1" Classes="well" Margin="6" Padding="10,6">
+                                        <StackPanel>
+                                            <TextBlock FontSize="22" FontWeight="SemiBold"
+                                                       Text="{Binding InspectionVerdict}"
+                                                       Foreground="{Binding InspectionBrush}" />
+                                            <TextBlock Classes="sub" Text="{Binding InspectionSummary}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="unit" Margin="0,3,0,0"
+                                                       Text="{Binding SurfaceText, StringFormat='MEAN SURFACE FINISH {0}'}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ScrollViewer Grid.Row="2">
+                                        <ItemsControl ItemsSource="{Binding Features}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:FeatureItem">
+                                                    <Button Theme="{StaticResource RowButton}"
+                                                            Classes.sel="{Binding IsSelected}"
+                                                            Command="{Binding PickCommand}">
+                                                        <Grid ColumnDefinitions="4,*,Auto" Margin="0,0,0,1">
+                                                            <Border Background="{Binding StatusBrush}" />
+                                                            <StackPanel Grid.Column="1" Margin="9,4,4,5">
+                                                                <TextBlock Classes="h" Text="{Binding Name}" />
+                                                                <TextBlock Classes="unit"
+                                                                           Text="{Binding ToleranceText, StringFormat='TOL {0}'}" />
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="2" Margin="0,4,9,4">
+                                                                <TextBlock Classes="v" Text="{Binding MeasuredText}"
+                                                                           HorizontalAlignment="Right" />
+                                                                <TextBlock Classes="unit" Text="{Binding DeviationText}"
+                                                                           Foreground="{Binding StatusBrush}"
+                                                                           HorizontalAlignment="Right" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Panel>
+                        </Border>
+
+                        <!-- ============ workspace ============ -->
+                        <Border Classes="well">
+                            <Panel>
+                                <Panel IsVisible="{Binding ShowWorkspace}">
+                                    <c:Viewport3D x:Name="Viewport" />
+                                    <Grid RowDefinitions="Auto,*,Auto" Margin="7">
+                                        <WrapPanel>
+                                            <ItemsControl ItemsSource="{Binding Views}" Margin="0,0,10,4">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:Choice">
+                                                        <Button Theme="{StaticResource KeyButton}" Classes="opt"
+                                                                Classes.sel="{Binding IsSelected}"
+                                                                Command="{Binding PickCommand}" Content="{Binding Label}"
+                                                                Padding="9,3" FontSize="12.5" Margin="0,0,2,0" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <StackPanel Orientation="Horizontal" IsVisible="{Binding ShowMachineOverlay}"
+                                                        Margin="0,0,0,4">
+                                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="REMOVAL MAP"
+                                                              IsChecked="{Binding ShowRemovalMap}" Padding="9,3"
+                                                              FontSize="12.5" Margin="0,0,2,0" />
+                                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="X-RAY"
+                                                              IsChecked="{Binding ShowXRay}" Padding="9,3" FontSize="12.5"
+                                                              Margin="0,0,2,0" />
+                                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="COOLANT"
+                                                              IsChecked="{Binding ShowCoolant}" Padding="9,3"
+                                                              FontSize="12.5" />
+                                            </StackPanel>
+                                            <ItemsControl ItemsSource="{Binding InspectModes}"
+                                                          IsVisible="{Binding IsInspection}" Margin="0,0,0,4">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:Choice">
+                                                        <Button Theme="{StaticResource KeyButton}" Classes="opt"
+                                                                Classes.sel="{Binding IsSelected}"
+                                                                Command="{Binding PickCommand}" Content="{Binding Label}"
+                                                                Padding="9,3" FontSize="12.5" Margin="0,0,2,0" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </WrapPanel>
+
+                                        <ItemsControl Grid.Row="1" ItemsSource="{Binding Toasts}" HorizontalAlignment="Right"
+                                                      VerticalAlignment="Top" MaxWidth="318" Margin="0,4,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:EventItem">
+                                                    <Border Classes="toast" Background="#EE15171A"
+                                                            BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0"
+                                                            Margin="0,0,0,5" BoxShadow="0 3 10 0 #90000000">
+                                                        <Border.RenderTransform>
+                                                            <TranslateTransform />
+                                                        </Border.RenderTransform>
+                                                        <Button Theme="{StaticResource RowButton}"
+                                                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).DismissToastCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <StackPanel Margin="9,5,10,6">
+                                                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                                                    <TextBlock Classes="mono" FontSize="10.5"
+                                                                               Text="{Binding Tag}"
+                                                                               Foreground="{Binding Brush}"
+                                                                               VerticalAlignment="Center" />
+                                                                    <TextBlock FontSize="14.5" FontWeight="SemiBold"
+                                                                               Text="{Binding Title}" />
+                                                                </StackPanel>
+                                                                <TextBlock FontSize="12.5" Foreground="#AEB6BE"
+                                                                           TextWrapping="Wrap" Text="{Binding Detail}" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+                                            <Border Background="#D015171A" BorderBrush="#FF6A13" BorderThickness="3,0,0,0"
+                                                    Padding="9,4,11,5" IsVisible="{Binding ShowMachineOverlay}"
+                                                    IsHitTestVisible="False">
+                                                <StackPanel>
+                                                    <TextBlock FontSize="15" FontWeight="SemiBold" Text="{Binding OpText}" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock Classes="unit" Text="{Binding ToolLabel}"
+                                                                   Foreground="#FF6A13" />
+                                                        <TextBlock Classes="unit" Text="{Binding ToolName}" />
+                                                        <TextBlock Classes="unit" Text="{Binding OpStage}"
+                                                                   Foreground="#BFE6F5" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Background="#D015171A" Padding="9,5" IsVisible="{Binding IsInspection}"
+                                                    IsHitTestVisible="False">
+                                                <Panel>
+                                                    <StackPanel IsVisible="{Binding IsDeviationMap}" Spacing="3">
+                                                        <TextBlock Classes="eng" Text="FORM DEVIATION · µm" />
+                                                        <Border Width="180" Height="8">
+                                                            <Border.Background>
+                                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                                                    <GradientStop Offset="0" Color="#3C78FF" />
+                                                                    <GradientStop Offset="0.25" Color="#2FD6F0" />
+                                                                    <GradientStop Offset="0.5" Color="#3DDC84" />
+                                                                    <GradientStop Offset="0.75" Color="#FFBE28" />
+                                                                    <GradientStop Offset="1" Color="#FF3B30" />
+                                                                </LinearGradientBrush>
+                                                            </Border.Background>
+                                                        </Border>
+                                                        <Grid ColumnDefinitions="*,*,*" Width="180">
+                                                            <TextBlock Classes="unit" Text="−25" />
+                                                            <TextBlock Grid.Column="1" Classes="unit" Text="0"
+                                                                       HorizontalAlignment="Center" />
+                                                            <TextBlock Grid.Column="2" Classes="unit" Text="+25"
+                                                                       HorizontalAlignment="Right" />
+                                                        </Grid>
+                                                    </StackPanel>
+                                                    <StackPanel IsVisible="{Binding IsFinishMap}" Spacing="3">
+                                                        <TextBlock Classes="eng" Text="SURFACE FINISH · Ra µm" />
+                                                        <Grid ColumnDefinitions="*,*,*,*,*" Width="200" Height="8">
+                                                            <Border Background="#3C78FF" />
+                                                            <Border Grid.Column="1" Background="#2FD6F0" />
+                                                            <Border Grid.Column="2" Background="#3DDC84" />
+                                                            <Border Grid.Column="3" Background="#FFBE28" />
+                                                            <Border Grid.Column="4" Background="#FF6A13" />
+                                                        </Grid>
+                                                        <Grid ColumnDefinitions="*,*,*,*,*" Width="200">
+                                                            <TextBlock Classes="unit" Text="0.4" HorizontalAlignment="Center" />
+                                                            <TextBlock Grid.Column="1" Classes="unit" Text="0.8"
+                                                                       HorizontalAlignment="Center" />
+                                                            <TextBlock Grid.Column="2" Classes="unit" Text="1.6"
+                                                                       HorizontalAlignment="Center" />
+                                                            <TextBlock Grid.Column="3" Classes="unit" Text="3.2"
+                                                                       HorizontalAlignment="Center" />
+                                                            <TextBlock Grid.Column="4" Classes="unit" Text="6.3"
+                                                                       HorizontalAlignment="Center" />
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Panel>
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Classes="unit hint" HorizontalAlignment="Right"
+                                                       VerticalAlignment="Bottom" IsHitTestVisible="False"
+                                                       Text="DRAG ORBIT · SHIFT+DRAG PAN · WHEEL ZOOM" />
+                                        </Grid>
+                                    </Grid>
+                                </Panel>
+
+                                <!-- Analysis charts -->
+                                <Grid IsVisible="{Binding IsAnalysis}" RowDefinitions="Auto,*" Background="#15171A">
+                                    <Border Classes="head" Padding="8,5">
+                                        <WrapPanel>
+                                            <StackPanel Margin="0,0,18,2">
+                                                <TextBlock Classes="eng" Text="CURSOR" />
+                                                <TextBlock Classes="v" FontSize="15" Text="{Binding CursorClock}"
+                                                           Foreground="#FF6A13" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,18,2">
+                                                <TextBlock Classes="eng" Text="LOAD %" />
+                                                <TextBlock Classes="v" FontSize="15" Text="{Binding CursorLoad}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,18,2">
+                                                <TextBlock Classes="eng" Text="POWER kW" />
+                                                <TextBlock Classes="v" FontSize="15" Text="{Binding CursorPower}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,18,2">
+                                                <TextBlock Classes="eng" Text="VIB mm/s" />
+                                                <TextBlock Classes="v" FontSize="15" Text="{Binding CursorVib}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,18,2">
+                                                <TextBlock Classes="eng" Text="TEMP °C" />
+                                                <TextBlock Classes="v" FontSize="15" Text="{Binding CursorTemp}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,18,2">
+                                                <TextBlock Classes="eng" Text="FEED mm/min" />
+                                                <TextBlock Classes="v" FontSize="15" Text="{Binding CursorFeed}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,0,2">
+                                                <TextBlock Classes="eng" Text="{Binding CursorStage}" Foreground="#BFE6F5" />
+                                                <TextBlock FontSize="13" Classes="note" Classes.act="{Binding CursorOnAnomaly}"
+                                                           Text="{Binding CursorNote}"
+                                                           TextWrapping="Wrap" MaxWidth="420" />
+                                            </StackPanel>
+                                        </WrapPanel>
+                                    </Border>
+                                    <ScrollViewer Grid.Row="1" x:Name="ChartScroll" HorizontalScrollBarVisibility="Disabled">
+                                        <UniformGrid Columns="1" MinHeight="{Binding #ChartScroll.Viewport.Height}">
+                                            <charts:CartesianChart x:Name="LoadChart" MinHeight="104" ShowLegend="False"
+                                                                   IsAnimationEnabled="False" IsTooltipEnabled="False"
+                                                                   LabelForeground="#7E8791" Margin="0,0,6,0">
+                                                <charts:CartesianChart.HorizontalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.HorizontalAxis>
+                                                <charts:CartesianChart.VerticalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.VerticalAxis>
+                                                <charts:CartesianChart.Series>
+                                                    <charts:AreaSeries ItemsSource="{Binding LoadSeries}" CategoryPath="T"
+                                                                       ValuePath="Value" Stroke="#FF6A13" Fill="#FF6A13"
+                                                                       FillOpacity="0.2" StrokeThickness="1.2" />
+                                                </charts:CartesianChart.Series>
+                                                <charts:CartesianChart.PlotAreaContent>
+                                                    <c:ChartCursor Channel="0" Title="SPINDLE LOAD %" Format="0"
+                                                                   Color="#FF6A13" />
+                                                </charts:CartesianChart.PlotAreaContent>
+                                            </charts:CartesianChart>
+                                            <charts:CartesianChart x:Name="PowerChart" MinHeight="104" ShowLegend="False"
+                                                                   IsAnimationEnabled="False" IsTooltipEnabled="False"
+                                                                   LabelForeground="#7E8791" Margin="0,0,6,0">
+                                                <charts:CartesianChart.HorizontalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.HorizontalAxis>
+                                                <charts:CartesianChart.VerticalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.VerticalAxis>
+                                                <charts:CartesianChart.Series>
+                                                    <charts:AreaSeries ItemsSource="{Binding PowerSeries}" CategoryPath="T"
+                                                                       ValuePath="Value" Stroke="#FFB020" Fill="#FFB020"
+                                                                       FillOpacity="0.16" StrokeThickness="1.2" />
+                                                </charts:CartesianChart.Series>
+                                                <charts:CartesianChart.PlotAreaContent>
+                                                    <c:ChartCursor Channel="1" Title="SPINDLE POWER kW" Format="0.0"
+                                                                   Color="#FFB020" />
+                                                </charts:CartesianChart.PlotAreaContent>
+                                            </charts:CartesianChart>
+                                            <charts:CartesianChart x:Name="VibChart" MinHeight="104" ShowLegend="False"
+                                                                   IsAnimationEnabled="False" IsTooltipEnabled="False"
+                                                                   LabelForeground="#7E8791" Margin="0,0,6,0">
+                                                <charts:CartesianChart.HorizontalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.HorizontalAxis>
+                                                <charts:CartesianChart.VerticalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.VerticalAxis>
+                                                <charts:CartesianChart.Series>
+                                                    <charts:LineSeries ItemsSource="{Binding VibSeries}" CategoryPath="T"
+                                                                       ValuePath="Value" Stroke="#2FD6F0"
+                                                                       StrokeThickness="1.2" />
+                                                </charts:CartesianChart.Series>
+                                                <charts:CartesianChart.PlotAreaContent>
+                                                    <c:ChartCursor Channel="2" Title="VIBRATION mm/s" Format="0.00"
+                                                                   Color="#2FD6F0" />
+                                                </charts:CartesianChart.PlotAreaContent>
+                                            </charts:CartesianChart>
+                                            <charts:CartesianChart x:Name="TempChart" MinHeight="104" ShowLegend="False"
+                                                                   IsAnimationEnabled="False" IsTooltipEnabled="False"
+                                                                   LabelForeground="#7E8791" Margin="0,0,6,0">
+                                                <charts:CartesianChart.HorizontalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.HorizontalAxis>
+                                                <charts:CartesianChart.VerticalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.VerticalAxis>
+                                                <charts:CartesianChart.Series>
+                                                    <charts:LineSeries ItemsSource="{Binding TempSeries}" CategoryPath="T"
+                                                                       ValuePath="Value" Stroke="#FF8F5A"
+                                                                       StrokeThickness="1.4" />
+                                                </charts:CartesianChart.Series>
+                                                <charts:CartesianChart.PlotAreaContent>
+                                                    <c:ChartCursor Channel="3" Title="SPINDLE TEMPERATURE °C" Format="0.0"
+                                                                   Color="#FF8F5A" />
+                                                </charts:CartesianChart.PlotAreaContent>
+                                            </charts:CartesianChart>
+                                            <charts:CartesianChart x:Name="FeedChart" MinHeight="104" ShowLegend="False"
+                                                                   IsAnimationEnabled="False" IsTooltipEnabled="False"
+                                                                   LabelForeground="#7E8791" Margin="0,0,6,0">
+                                                <charts:CartesianChart.HorizontalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.HorizontalAxis>
+                                                <charts:CartesianChart.VerticalAxis>
+                                                    <charts:NumericalAxis ShowLabels="False" GridLineBrush="#1AFFFFFF" />
+                                                </charts:CartesianChart.VerticalAxis>
+                                                <charts:CartesianChart.Series>
+                                                    <charts:AreaSeries ItemsSource="{Binding FeedSeries}" CategoryPath="T"
+                                                                       ValuePath="Value" Stroke="#3DDC84" Fill="#3DDC84"
+                                                                       FillOpacity="0.14" StrokeThickness="1.2" />
+                                                </charts:CartesianChart.Series>
+                                                <charts:CartesianChart.PlotAreaContent>
+                                                    <c:ChartCursor Channel="4" Title="FEED RATE mm/min" Format="0"
+                                                                   Color="#3DDC84" ShowTime="True" />
+                                                </charts:CartesianChart.PlotAreaContent>
+                                            </charts:CartesianChart>
+                                        </UniformGrid>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Panel>
+                        </Border>
+
+                        <!-- ============ readouts ============ -->
+                        <Border Classes="plate">
+                            <Panel>
+
+                                <!-- Digital readout -->
+                                <ScrollViewer IsVisible="{Binding ShowReadout}">
+                                    <StackPanel>
+                                        <Border Classes="head">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Classes="eng" Text="POSITION · WORK OFFSET G54"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Classes="unit" Text="mm" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Classes="well" Margin="6,6,6,0" Padding="9,4,9,6">
+                                            <StackPanel>
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <TextBlock Text="X" FontSize="28" FontWeight="SemiBold" Foreground="#FF6A13"
+                                                               VerticalAlignment="Center" />
+                                                    <c:DroDigits Grid.Column="1" Value="{Binding PosX}" DigitSize="35"
+                                                                 HorizontalAlignment="Right" />
+                                                </Grid>
+                                                <c:SegmentBar Value="{Binding BarX}" Bipolar="True" Segments="41" Height="4"
+                                                              Margin="0,0,0,4" />
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <TextBlock Text="Y" FontSize="28" FontWeight="SemiBold" Foreground="#FF6A13"
+                                                               VerticalAlignment="Center" />
+                                                    <c:DroDigits Grid.Column="1" Value="{Binding PosY}" DigitSize="35"
+                                                                 HorizontalAlignment="Right" />
+                                                </Grid>
+                                                <c:SegmentBar Value="{Binding BarY}" Bipolar="True" Segments="41" Height="4"
+                                                              Margin="0,0,0,4" />
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <TextBlock Text="Z" FontSize="28" FontWeight="SemiBold" Foreground="#FF6A13"
+                                                               VerticalAlignment="Center" />
+                                                    <c:DroDigits Grid.Column="1" Value="{Binding PosZ}" DigitSize="35"
+                                                                 HorizontalAlignment="Right" />
+                                                </Grid>
+                                                <c:SegmentBar Value="{Binding BarZ}" Bipolar="True" Segments="41" Height="4" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Grid ColumnDefinitions="*,*" Margin="6,6,6,0">
+                                            <Border Classes="well" Padding="8,4,8,5" Margin="0,0,3,0">
+                                                <StackPanel>
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Classes="eng" Text="SPINDLE S" />
+                                                        <TextBlock Grid.Column="1" Classes="unit" Text="rpm" />
+                                                    </Grid>
+                                                    <c:DroDigits Value="{Binding Rpm}" Decimals="0" Integers="5"
+                                                                 ShowSign="False" DigitSize="25" HorizontalAlignment="Right"
+                                                                 Foreground="#BFE6F5" />
+                                                    <c:SegmentBar Value="{Binding RpmBar}" Segments="22" Height="4"
+                                                                  Margin="0,1,0,4" />
+                                                    <charts:SparklineChart ShowMinMax="False" ShowMarkers="False" ItemsSource="{Binding RpmHistory}" ValuePath="Value"
+                                                                           SparklineType="Line" LineBrush="#BFE6F5"
+                                                                           StrokeThickness="1.2" Height="24"
+                                                                           IsAnimationEnabled="False" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Column="1" Classes="well" Padding="8,4,8,5" Margin="3,0,0,0">
+                                                <StackPanel>
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Classes="eng" Text="FEED F" />
+                                                        <TextBlock Grid.Column="1" Classes="unit" Text="mm/min" />
+                                                    </Grid>
+                                                    <c:DroDigits Value="{Binding Feed}" Decimals="0" Integers="5"
+                                                                 ShowSign="False" DigitSize="25" HorizontalAlignment="Right"
+                                                                 Foreground="#BFE6F5" />
+                                                    <c:SegmentBar Value="{Binding FeedBar}" Segments="22" Height="4"
+                                                                  Margin="0,1,0,4" OnColor="#3DDC84" />
+                                                    <charts:SparklineChart ShowMinMax="False" ShowMarkers="False" ItemsSource="{Binding FeedHistory}"
+                                                                           ValuePath="Value" SparklineType="Line"
+                                                                           LineBrush="#3DDC84" StrokeThickness="1.2"
+                                                                           Height="24" IsAnimationEnabled="False" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+
+                                        <Border Classes="well" Margin="6,6,6,0" Padding="9,4,9,5">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <TextBlock Classes="mono" FontSize="27" FontWeight="SemiBold"
+                                                           Text="{Binding ToolLabel}" Foreground="#FF6A13"
+                                                           VerticalAlignment="Center" Margin="0,0,11,0" />
+                                                <StackPanel Grid.Column="1">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Classes="eng" Text="TOOL IN SPINDLE" />
+                                                        <TextBlock Grid.Column="1" Classes="unit" Text="{Binding PocketText}" />
+                                                    </Grid>
+                                                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding ToolName}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Classes="unit" Text="{Binding ToolOffset}" Foreground="#BFE6F5" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Classes="well" Margin="6,6,6,0" Padding="9,4,9,6">
+                                            <StackPanel>
+                                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Classes="eng" Text="MACHINING PROGRESS" />
+                                                        <TextBlock Classes="unit" Text="{Binding BlockText, StringFormat='BLOCK {0}'}" />
+                                                    </StackPanel>
+                                                    <c:DroDigits Grid.Column="1" Value="{Binding ProgressPercent}" Decimals="1"
+                                                                 Integers="3" ShowSign="False" DigitSize="25" />
+                                                    <TextBlock Grid.Column="2" Classes="unit" Text="%" Margin="4,0,0,5"
+                                                               VerticalAlignment="Bottom" />
+                                                </Grid>
+                                                <c:SegmentBar Value="{Binding Progress}" Segments="44" Height="9"
+                                                              Margin="0,3,0,0" OnColor="#FF6A13" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Classes="head" Margin="0,7,0,0" BorderThickness="0,1">
+                                            <TextBlock Classes="eng" Text="SPINDLE CONDITION" VerticalAlignment="Center" />
+                                        </Border>
+                                        <Grid ColumnDefinitions="*,*,*" Margin="4,5,4,0">
+                                            <StackPanel Margin="2,0">
+                                                <charts:CircularGaugeChart Value="{Binding Load}" MinValue="0" MaxValue="125"
+                                                                           StartAngle="135" SweepAngle="270"
+                                                                           TrackBrush="#2B3036" ValueBrush="#FF6A13"
+                                                                           NeedleBrush="#E4E8EC" TrackThickness="7"
+                                                                           ShowValue="True" ValueFormat="{}{0:0}"
+                                                                           MajorTickCount="6" Width="150" Height="150"
+                                                                           Margin="-30,-10,-30,-38" HorizontalAlignment="Center"
+                                                                           IsAnimationEnabled="False"
+                                                                           LabelForeground="#7E8791" />
+                                                <TextBlock Classes="eng" Text="LOAD %" HorizontalAlignment="Center" />
+                                                <charts:SparklineChart ShowMinMax="False" ShowMarkers="False" ItemsSource="{Binding LoadHistory}" ValuePath="Value"
+                                                                       SparklineType="Area" LineBrush="#FF6A13"
+                                                                       AreaFill="#33FF6A13" StrokeThickness="1.1" Height="22"
+                                                                       Margin="0,3,0,0" IsAnimationEnabled="False" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Margin="2,0">
+                                                <charts:CircularGaugeChart Value="{Binding Vib}" MinValue="0" MaxValue="8"
+                                                                           StartAngle="135" SweepAngle="270"
+                                                                           TrackBrush="#2B3036" ValueBrush="#2FD6F0"
+                                                                           NeedleBrush="#E4E8EC" TrackThickness="7"
+                                                                           ShowValue="True" ValueFormat="{}{0:0.0}"
+                                                                           MajorTickCount="5" Width="150" Height="150"
+                                                                           Margin="-30,-10,-30,-38" HorizontalAlignment="Center"
+                                                                           IsAnimationEnabled="False"
+                                                                           LabelForeground="#7E8791" />
+                                                <TextBlock Classes="eng" Text="VIBRATION mm/s" HorizontalAlignment="Center" />
+                                                <charts:SparklineChart ShowMinMax="False" ShowMarkers="False" ItemsSource="{Binding VibHistory}" ValuePath="Value"
+                                                                       SparklineType="Area" LineBrush="#2FD6F0"
+                                                                       AreaFill="#332FD6F0" StrokeThickness="1.1" Height="22"
+                                                                       Margin="0,3,0,0" IsAnimationEnabled="False" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Margin="2,0">
+                                                <charts:CircularGaugeChart Value="{Binding Temp}" MinValue="15" MaxValue="65"
+                                                                           StartAngle="135" SweepAngle="270"
+                                                                           TrackBrush="#2B3036" ValueBrush="#FFB020"
+                                                                           NeedleBrush="#E4E8EC" TrackThickness="7"
+                                                                           ShowValue="True" ValueFormat="{}{0:0.0}"
+                                                                           MajorTickCount="6" Width="150" Height="150"
+                                                                           Margin="-30,-10,-30,-38" HorizontalAlignment="Center"
+                                                                           IsAnimationEnabled="False"
+                                                                           LabelForeground="#7E8791" />
+                                                <TextBlock Classes="eng" Text="TEMPERATURE °C" HorizontalAlignment="Center" />
+                                                <charts:SparklineChart ShowMinMax="False" ShowMarkers="False" ItemsSource="{Binding TempHistory}" ValuePath="Value"
+                                                                       SparklineType="Area" LineBrush="#FFB020"
+                                                                       AreaFill="#33FFB020" StrokeThickness="1.1" Height="22"
+                                                                       Margin="0,3,0,0" IsAnimationEnabled="False" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Border Classes="head" Margin="0,8,0,0" BorderThickness="0,1">
+                                            <TextBlock Classes="eng" Text="EVENT LOG" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ItemsControl ItemsSource="{Binding EventLog}" Margin="0,0,0,6">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:EventItem">
+                                                    <Grid ColumnDefinitions="3,Auto,*" Margin="0,1,0,0">
+                                                        <Border Background="{Binding Brush}" />
+                                                        <TextBlock Grid.Column="1" Classes="unit" Text="{Binding TimeText}"
+                                                                   Margin="7,3,8,3" />
+                                                        <StackPanel Grid.Column="2" Margin="0,2,6,2">
+                                                            <TextBlock FontSize="13" FontWeight="SemiBold"
+                                                                       Text="{Binding Title}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock FontSize="12" Foreground="#7E8791"
+                                                                       Text="{Binding Detail}" TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <!-- Tool data -->
+                                <ScrollViewer IsVisible="{Binding IsTools}">
+                                    <StackPanel>
+                                        <Border Classes="head">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Classes="eng" Text="TOOL DATA · FICTIONAL" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Classes="unit" Text="{Binding ToolState}"
+                                                           Foreground="#2FD6F0" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Classes="well" Margin="6,6,6,0" Height="236">
+                                            <c:ToolArtView Tool="{Binding SelectedTool.Def}" Wear="{Binding SelectedTool.Wear}" />
+                                        </Border>
+                                        <StackPanel Margin="10,7,10,0">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <TextBlock Classes="mono" FontSize="22" FontWeight="SemiBold"
+                                                           Text="{Binding SelectedTool.Label}" Foreground="#FF6A13"
+                                                           Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                               Text="{Binding SelectedTool.Def.Name}" />
+                                                    <TextBlock Classes="eng" Text="{Binding SelectedTool.Def.Category}" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,2">
+                                                <TextBlock Classes="eng" Text="WEAR · REMAINING LIFE" />
+                                                <TextBlock Grid.Column="1" Classes="v" Text="{Binding SelectedTool.LifeText}" />
+                                            </Grid>
+                                            <c:SegmentBar Value="{Binding SelectedTool.Wear}" Segments="40" Height="8"
+                                                          WarnAt="0.7" AlarmAt="0.9" OnColor="#3DDC84" />
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding ToolSpecs}" Margin="10,8,10,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:SpecRow">
+                                                    <Grid ColumnDefinitions="104,*" Margin="0,1">
+                                                        <TextBlock Classes="eng" Text="{Binding Key}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Classes="v" FontSize="12"
+                                                                   Text="{Binding Value}" TextWrapping="Wrap" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Border Classes="head" Margin="0,8,0,0" BorderThickness="0,1">
+                                            <TextBlock Classes="eng" Text="CALLED BY THIS PROGRAMME" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Margin="10,5,10,0" FontSize="13.5" TextWrapping="Wrap"
+                                                   Text="{Binding ToolUsage}" Foreground="#BFE6F5" />
+                                        <Border Classes="head" Margin="0,8,0,0" BorderThickness="0,1">
+                                            <TextBlock Classes="eng" Text="USAGE HISTORY" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ItemsControl ItemsSource="{Binding ToolHistory}" Margin="10,4,10,8">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="sim:ToolUse">
+                                                    <Grid ColumnDefinitions="46,*,Auto" Margin="0,1">
+                                                        <TextBlock Classes="unit" Text="{Binding Date}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" FontSize="13" Text="{Binding Job}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="2" Classes="v" FontSize="12"
+                                                                   Text="{Binding Minutes, StringFormat='{}{0:0} min'}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <!-- Selected characteristic -->
+                                <ScrollViewer IsVisible="{Binding IsInspection}">
+                                    <StackPanel>
+                                        <Border Classes="head">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Classes="eng" Text="SELECTED CHARACTERISTIC"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Classes="unit" Text="{Binding SelectedFeature.KindText}"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Margin="10,8,10,0">
+                                            <TextBlock FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       Text="{Binding SelectedFeature.Name}" />
+                                            <TextBlock FontSize="13" Foreground="#7E8791" TextWrapping="Wrap"
+                                                       Text="{Binding SelectedFeature.Note}" />
+                                        </StackPanel>
+                                        <Border Classes="well" Margin="6,8,6,0" Padding="10,6">
+                                            <StackPanel>
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Classes="eng" Text="MEASURED" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Classes="mono" FontSize="30" FontWeight="SemiBold"
+                                                               Text="{Binding SelectedFeature.MeasuredText}" />
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                                    <TextBlock Classes="eng" Text="NOMINAL" />
+                                                    <TextBlock Grid.Column="1" Classes="v" Text="{Binding SelectedFeature.NominalText}" />
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                                    <TextBlock Classes="eng" Text="TOLERANCE" />
+                                                    <TextBlock Grid.Column="1" Classes="v"
+                                                               Text="{Binding SelectedFeature.ToleranceText}" />
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                                    <TextBlock Classes="eng" Text="DEVIATION" />
+                                                    <TextBlock Grid.Column="1" Classes="v"
+                                                               Text="{Binding SelectedFeature.DeviationText}"
+                                                               Foreground="{Binding SelectedFeature.StatusBrush}" />
+                                                </Grid>
+                                                <c:ToleranceBar Feature="{Binding SelectedFeature.Def}" Height="30"
+                                                                Margin="0,6,0,0" />
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBlock Classes="unit" Text="LOWER LIMIT" />
+                                                    <TextBlock Grid.Column="1" Classes="unit" Text="NOMINAL"
+                                                               HorizontalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Classes="unit" Text="UPPER LIMIT"
+                                                               HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Margin="6,8,6,0" Padding="10,5" Background="#15171A"
+                                                BorderBrush="{Binding SelectedFeature.StatusBrush}" BorderThickness="3,0,0,0">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Classes="eng" Text="RESULT" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" FontSize="22" FontWeight="SemiBold"
+                                                           Text="{Binding SelectedFeature.StatusText}"
+                                                           Foreground="{Binding SelectedFeature.StatusBrush}" />
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock Margin="10,10,10,8" FontSize="13" Foreground="#7E8791" TextWrapping="Wrap"
+                                                   Text="Select a characteristic in the report or tap its label on the part. Measurements, tolerances and deviation maps are fictional and generated for this demonstration." />
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Panel>
+                        </Border>
+                    </c:BodyPanel>
+
+                    <!-- ============================== TIMELINE ============================== -->
+                    <Border Grid.Row="3" Classes="plate" Margin="6">
+                        <Grid RowDefinitions="Auto,Auto">
+                            <Border Classes="head" MinHeight="22">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="eng" Text="OPERATION TIMELINE · DRAG TO SCRUB"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Classes="unit" VerticalAlignment="Center"
+                                               Text="{Binding Remaining, StringFormat='REMAINING {0}'}" />
+                                </Grid>
+                            </Border>
+                            <c:TimelineView Grid.Row="1" x:Name="Timeline" Height="80" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- ============================== OVERLAYS ============================== -->
+            <Button Theme="{StaticResource RowButton}" Background="#99000000" Command="{Binding CloseOverlaysCommand}"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Cursor="Arrow">
+                <Button.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                        <Binding Path="IsConfigOpen" />
+                        <Binding Path="IsProjectsOpen" />
+                    </MultiBinding>
+                </Button.IsVisible>
+            </Button>
+
+            <!-- Simulation setup drawer -->
+            <Border Classes="drawer plate" Classes.open="{Binding IsConfigOpen}" Width="340" HorizontalAlignment="Right"
+                    BoxShadow="-6 0 24 0 #B0000000">
+                <Border.Transitions>
+                    <Transitions>
+                        <ThicknessTransition Property="Margin" Duration="0:0:0.26" Easing="CubicEaseOut" />
+                    </Transitions>
+                </Border.Transitions>
+                <Grid RowDefinitions="Auto,*">
+                    <c:BrushedPanel>
+                        <Grid ColumnDefinitions="*,Auto" Margin="12,8,8,8">
+                            <StackPanel>
+                                <TextBlock Text="SIMULATION SETUP" FontSize="19" FontWeight="SemiBold" LetterSpacing="1.5"
+                                           Foreground="#1C1F23" />
+                                <TextBlock Classes="engA" Text="NOTHING HERE REACHES A MACHINE" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Theme="{StaticResource KeyButton}" Content="CLOSE"
+                                    Command="{Binding ToggleConfigCommand}" VerticalAlignment="Center" />
+                        </Grid>
+                    </c:BrushedPanel>
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel Margin="10,8,10,12" Spacing="5">
+                            <TextBlock Classes="eng" Text="PLAYBACK SPEED" />
+                            <ItemsControl ItemsSource="{Binding Speeds}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:Choice">
+                                        <Button Theme="{StaticResource KeyButton}" Classes="opt"
+                                                Classes.sel="{Binding IsSelected}" Command="{Binding PickCommand}"
+                                                Content="{Binding Label}" FontFamily="{StaticResource Mono}" Padding="2,4"
+                                                Margin="1,0" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <ToggleButton Theme="{StaticResource KeyToggle}" Content="REPEAT CYCLE AFTER M30"
+                                          IsChecked="{Binding IsRepeat}" HorizontalAlignment="Stretch" Margin="1,0" />
+
+                            <TextBlock Classes="eng" Text="MATERIAL APPEARANCE" Margin="0,8,0,0" />
+                            <ItemsControl ItemsSource="{Binding Looks}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="3" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:Choice">
+                                        <Button Theme="{StaticResource KeyButton}" Classes="opt"
+                                                Classes.sel="{Binding IsSelected}" Command="{Binding PickCommand}"
+                                                Content="{Binding Label}" Padding="2,4" FontSize="12.5" Margin="1"
+                                                HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                                <TextBlock Classes="eng" Text="SIMULATED SPINDLE LOAD" />
+                                <TextBlock Grid.Column="1" Classes="v" Text="{Binding LoadPercentText}" />
+                            </Grid>
+                            <Slider Minimum="50" Maximum="150" Value="{Binding LoadPercent}" TickFrequency="10"
+                                    IsSnapToTickEnabled="True" />
+
+                            <TextBlock Classes="eng" Text="TOOL PATH DISPLAY" Margin="0,4,0,0" />
+                            <ItemsControl ItemsSource="{Binding PathModes}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:Choice">
+                                        <Button Theme="{StaticResource KeyButton}" Classes="opt"
+                                                Classes.sel="{Binding IsSelected}" Command="{Binding PickCommand}"
+                                                Content="{Binding Label}" Padding="2,4" Margin="1,0"
+                                                HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="eng" Text="ENVIRONMENTAL EFFECTS" Margin="0,8,0,0" />
+                            <UniformGrid Columns="2">
+                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="COOLANT FLOW"
+                                              IsChecked="{Binding ShowCoolant}" Margin="1" HorizontalAlignment="Stretch" />
+                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="CHIPS AND DEBRIS"
+                                              IsChecked="{Binding ShowChips}" Margin="1" HorizontalAlignment="Stretch" />
+                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="ENCLOSURE"
+                                              IsChecked="{Binding ShowEnclosure}" Margin="1" HorizontalAlignment="Stretch" />
+                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="RAW STOCK OUTLINE"
+                                              IsChecked="{Binding ShowStockGhost}" Margin="1"
+                                              HorizontalAlignment="Stretch" />
+                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="REMOVAL MAP"
+                                              IsChecked="{Binding ShowRemovalMap}" Margin="1"
+                                              HorizontalAlignment="Stretch" />
+                                <ToggleButton Theme="{StaticResource KeyToggle}" Content="X-RAY MACHINE"
+                                              IsChecked="{Binding ShowXRay}" Margin="1" HorizontalAlignment="Stretch" />
+                            </UniformGrid>
+
+                            <TextBlock Classes="eng" Text="FAULT SCENARIOS" Margin="0,8,0,0" />
+                            <Button Theme="{StaticResource KeyButton}" Classes="opt" Classes.sel="{Binding IsWearing}"
+                                    Command="{Binding WearScenarioCommand}" Content="{Binding WearText}"
+                                    HorizontalAlignment="Stretch" />
+                            <TextBlock FontSize="12.5" Foreground="#7E8791" TextWrapping="Wrap"
+                                       Text="Consumes the remaining life of the tool in the spindle: load and vibration climb, a wear warning is raised, then the machine stops with a tool-life alarm." />
+                            <ToggleButton Theme="{StaticResource KeyToggle}" Content="EXCESSIVE VIBRATION"
+                                          IsChecked="{Binding IsVibration}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                            <TextBlock FontSize="12.5" Foreground="#7E8791" TextWrapping="Wrap"
+                                       Text="Raises the accelerometer reading; the control answers with a warning and a 75 % feed override." />
+                            <Button Theme="{StaticResource KeyButton}" Command="{Binding InterruptCommand}"
+                                    Content="INTERRUPT MACHINING" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                            <TextBlock FontSize="12.5" Foreground="#7E8791" TextWrapping="Wrap"
+                                       Text="Opens the door interlock mid-cut. Acknowledge with RESET, then START to resume." />
+
+                            <Border Background="#1F1B10" BorderBrush="#5A4310" BorderThickness="1" Padding="9,6"
+                                    Margin="0,10,0,0">
+                                <TextBlock FontSize="12.5" Foreground="#FFB020" TextWrapping="Wrap"
+                                           Text="TAKTWERK TX-500 is a fictional machine. Every tool path, reading, alarm and measurement is generated locally for illustration and must not be used to run real equipment." />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Job library -->
+            <Border Classes="plate" IsVisible="{Binding IsProjectsOpen}" MaxWidth="900" Margin="12"
+                    VerticalAlignment="Center" BoxShadow="0 10 40 0 #C0000000">
+                <Grid RowDefinitions="Auto,*">
+                    <c:BrushedPanel>
+                        <Grid ColumnDefinitions="*,Auto" Margin="12,8,8,8">
+                            <StackPanel>
+                                <TextBlock Text="JOB LIBRARY" FontSize="19" FontWeight="SemiBold" LetterSpacing="1.5"
+                                           Foreground="#1C1F23" />
+                                <TextBlock Classes="engA" Text="FOUR DEMONSTRATION PROGRAMMES" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Theme="{StaticResource KeyButton}" Content="CLOSE"
+                                    Command="{Binding CloseOverlaysCommand}" VerticalAlignment="Center" />
+                        </Grid>
+                    </c:BrushedPanel>
+                    <ScrollViewer Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding Projects}" Margin="5">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Classes="jobs" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ProjectItem">
+                                    <Button Theme="{StaticResource RowButton}" Classes.sel="{Binding IsCurrent}"
+                                            Command="{Binding PickCommand}" Margin="3">
+                                        <Border Classes="well" Padding="8">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Image Source="{Binding Thumb}" Width="132" Height="88" Stretch="Uniform"
+                                                       VerticalAlignment="Top" />
+                                                <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                                    <StackPanel Orientation="Horizontal" Spacing="9">
+                                                        <TextBlock Classes="mono" FontSize="15" Text="{Binding ProgrammeNo}"
+                                                                   Foreground="#FF6A13" />
+                                                        <TextBlock Classes="eng" Text="ACTIVE" Foreground="#3DDC84"
+                                                                   IsVisible="{Binding IsCurrent}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <TextBlock FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                               Text="{Binding Name}" />
+                                                    <TextBlock FontSize="13" Foreground="#AEB6BE" TextWrapping="Wrap"
+                                                               Text="{Binding Subtitle}" />
+                                                    <TextBlock Classes="unit" Margin="0,4,0,0" Text="{Binding Material}"
+                                                               TextWrapping="Wrap" Foreground="#BFE6F5" />
+                                                    <TextBlock Classes="unit" Text="{Binding StockText}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Tool path generation -->
+            <Border IsVisible="{Binding IsBusy}" Background="#E6111315">
+                <Border Classes="plate" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,16"
+                        MaxWidth="420" Margin="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="TAKTWERK TX-500" FontSize="22" FontWeight="SemiBold" LetterSpacing="3" />
+                        <TextBlock Classes="eng" Text="{Binding BusyText}" TextWrapping="Wrap" Foreground="#FF6A13" />
+                        <ProgressBar IsIndeterminate="True" Height="4" />
+                        <TextBlock FontSize="12.5" Foreground="#7E8791" TextWrapping="Wrap"
+                                   Text="Non-operational simulation. Tool paths are illustrative and generated in your browser." />
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Panel>
+    </Grid>
+</UserControl>

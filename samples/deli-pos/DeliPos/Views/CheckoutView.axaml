@@ -1,0 +1,557 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeliPos.ViewModels"
+             xmlns:m="using:DeliPos.Models"
+             xmlns:v="using:DeliPos.Views"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.Views.CheckoutView"
+             x:DataType="vm:MainViewModel"
+             Foreground="{StaticResource OnOlive}">
+    <UserControl.Styles>
+        <Style Selector="Button.method">
+            <Setter Property="Padding" Value="8,12" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Background" Value="#263A4428" />
+            <Setter Property="Foreground" Value="{StaticResource OnOlive2}" />
+            <Setter Property="BorderBrush" Value="#4D5A3A" />
+            <Setter Property="BorderThickness" Value="1,1,1,4" />
+            <Setter Property="FontSize" Value="13.5" />
+        </Style>
+        <Style Selector="Button.method:pointerover">
+            <Setter Property="Foreground" Value="{StaticResource OnOlive}" />
+            <Setter Property="Background" Value="{StaticResource OliveSoft}" />
+        </Style>
+        <Style Selector="Button.method.on">
+            <Setter Property="Background" Value="{StaticResource Paper}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Terra}" />
+        </Style>
+        <Style Selector="Button.sugg">
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="MinWidth" Value="104" />
+            <Setter Property="Background" Value="{StaticResource Paper}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+        <Style Selector="Button.sugg:pointerover">
+            <Setter Property="Background" Value="{StaticResource Receipt}" />
+        </Style>
+        <Style Selector="Button.voucher">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+        <Style Selector="Button.voucher.spent">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="TextBlock.soft">
+            <Setter Property="Foreground" Value="{StaticResource OnOlive2}" />
+        </Style>
+        <Style Selector="TextBlock.kicker">
+            <Setter Property="Foreground" Value="{StaticResource OnOlive2}" />
+        </Style>
+
+        <!-- contactless rings -->
+        <Style Selector="Ellipse.ring">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Ellipse.ring.live">
+            <Style.Animations>
+                <Animation Duration="0:0:1.1" IterationCount="INFINITE" Easing="CubicEaseOut">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.85" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="0.45" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="0.45" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="1.25" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="1.25" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Ellipse.ring.late.live">
+            <Style.Animations>
+                <Animation Duration="0:0:1.1" Delay="0:0:0.45" IterationCount="INFINITE" Easing="CubicEaseOut">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.85" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="0.45" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="0.45" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="1.25" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="1.25" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <!-- the tick that lands when something is approved or finished -->
+        <Style Selector="Border.tick">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Border.tick.show">
+            <Style.Animations>
+                <Animation Duration="0:0:0.5" Easing="BackEaseOut" FillMode="Both">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="0.2" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="0.2" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="1" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Ellipse.beat">
+            <Style.Animations>
+                <Animation Duration="0:0:0.9" IterationCount="INFINITE" PlaybackDirection="Alternate">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.2" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Ellipse.beat.b">
+            <Style.Animations>
+                <Animation Duration="0:0:0.9" Delay="0:0:0.3" IterationCount="INFINITE" PlaybackDirection="Alternate">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.2" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Ellipse.beat.c">
+            <Style.Animations>
+                <Animation Duration="0:0:0.9" Delay="0:0:0.6" IterationCount="INFINITE" PlaybackDirection="Alternate">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.2" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <!-- wide layout -->
+        <Style Selector="Border#PaySummary">
+            <Setter Property="Width" Value="350" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="StackPanel#PayMain">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="30,0,0,0" />
+        </Style>
+        <Style Selector="Grid#Keypad">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="318" />
+            <Setter Property="Margin" Value="24,0,0,0" />
+        </Style>
+        <Style Selector="StackPanel#DoneText">
+            <Setter Property="Margin" Value="0,30,40,0" />
+            <Setter Property="MaxWidth" Value="520" />
+        </Style>
+        <Style Selector="Grid#DonePrinter">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+
+        <Style Selector="c|RollingNumber#TargetNumber">
+            <Setter Property="FontSize" Value="66" />
+        </Style>
+        <Style Selector="Grid#PayGrid">
+            <Setter Property="Margin" Value="28,8,28,28" />
+        </Style>
+        <Style Selector="TextBlock#DoneTitle">
+            <Setter Property="FontSize" Value="58" />
+            <Setter Property="LineHeight" Value="62" />
+        </Style>
+        <Style Selector="Grid#DoneGrid">
+            <Setter Property="Margin" Value="40,30,40,40" />
+        </Style>
+        <ContainerQuery Name="root" Query="max-width:1099">
+            <Style Selector="Border#PaySummary">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Margin" Value="0,24,0,0" />
+                <Setter Property="MaxWidth" Value="460" />
+            </Style>
+            <Style Selector="StackPanel#PayMain">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:759">
+            <Style Selector="Grid#Keypad">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Margin" Value="0,16,0,0" />
+            </Style>
+            <Style Selector="c|RollingNumber#TargetNumber">
+                <Setter Property="FontSize" Value="46" />
+            </Style>
+            <Style Selector="Grid#PayGrid">
+                <Setter Property="Margin" Value="14,4,14,20" />
+            </Style>
+            <Style Selector="Button.method TextBlock">
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+            <Style Selector="StackPanel#DoneText">
+                <Setter Property="Margin" Value="0,10,0,24" />
+            </Style>
+            <Style Selector="Grid#DonePrinter">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.Row" Value="1" />
+            </Style>
+            <Style Selector="TextBlock#DoneTitle">
+                <Setter Property="FontSize" Value="40" />
+                <Setter Property="LineHeight" Value="43" />
+            </Style>
+            <Style Selector="Grid#DoneGrid">
+                <Setter Property="Margin" Value="16,10,16,24" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Panel Background="{StaticResource OliveDeep}">
+        <c:Grain Opacity="0.5" />
+
+        <!-- ══ paying ══════════════════════════════════════════════════════ -->
+        <Grid RowDefinitions="Auto,*" IsVisible="{Binding IsPayStage}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,12,18,6">
+                <Button Classes="onolive" Command="{Binding CancelCheckoutCommand}" ToolTip.Tip="Back to the basket (Esc)">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Data="{StaticResource IcoBack}" Width="16" Height="16" />
+                        <TextBlock Text="Basket" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Grid.Column="1" Classes="serif" Text="Il conto" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="mono soft" Text="{Binding ClockText}" FontSize="13" VerticalAlignment="Center" />
+            </Grid>
+
+            <ScrollViewer Grid.Row="1">
+                <Grid x:Name="PayGrid" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" MaxWidth="1320">
+
+                    <!-- what is being paid for -->
+                    <Border x:Name="PaySummary" BoxShadow="0 10 30 0 #66000000">
+                        <Grid RowDefinitions="Auto,Auto,Auto">
+                            <c:TornEdge Fill="{StaticResource Receipt}" />
+                            <StackPanel Grid.Row="1" Background="{StaticResource Receipt}" TextElement.Foreground="{StaticResource Ink}">
+                                <StackPanel Margin="20,8,20,10" Spacing="2">
+                                    <TextBlock Classes="serif" Text="{Binding Brand}" FontSize="22" TextAlignment="Center" />
+                                    <TextBlock Classes="it" Text="{Binding Basket.Customer.Name}" IsVisible="{Binding Basket.HasCustomer}" FontSize="14"
+                                               TextAlignment="Center" />
+                                    <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+                                    <ItemsControl ItemsSource="{Binding Basket.Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="m:BasketLine">
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                                    <TextBlock FontSize="12.5" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Ink}">
+                                                        <Run Text="{Binding QtyText}" FontFamily="{StaticResource Mono}" FontSize="11" /><Run Text="  " /><Run Text="{Binding Product.Name}" />
+                                                    </TextBlock>
+                                                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding GrossText}" FontSize="12.5" Margin="8,0,0,0"
+                                                               Foreground="{StaticResource Ink}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Basket.HasDiscounts}">
+                                        <TextBlock Text="Discounts and rewards" FontSize="12.5" Foreground="{StaticResource Terra}" />
+                                        <c:RollingNumber Grid.Column="1" Kind="less" Value="{Binding Basket.DiscountTotal}" FontSize="12.5"
+                                                         Foreground="{StaticResource Terra}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="IVA included" FontSize="12.5" Foreground="{StaticResource Ink2}" />
+                                        <c:RollingNumber Grid.Column="1" Value="{Binding Basket.TaxTotal}" FontSize="12.5" Foreground="{StaticResource Ink2}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,2">
+                                        <TextBlock Classes="serif" Text="Totale" FontSize="22" VerticalAlignment="Bottom" Foreground="{StaticResource Ink}" />
+                                        <c:RollingNumber Grid.Column="1" Value="{Binding AmountDue}" FontSize="26" FontWeight="SemiBold"
+                                                         Foreground="{StaticResource Ink}" />
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Tenders}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="m:Payment">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" Classes="arrive" Margin="0,2">
+                                                    <c:Icon Data="{StaticResource IcoCheck}" Width="14" Height="14" TextElement.Foreground="{StaticResource Good}"
+                                                            Margin="0,0,6,0" VerticalAlignment="Top" />
+                                                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Label}" FontSize="10.5" TextWrapping="Wrap"
+                                                               Foreground="{StaticResource Ink2}" />
+                                                    <TextBlock Grid.Column="2" Classes="mono" Text="{Binding AmountText}" FontSize="12" Margin="8,0,0,0"
+                                                               Foreground="{StaticResource Ink}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasTenders}" Margin="0,2,0,0">
+                                        <TextBlock Text="Still to pay" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Terra}" />
+                                        <c:RollingNumber Grid.Column="1" Value="{Binding Remaining}" FontSize="14" FontWeight="SemiBold"
+                                                         Foreground="{StaticResource Terra}" />
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                            <c:TornEdge Grid.Row="2" Flip="True" Fill="{StaticResource Receipt}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- how -->
+                    <StackPanel x:Name="PayMain" Spacing="18">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Classes="kicker" Text="{Binding TargetCaption}" FontSize="12" />
+                                <c:RollingNumber x:Name="TargetNumber" Value="{Binding Target}" FontWeight="Medium" Foreground="#EAF2CF" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,12" IsVisible="{Binding HasTenders}">
+                                <TextBlock Classes="kicker" Text="PAID SO FAR" TextAlignment="Right" />
+                                <c:RollingNumber Value="{Binding AmountPaid}" FontSize="22" Foreground="{StaticResource OnOlive}" TextAlignment="Right" />
+                            </StackPanel>
+                        </Grid>
+
+                        <UniformGrid Columns="4" Margin="0,0,-8,0">
+                            <Button Classes="method" Classes.on="{Binding IsCard}" Command="{Binding SetMethodCommand}" CommandParameter="card">
+                                <StackPanel Spacing="5">
+                                    <c:Icon Data="{StaticResource IcoCard}" Width="26" Height="26" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Card" TextAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="method" Classes.on="{Binding IsCash}" Command="{Binding SetMethodCommand}" CommandParameter="cash">
+                                <StackPanel Spacing="5">
+                                    <c:Icon Data="{StaticResource IcoCash}" Width="26" Height="26" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Cash" TextAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="method" Classes.on="{Binding IsVoucher}" Command="{Binding SetMethodCommand}" CommandParameter="voucher">
+                                <StackPanel Spacing="5">
+                                    <c:Icon Data="{StaticResource IcoGift}" Width="26" Height="26" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Voucher" TextAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="method" Classes.on="{Binding IsSplit}" Command="{Binding SetMethodCommand}" CommandParameter="split">
+                                <StackPanel Spacing="5">
+                                    <c:Icon Data="{StaticResource IcoSplit}" Width="26" Height="26" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Split" TextAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </UniformGrid>
+
+                        <!-- card -->
+                        <WrapPanel IsVisible="{Binding IsCard}">
+                            <Panel Width="210" Height="236" Margin="0,0,24,0">
+                                <Ellipse Classes="ring" Classes.live="{Binding IsCardReading}" Width="200" Height="200" Stroke="#F0B79C" StrokeThickness="2" />
+                                <Ellipse Classes="ring late" Classes.live="{Binding IsCardReading}" Width="200" Height="200" Stroke="#F0B79C" StrokeThickness="2" />
+                                <c:ProductArt Kind="reader" C1="#46522F" C2="#DCE7B8" Width="190" Height="226" />
+                                <Border Classes="tick" Classes.show="{Binding IsCardApproved}" Width="84" Height="84" CornerRadius="42"
+                                        Background="{StaticResource Good}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <c:Icon Data="{StaticResource IcoCheck}" Width="50" Height="50" Stroke="2.4" TextElement.Foreground="#FFFDF7" />
+                                </Border>
+                            </Panel>
+                            <StackPanel VerticalAlignment="Center" Spacing="12" MaxWidth="430" Margin="0,8,0,0">
+                                <TextBlock Classes="serif" Text="{Binding CardStatus}" FontSize="31" LineHeight="36" TextWrapping="Wrap" />
+                                <TextBlock Classes="soft" FontSize="13.5" TextWrapping="Wrap"
+                                           Text="Contactless card, phone or watch. This reader is a simulation: nothing is charged and no card details are read." />
+                                <StackPanel Orientation="Horizontal" Spacing="8" Height="14" IsVisible="{Binding IsCardBusy}">
+                                    <Ellipse Classes="beat" Width="10" Height="10" Fill="#F0B79C" />
+                                    <Ellipse Classes="beat b" Width="10" Height="10" Fill="#F0B79C" />
+                                    <Ellipse Classes="beat c" Width="10" Height="10" Fill="#F0B79C" />
+                                </StackPanel>
+                                <Button Classes="primary" HorizontalAlignment="Left" Padding="22,15" IsVisible="{Binding IsCardIdle}"
+                                        Command="{Binding StartCardCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <c:Icon Data="{StaticResource IcoWave}" Width="22" Height="22" />
+                                        <TextBlock Text="Simulate a tap for" FontSize="15" VerticalAlignment="Center" />
+                                        <c:RollingNumber Value="{Binding Target}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <!-- cash and split share the keypad -->
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" IsVisible="{Binding ShowKeypad}">
+                            <StackPanel Spacing="12">
+                                <Border Background="#14180D" BorderBrush="#4D5A3A" BorderThickness="1" Padding="18,10,18,12">
+                                    <StackPanel>
+                                        <TextBlock Classes="kicker" Text="CASH RECEIVED" IsVisible="{Binding IsCash}" />
+                                        <TextBlock Classes="kicker" Text="PART TO TAKE NOW" IsVisible="{Binding IsSplit}" />
+                                        <TextBlock Classes="mono" Text="{Binding EntryDisplay}" FontSize="44" FontWeight="Medium" TextAlignment="Right"
+                                                   Foreground="#EAF2CF" />
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Spacing="10" IsVisible="{Binding IsCash}">
+                                    <TextBlock Classes="kicker" Text="OR TAP WHAT THE CUSTOMER HANDED OVER" />
+                                    <ItemsControl ItemsSource="{Binding Suggestions}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:CashSuggestion">
+                                                <Button Classes="sugg"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SuggestCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <StackPanel>
+                                                        <TextBlock Classes="mono" Text="{Binding Label}" FontSize="18" FontWeight="Medium" TextAlignment="Center" />
+                                                        <TextBlock Classes="mono" Text="{Binding Caption}" FontSize="10" Foreground="{StaticResource Ink2}"
+                                                                   TextAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="serif" Text="Change due" FontSize="24" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                                        <c:RollingNumber Grid.Column="1" Value="{Binding ChangeDue}" FontSize="40" FontWeight="Medium" Foreground="#F0B79C" />
+                                    </Grid>
+                                    <Button Classes="primary" Padding="22,15" Command="{Binding AcceptCashCommand}">
+                                        <TextBlock Text="Take the cash  ·  Enter" FontSize="15" />
+                                    </Button>
+                                </StackPanel>
+
+                                <StackPanel Spacing="10" IsVisible="{Binding IsSplit}">
+                                    <TextBlock Classes="soft" Text="{Binding SplitCaption}" FontSize="14" TextWrapping="Wrap" />
+                                    <WrapPanel>
+                                        <Button Classes="onolive" Content="2 ways" Margin="0,0,8,8" Command="{Binding SplitCommand}" CommandParameter="2" />
+                                        <Button Classes="onolive" Content="3 ways" Margin="0,0,8,8" Command="{Binding SplitCommand}" CommandParameter="3" />
+                                        <Button Classes="onolive" Content="4 ways" Margin="0,0,8,8" Command="{Binding SplitCommand}" CommandParameter="4" />
+                                        <Button Classes="onolive" Content="No split" Margin="0,0,8,8" Command="{Binding SplitCommand}" CommandParameter="0" />
+                                    </WrapPanel>
+                                    <Button Classes="onolive" HorizontalAlignment="Left" Command="{Binding CustomPartCommand}"
+                                            Content="Use the keyed amount as the next part" />
+                                    <TextBlock Classes="kicker" Text="TAKE THIS PART BY" Margin="0,6,0,0" />
+                                    <WrapPanel>
+                                        <Button Classes="primary" Margin="0,0,8,8" Command="{Binding SetMethodCommand}" CommandParameter="card" Content="Card" />
+                                        <Button Classes="primary" Margin="0,0,8,8" Command="{Binding SetMethodCommand}" CommandParameter="cash" Content="Cash" />
+                                        <Button Classes="primary" Margin="0,0,8,8" Command="{Binding SetMethodCommand}" CommandParameter="voucher" Content="Voucher" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Grid x:Name="Keypad" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" VerticalAlignment="Top">
+                                <Button Classes="key" Grid.Row="0" Grid.Column="0" Margin="3" Content="7" Command="{Binding KeyCommand}" CommandParameter="7" />
+                                <Button Classes="key" Grid.Row="0" Grid.Column="1" Margin="3" Content="8" Command="{Binding KeyCommand}" CommandParameter="8" />
+                                <Button Classes="key" Grid.Row="0" Grid.Column="2" Margin="3" Content="9" Command="{Binding KeyCommand}" CommandParameter="9" />
+                                <Button Classes="key" Grid.Row="1" Grid.Column="0" Margin="3" Content="4" Command="{Binding KeyCommand}" CommandParameter="4" />
+                                <Button Classes="key" Grid.Row="1" Grid.Column="1" Margin="3" Content="5" Command="{Binding KeyCommand}" CommandParameter="5" />
+                                <Button Classes="key" Grid.Row="1" Grid.Column="2" Margin="3" Content="6" Command="{Binding KeyCommand}" CommandParameter="6" />
+                                <Button Classes="key" Grid.Row="2" Grid.Column="0" Margin="3" Content="1" Command="{Binding KeyCommand}" CommandParameter="1" />
+                                <Button Classes="key" Grid.Row="2" Grid.Column="1" Margin="3" Content="2" Command="{Binding KeyCommand}" CommandParameter="2" />
+                                <Button Classes="key" Grid.Row="2" Grid.Column="2" Margin="3" Content="3" Command="{Binding KeyCommand}" CommandParameter="3" />
+                                <Button Classes="key" Grid.Row="3" Grid.Column="0" Margin="3" Content="00" Command="{Binding KeyCommand}" CommandParameter="00" />
+                                <Button Classes="key" Grid.Row="3" Grid.Column="1" Margin="3" Content="0" Command="{Binding KeyCommand}" CommandParameter="0" />
+                                <Button Classes="key" Grid.Row="3" Grid.Column="2" Margin="3" Content="." Command="{Binding KeyCommand}" CommandParameter="." />
+                                <Button Classes="key" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="3" Command="{Binding KeyCommand}"
+                                        CommandParameter="back" ToolTip.Tip="Backspace">
+                                    <c:Icon Data="{StaticResource IcoBackspace}" Width="30" Height="30" />
+                                </Button>
+                                <Button Classes="key" Grid.Row="4" Grid.Column="2" Margin="3" Content="C" Command="{Binding KeyCommand}" CommandParameter="clear" />
+                            </Grid>
+                        </Grid>
+
+                        <!-- gift vouchers -->
+                        <StackPanel Spacing="12" IsVisible="{Binding IsVoucher}">
+                            <TextBlock Classes="soft" FontSize="14" TextWrapping="Wrap"
+                                       Text="Tap a voucher from the drawer, or type the code printed on it. A voucher pays what it can; the rest goes to another method." />
+                            <ItemsControl ItemsSource="{Binding Store.Vouchers}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <c:FlowGridPanel MinItemWidth="230" Spacing="10" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:GiftVoucher">
+                                        <Button Classes="voucher" Classes.spent="{Binding IsSpent}"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RedeemVoucherCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Border Background="{StaticResource Terra}" Width="46">
+                                                    <c:Icon Data="{StaticResource IcoGift}" Width="24" Height="24" TextElement.Foreground="#FFF8EE" />
+                                                </Border>
+                                                <Border Grid.Column="1" Background="{StaticResource Receipt}" Padding="12,9">
+                                                    <StackPanel>
+                                                        <TextBlock Classes="it" Text="{Binding Occasion}" FontSize="16" />
+                                                        <TextBlock Classes="mono" Text="{Binding Code}" FontSize="10.5" Foreground="{StaticResource Ink2}" />
+                                                        <TextBlock Classes="mono" Text="{Binding BalanceText}" FontSize="20" FontWeight="Medium" Margin="0,2,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid ColumnDefinitions="*,Auto" MaxWidth="520" HorizontalAlignment="Left">
+                                <TextBox Text="{Binding VoucherCode}" PlaceholderText="BO-0000-NOME" FontFamily="{StaticResource Mono}" MinWidth="220" />
+                                <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" Command="{Binding RedeemCodeCommand}" Content="Redeem" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ══ processing ══════════════════════════════════════════════════ -->
+        <StackPanel IsVisible="{Binding IsProcessingStage}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18">
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                <Ellipse Classes="beat" Width="16" Height="16" Fill="#F0B79C" />
+                <Ellipse Classes="beat b" Width="16" Height="16" Fill="#F0B79C" />
+                <Ellipse Classes="beat c" Width="16" Height="16" Fill="#F0B79C" />
+            </StackPanel>
+            <TextBlock Classes="serif" Text="Closing the sale…" FontSize="34" TextAlignment="Center" />
+            <TextBlock Classes="mono soft" Text="writing the receipt · updating stock and points" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- ══ done ════════════════════════════════════════════════════════ -->
+        <ScrollViewer IsVisible="{Binding IsDoneStage}">
+            <Grid x:Name="DoneGrid" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" MaxWidth="1100">
+                <StackPanel x:Name="DoneText" Spacing="14">
+                    <Border Classes="tick" Classes.show="{Binding IsDoneStage}" Width="96" Height="96" CornerRadius="48" Background="{StaticResource Good}"
+                            HorizontalAlignment="Left">
+                        <c:Icon Data="{StaticResource IcoCheck}" Width="58" Height="58" Stroke="2.4" TextElement.Foreground="#FFFDF7" />
+                    </Border>
+                    <TextBlock x:Name="DoneTitle" Classes="serif" Text="{Binding DoneHeadline}" TextWrapping="Wrap" />
+                    <TextBlock Classes="mono soft" Text="{Binding DoneDetail}" FontSize="13" TextWrapping="Wrap" />
+                    <StackPanel IsVisible="{Binding DoneHasChange}" Margin="0,6,0,0">
+                        <TextBlock Classes="kicker" Text="CHANGE TO HAND BACK" />
+                        <TextBlock Classes="mono" Text="{Binding DoneChange}" FontSize="58" FontWeight="Medium" Foreground="#F0B79C" />
+                    </StackPanel>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Classes="primary" Padding="26,16" Margin="0,0,10,10" Command="{Binding NewSaleCommand}">
+                            <TextBlock Classes="serif" Text="Next customer" FontSize="21" />
+                        </Button>
+                        <Button Classes="onolive" Padding="20,16" Margin="0,0,10,10" Command="{Binding ViewLastReceiptCommand}" Content="Open the receipt" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <Grid x:Name="DonePrinter" RowDefinitions="Auto,Auto" Width="330" VerticalAlignment="Top">
+                    <Border Grid.Row="1" ClipToBounds="True" Margin="20,-8,20,0">
+                        <v:ReceiptPaper x:Name="DonePaper" DataContext="{Binding LastReceipt}" />
+                    </Border>
+                    <Border Height="72" Background="#14180D" BorderBrush="#566040" BorderThickness="1" CornerRadius="6,6,2,2">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,12" VerticalAlignment="Top">
+                                <Ellipse Classes="beat" Width="8" Height="8" Fill="#8FC25A" VerticalAlignment="Center" />
+                                <TextBlock Classes="mono soft" Text="STAMPANTE · BANCO 02" FontSize="10" LetterSpacing="1.4" />
+                            </StackPanel>
+                            <Border Height="9" Margin="14,0,14,9" VerticalAlignment="Bottom" Background="#050603" CornerRadius="2" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

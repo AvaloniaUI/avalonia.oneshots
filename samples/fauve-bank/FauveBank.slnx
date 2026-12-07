@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="FauveBank.Browser/FauveBank.Browser.csproj" />
+  <Project Path="FauveBank.Desktop/FauveBank.Desktop.csproj" />
+  <Project Path="FauveBank/FauveBank.csproj" />
+</Solution>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Atrium.Browser/Atrium.Browser.csproj" />
+  <Project Path="Atrium.Desktop/Atrium.Desktop.csproj" />
+  <Project Path="Atrium/Atrium.csproj" />
+</Solution>

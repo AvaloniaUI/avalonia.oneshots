@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <FontFamily x:Key="DisplayFont">avares://TheatreOps/Assets/Fonts#Poppins</FontFamily>
+    <FontFamily x:Key="BodyFont">avares://TheatreOps/Assets/Fonts#Lato</FontFamily>
+    <FontFamily x:Key="ContentControlThemeFontFamily">avares://TheatreOps/Assets/Fonts#Lato</FontFamily>
+
+    <Color x:Key="ChalkColor">#F8F7F2</Color>
+    <Color x:Key="CobaltColor">#1638B4</Color>
+    <Color x:Key="ApricotColor">#F29E5C</Color>
+
+    <SolidColorBrush x:Key="Chalk" Color="#F8F7F2" />
+    <SolidColorBrush x:Key="Paper" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Cobalt" Color="#1638B4" />
+    <SolidColorBrush x:Key="CobaltDeep" Color="#0E2580" />
+    <SolidColorBrush x:Key="CobaltMid" Color="#3D5DD3" />
+    <SolidColorBrush x:Key="Cornflower" Color="#DCE4FA" />
+    <SolidColorBrush x:Key="CornflowerLight" Color="#ECF0FC" />
+    <SolidColorBrush x:Key="CornflowerDeep" Color="#B8C8F3" />
+    <SolidColorBrush x:Key="Rule" Color="#C7D2F0" />
+    <SolidColorBrush x:Key="RuleFaint" Color="#E2E8F7" />
+    <SolidColorBrush x:Key="Apricot" Color="#F29E5C" />
+    <SolidColorBrush x:Key="ApricotSoft" Color="#FCE3CF" />
+    <SolidColorBrush x:Key="ApricotDeep" Color="#B85F1E" />
+    <SolidColorBrush x:Key="Alert" Color="#D23A52" />
+    <SolidColorBrush x:Key="AlertSoft" Color="#FADDE2" />
+    <SolidColorBrush x:Key="Ink" Color="#14224F" />
+    <SolidColorBrush x:Key="Muted" Color="#5E6B98" />
+
+    <!-- Fluent accent follows the cobalt identity. -->
+    <Color x:Key="SystemAccentColor">#1638B4</Color>
+    <Color x:Key="SystemAccentColorDark1">#0E2580</Color>
+    <Color x:Key="SystemAccentColorLight1">#3D5DD3</Color>
+</ResourceDictionary>

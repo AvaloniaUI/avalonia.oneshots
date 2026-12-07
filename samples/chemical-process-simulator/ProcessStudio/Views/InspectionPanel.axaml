@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProcessStudio.ViewModels"
+             xmlns:c="using:ProcessStudio.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="ProcessStudio.Views.InspectionPanel"
+             x:DataType="vm:MainViewModel"
+             Background="{StaticResource PaperBrush}">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Instruments">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Width" Value="300" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="Border#Instruments[(c|Responsive.Narrow)=True]">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Height" Value="214" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="ScrollViewer#InstScroll">
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        </Style>
+        <Style Selector="ScrollViewer#InstScroll[(c|Responsive.Narrow)=True]">
+            <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style Selector="StackPanel.block">
+            <Setter Property="Width" Value="268" />
+            <Setter Property="Margin" Value="16,12,8,6" />
+            <Setter Property="Spacing" Value="4" />
+        </Style>
+        <Style Selector="StackPanel.block[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="176" />
+            <Setter Property="Margin" Value="12,8,4,4" />
+        </Style>
+        <Style Selector="charts|CircularGaugeChart">
+            <Setter Property="Height" Value="150" />
+        </Style>
+        <Style Selector="charts|CircularGaugeChart[(c|Responsive.Narrow)=True]">
+            <Setter Property="Height" Value="140" />
+        </Style>
+        <Style Selector="charts|LinearGaugeChart">
+            <Setter Property="Height" Value="176" />
+            <Setter Property="Width" Value="64" />
+        </Style>
+        <Style Selector="charts|LinearGaugeChart[(c|Responsive.Narrow)=True]">
+            <Setter Property="Height" Value="150" />
+        </Style>
+        <Style Selector="TextBlock.big">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Section title block -->
+        <Border Background="{StaticResource PaperDeepBrush}" BorderBrush="{StaticResource RuleStrongBrush}" BorderThickness="0,0,0,1" Padding="18,10,10,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                    <TextBlock x:Name="SectionCaption" Text="INSPECTION · SECTION A–A" Classes="mono" FontSize="8.5" Foreground="{StaticResource VioletBrush}" LetterSpacing="1" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding Inspector.Title}" Classes="heading" FontSize="20" />
+                        <TextBlock Text="{Binding Inspector.Subtitle}" Classes="mono soft" FontSize="10" VerticalAlignment="Bottom" Margin="0,0,0,3" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ClockText}" Classes="mono" FontSize="12" VerticalAlignment="Center" />
+                    <Button Content="CLOSE · ESC" Command="{Binding CloseInspectionCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="Body" Grid.Row="1" ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+            <c:CutawayView x:Name="Cutaway" />
+
+            <Border x:Name="Instruments" Background="{StaticResource PaperDeepBrush}" BorderBrush="{StaticResource RuleStrongBrush}">
+                <ScrollViewer x:Name="InstScroll">
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Classes="block">
+                            <TextBlock x:Name="PressCaption" Text="PRESSURE · kPa" Classes="caption" />
+                            <charts:CircularGaugeChart x:Name="PressureGauge" />
+                        </StackPanel>
+                        <StackPanel Classes="block">
+                            <TextBlock x:Name="FlowCaption" Text="OUTFLOW · m³/h" Classes="caption" />
+                            <charts:CircularGaugeChart x:Name="FlowGauge" />
+                        </StackPanel>
+                        <StackPanel Classes="block">
+                            <TextBlock Text="TEMPERATURE SCALES · °C" Classes="caption" />
+                            <Grid ColumnDefinitions="Auto,Auto,*">
+                                <StackPanel Spacing="2">
+                                    <charts:LinearGaugeChart x:Name="TempA" />
+                                    <TextBlock x:Name="TempACaption" Text="TOP" Classes="mono faint" FontSize="8" HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="TempAValue" Classes="big" HorizontalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="2" Margin="10,0,0,0">
+                                    <charts:LinearGaugeChart x:Name="TempB" />
+                                    <TextBlock x:Name="TempBCaption" Text="BOTTOM" Classes="mono faint" FontSize="8" HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="TempBValue" Classes="big" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Classes="block">
+                            <TextBlock Text="LIVE VALUES" Classes="caption" />
+                            <ItemsControl ItemsSource="{Binding Inspector.Measures}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MeasureRow">
+                                        <Grid ColumnDefinitions="*,Auto" Height="22">
+                                            <TextBlock Text="{Binding Label}" Classes="mono soft" FontSize="8.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Value}" Classes="mono" FontSize="11" FontWeight="Medium" />
+                                                <TextBlock Text="{Binding Unit}" Classes="mono faint" FontSize="8" VerticalAlignment="Bottom" />
+                                            </StackPanel>
+                                            <Rectangle Grid.ColumnSpan="2" Height="1" VerticalAlignment="Bottom" Fill="{StaticResource RuleBrush}" Opacity="0.5" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </WrapPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:c="using:Atrium.Controls"
+             x:Class="Atrium.Views.ModelView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="StackPanel.tools">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,16,0" />
+        </Style>
+        <Style Selector="Border.focus">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="16" />
+        </Style>
+        <!-- the floating inspector sits on the right below 1100 px, so the camera tools move left -->
+        <Style Selector="StackPanel.tools[(c|Responsive.Medium)=True]">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="16,124,0,0" />
+        </Style>
+        <Style Selector="StackPanel.tools[(c|Responsive.Narrow)=True]">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,64,8,0" />
+        </Style>
+        <Style Selector="Border.focus[(c|Responsive.Narrow)=True]">
+            <Setter Property="Margin" Value="8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Border.legend[(c|Responsive.Narrow)=True]">
+            <Setter Property="Margin" Value="8" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <c:HospitalModel x:Name="Model"
+                         Simulation="{Binding Sim}"
+                         FocusLevel="{Binding FocusLevel}"
+                         PlanView="{Binding PlanView}"
+                         SelectedBed="{Binding SelectedBed}"
+                         SelectedRoom="{Binding SelectedRoom}"
+                         HighlightDepartment="{Binding HighlightDepartment}" />
+
+        <!-- where am I -->
+        <Border Classes="sheet focus" VerticalAlignment="Top" Padding="12,9">
+            <StackPanel Spacing="8">
+                <StackPanel>
+                    <TextBlock Classes="label" Text="{Binding ScenarioTitle}" />
+                    <TextBlock Classes="h2" Text="{Binding FocusText}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Classes="small" Classes.on="{Binding IsOverview}" Command="{Binding OverviewCommand}" ToolTip.Tip="Whole building">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Path Classes="ic" Data="{StaticResource IcBuilding}" Width="13" Height="13" />
+                            <TextBlock Text="Building" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="small" Command="{Binding FloorDownCommand}" ToolTip.Tip="Floor below">
+                        <Path Classes="ic" Data="{StaticResource IcDown}" Width="13" Height="13" />
+                    </Button>
+                    <Button Classes="small" Command="{Binding FloorUpCommand}" ToolTip.Tip="Floor above">
+                        <Path Classes="ic" Data="{StaticResource IcUp}" Width="13" Height="13" />
+                    </Button>
+                    <Button Classes="small" Classes.on="{Binding PlanView}" Command="{Binding TogglePlanCommand}" ToolTip.Tip="Switch between the isometric model and the floor plan">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Path Classes="ic" Data="{StaticResource IcPlan}" Width="13" Height="13" />
+                            <TextBlock Text="Plan" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- camera -->
+        <StackPanel Classes="tools" Spacing="6">
+            <Button Classes="icon" Click="OnRotateLeft" ToolTip.Tip="Rotate left"><Path Classes="ic" Data="{StaticResource IcRotL}" /></Button>
+            <Button Classes="icon" Click="OnRotateRight" ToolTip.Tip="Rotate right"><Path Classes="ic" Data="{StaticResource IcRotR}" /></Button>
+            <Button Classes="icon" Click="OnZoomIn" ToolTip.Tip="Zoom in"><Path Classes="ic" Data="{StaticResource IcZoomIn}" /></Button>
+            <Button Classes="icon" Click="OnZoomOut" ToolTip.Tip="Zoom out"><Path Classes="ic" Data="{StaticResource IcMinus}" /></Button>
+            <Button Classes="icon" Click="OnResetView" ToolTip.Tip="Reset the view"><Path Classes="ic" Data="{StaticResource IcFrame}" /></Button>
+        </StackPanel>
+
+        <!-- latest activity -->
+        <Border Classes="sheet wide-only" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16" Padding="12,10" Width="330">
+            <StackPanel Spacing="6">
+                <TextBlock Classes="label" Text="LATEST ACTIVITY" />
+                <ItemsControl ItemsSource="{Binding Feed}" MaxHeight="150" ClipToBounds="True">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LogRow">
+                            <Grid ColumnDefinitions="40,*" Margin="0,2">
+                                <TextBlock Classes="num small" Text="{Binding Time}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- hint -->
+        <TextBlock Classes="small not-narrow" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="18,0,0,14" Opacity="0.8" FontSize="11.5"
+                   Text="Drag to pan · right-drag or Shift-drag to rotate · scroll to zoom · drag an occupied bed on to a free one to plan a move" />
+    </Panel>
+</UserControl>

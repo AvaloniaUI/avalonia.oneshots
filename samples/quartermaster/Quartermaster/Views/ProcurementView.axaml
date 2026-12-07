@@ -1,0 +1,396 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:c="using:Quartermaster.Controls"
+             xmlns:d="using:Quartermaster.Drawing"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Quartermaster.Views.ProcurementView"
+             x:DataType="vm:ProcurementVm">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.doc">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+        <Style Selector="Border.sheet">
+            <Setter Property="Padding" Value="14,12" />
+        </Style>
+        <Style Selector="Border.sheet[(c|Responsive.Mid)=True]">
+            <Setter Property="Padding" Value="30,24" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Classes="page">
+        <Grid RowDefinitions="Auto,*">
+            <WrapPanel Margin="0,0,0,2">
+                <StackPanel Margin="0,0,16,6" VerticalAlignment="Center">
+                    <c:StencilText Text="PROCUREMENT" Size="21" />
+                    <TextBlock Classes="lbl" Text="{Binding RequestSummary}" />
+                </StackPanel>
+                <WrapPanel Margin="0,0,12,6" VerticalAlignment="Center">
+                    <Button Content="PURCHASE REQUESTS" Classes.on="{Binding IsRequests}" Command="{Binding TabCommand}" CommandParameter="0" />
+                    <Button Content="SUPPLIER RECORDS" Classes.on="{Binding IsSuppliers}" Command="{Binding TabCommand}" CommandParameter="1" Margin="-1,0,0,0" />
+                    <Button Content="OUTSTANDING DELIVERIES" Classes.on="{Binding IsDeliveries}" Command="{Binding TabCommand}" CommandParameter="2" Margin="-1,0,0,0" />
+                    <Button Content="EXPENDITURE" Classes.on="{Binding IsExpenditure}" Command="{Binding TabCommand}" CommandParameter="3" Margin="-1,0,0,0" />
+                </WrapPanel>
+            </WrapPanel>
+
+            <Panel Grid.Row="1">
+                <!-- purchase requests: register on the left, typeset request on the right -->
+                <c:SplitPanel Classes="split" SideFirst="True" SideWidth="330" IsVisible="{Binding IsRequests}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <Border Classes="sheet" Background="{StaticResource WhiteBrush}" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" MaxWidth="900"
+                                IsVisible="{Binding HasRequest}">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="doc" Text="AJMA FORM 1149 · REQUEST FOR PURCHASE OF STORES" FontSize="10" TextTrimming="CharacterEllipsis" />
+                                        <c:StencilText Text="PURCHASE REQUEST" Size="25" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" BorderBrush="{Binding DocBrush}" BorderThickness="2" Padding="8,3" Margin="0,6,8,0" VerticalAlignment="Top" RenderTransform="rotate(-4deg)">
+                                        <TextBlock Text="{Binding DocState}" Foreground="{Binding DocBrush}" FontWeight="SemiBold" FontSize="15" />
+                                    </Border>
+                                </Grid>
+                                <Border BorderBrush="{StaticResource CharcoalBrush}" BorderThickness="0,2,0,1" Padding="0,6">
+                                    <WrapPanel>
+                                        <StackPanel Margin="0,0,26,4">
+                                            <TextBlock Classes="lbl" Text="DOCUMENT NO." />
+                                            <TextBlock Classes="doc" Text="{Binding DocId}" FontWeight="SemiBold" FontSize="14" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,26,4">
+                                            <TextBlock Classes="lbl" Text="DATE RAISED" />
+                                            <TextBlock Classes="doc" Text="{Binding DocDate}" FontSize="14" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,26,4">
+                                            <TextBlock Classes="lbl" Text="RAISED BY" />
+                                            <TextBlock Classes="doc" Text="{Binding DocRequester}" FontSize="14" />
+                                        </StackPanel>
+                                    </WrapPanel>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Classes="lbl" Text="SUPPLIER" />
+                                    <TextBlock Text="{Binding DocSupplier}" FontWeight="SemiBold" FontSize="17" TextWrapping="Wrap" />
+                                    <TextBlock Classes="doc" Text="{Binding DocSupplierDetail}" TextWrapping="Wrap" FontSize="10.5" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Classes="lbl" Text="JUSTIFICATION" />
+                                    <TextBlock Text="{Binding DocJustification}" FontSize="14.5" TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <StackPanel>
+                                    <Border Background="{StaticResource CharcoalBrush}" Padding="6,3">
+                                        <Grid ColumnDefinitions="30,*,44,78">
+                                            <TextBlock Classes="doc" Text="LN" Foreground="{StaticResource WhiteBrush}" FontSize="10" />
+                                            <TextBlock Grid.Column="1" Classes="doc" Text="DESCRIPTION OF STORES · SELECT A LINE TO EXPAND" Foreground="{StaticResource WhiteBrush}" FontSize="10" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Classes="doc" Text="QTY" Foreground="{StaticResource WhiteBrush}" FontSize="10" TextAlignment="Right" />
+                                            <TextBlock Grid.Column="3" Classes="doc" Text="VALUE" Foreground="{StaticResource WhiteBrush}" FontSize="10" TextAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PrLineRow">
+                                                <Border Classes="rule">
+                                                    <StackPanel>
+                                                        <Button Classes="bare" Command="{Binding ToggleCommand}">
+                                                            <Grid ColumnDefinitions="30,*,44,78" Margin="6,4">
+                                                                <TextBlock Classes="doc" Text="{Binding No}" VerticalAlignment="Center" />
+                                                                <StackPanel Grid.Column="1">
+                                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+                                                                    <TextBlock Classes="lbl" Text="{Binding PartNo}" />
+                                                                </StackPanel>
+                                                                <TextBlock Grid.Column="2" Classes="doc" Text="{Binding Qty}" TextAlignment="Right" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="3" Classes="doc" Text="{Binding Total}" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                                            </Grid>
+                                                        </Button>
+                                                        <Border Background="{StaticResource PaperBrush}" Padding="36,5,8,6" IsVisible="{Binding IsOpen}">
+                                                            <Grid ColumnDefinitions="Auto,*">
+                                                                <Border Classes="plate" Background="{StaticResource WhiteBrush}" Width="70" Height="54" VerticalAlignment="Top">
+                                                                    <c:PartIllustration Kind="{Binding Kind}" />
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                                    <TextBlock Classes="doc" Text="{Binding Unit, StringFormat='UNIT PRICE {0}'}" />
+                                                                    <TextBlock Classes="lbl" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="6,5">
+                                        <TextBlock Classes="doc" Text="TOTAL VALUE OF REQUEST" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="doc" Text="{Binding DocTotal}" FontWeight="SemiBold" FontSize="15" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- approval block -->
+                                <StackPanel>
+                                    <TextBlock Classes="lbl" Text="APPROVAL" Margin="0,0,0,3" />
+                                    <WrapPanel>
+                                        <Border BorderBrush="{StaticResource CharcoalBrush}" BorderThickness="1" Padding="8,5" Margin="0,0,8,6" MinWidth="224">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Border Width="16" Height="16" BorderBrush="{StaticResource CharcoalBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                                    <Rectangle Fill="{StaticResource OliveBrush}" Margin="2" IsVisible="{Binding Sign1Done}" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                    <TextBlock Text="{Binding Sign1}" FontWeight="SemiBold" />
+                                                    <TextBlock Classes="doc" Text="{Binding Sign1State}" FontSize="10" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                        <Border BorderBrush="{StaticResource CharcoalBrush}" BorderThickness="1" Padding="8,5" Margin="0,0,8,6" MinWidth="224">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Border Width="16" Height="16" BorderBrush="{StaticResource CharcoalBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                                    <Rectangle Fill="{StaticResource OliveBrush}" Margin="2" IsVisible="{Binding Sign2Done}" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                    <TextBlock Text="{Binding Sign2}" FontWeight="SemiBold" />
+                                                    <TextBlock Classes="doc" Text="{Binding Sign2State}" FontSize="10" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </WrapPanel>
+                                    <ItemsControl ItemsSource="{Binding Actions}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PrAct">
+                                                <Button Content="{Binding Label}" Classes.accent="{Binding Primary}" Margin="0,0,6,4"
+                                                        Command="{Binding $parent[ItemsControl].((vm:ProcurementVm)DataContext).ActCommand}" CommandParameter="{Binding}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <StackPanel>
+                                    <TextBlock Classes="lbl" Text="DELIVERY PROGRESS" Margin="0,0,0,2" />
+                                    <c:StepTimeline Steps="{Binding Steps}" />
+                                </StackPanel>
+                                <TextBlock Classes="doc" FontSize="9" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                                           Text="FICTIONAL DOCUMENT GENERATED BY THE QUARTERMASTER LOGISTICS CONTROL SYSTEM. NOT A CONTRACT." />
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+
+                    <DockPanel>
+                        <ComboBox DockPanel.Dock="Top" ItemsSource="{Binding StateOptions}" SelectedIndex="{Binding StateIx}" Margin="0,0,0,6" />
+                        <Border Classes="plate" Background="{StaticResource PaperBrush}" c:Responsive.NarrowHeight="250">
+                            <ListBox ItemsSource="{Binding Requests}" SelectedItem="{Binding SelectedRequest}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PrRow">
+                                        <Grid ColumnDefinitions="5,*,Auto" Margin="0,3,6,3">
+                                            <Rectangle Fill="{Binding Brush}" />
+                                            <StackPanel Grid.Column="1" Margin="7,0,0,0">
+                                                <TextBlock Text="{Binding Id}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="12" />
+                                                <TextBlock Text="{Binding Supplier}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="lbl" Text="{Binding State}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                                                <TextBlock Classes="mono" Text="{Binding Total}" TextAlignment="Right" FontWeight="SemiBold" />
+                                                <TextBlock Classes="lbl" Text="{Binding Date}" TextAlignment="Right" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </DockPanel>
+                </c:SplitPanel>
+
+                <!-- supplier records -->
+                <c:SplitPanel Classes="split" SideFirst="True" SideWidth="330" IsVisible="{Binding IsSuppliers}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="6" IsVisible="{Binding HasSupplier}">
+                            <Border Classes="band">
+                                <TextBlock Text="{Binding SupName}" TextWrapping="Wrap" />
+                            </Border>
+                            <StackPanel Margin="2,0">
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="130,*">
+                                        <TextBlock Classes="lbl" Text="LOCATION" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding SupPlace}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="130,*">
+                                        <TextBlock Classes="lbl" Text="SPECIALITY" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding SupSpeciality}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="130,*">
+                                        <TextBlock Classes="lbl" Text="ACCOUNT CONTACT" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding SupContact}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="130,*">
+                                        <TextBlock Classes="lbl" Text="FRAMEWORK CONTRACT" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding SupContract}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="130,*">
+                                        <TextBlock Classes="lbl" Text="STANDARD LEAD TIME" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding SupLead}" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="130,*,Auto">
+                                        <TextBlock Classes="lbl" Text="DELIVERED ON TIME" VerticalAlignment="Center" />
+                                        <c:Meter Grid.Column="1" Value="{Binding SupOnTimeValue}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding SupOnTime}" Margin="8,0,0,0" FontWeight="SemiBold" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="130,*">
+                                        <TextBlock Classes="lbl" Text="VALUE OF REQUESTS" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding SupSpend}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                            <c:SplitPanel Classes="split" SideWidth="380">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="PARTS SUPPLIED" Margin="0,2" />
+                                    <ItemsControl ItemsSource="{Binding SupParts}" ItemTemplate="{StaticResource Line4Row}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="RECENT REQUESTS · SELECT TO OPEN" Margin="0,2" />
+                                    <ItemsControl ItemsSource="{Binding SupRequests}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:Line4">
+                                                <Button Classes="bare"
+                                                        Command="{Binding $parent[ItemsControl].((vm:ProcurementVm)DataContext).OpenRequestCommand}" CommandParameter="{Binding}">
+                                                    <Border Classes="rule" Padding="0,4">
+                                                        <Grid ColumnDefinitions="4,Auto,*,Auto">
+                                                            <Rectangle Fill="{Binding Brush}" />
+                                                            <TextBlock Grid.Column="1" Classes="mono" Text="{Binding A}" Margin="7,0,10,0" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                            <StackPanel Grid.Column="2">
+                                                                <TextBlock Text="{Binding C}" FontSize="13" FontWeight="Medium" />
+                                                                <TextBlock Classes="lbl" Text="{Binding B}" />
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="3" Classes="mono" Text="{Binding D}" VerticalAlignment="Center" Margin="6,0,2,0" />
+                                                        </Grid>
+                                                    </Border>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </c:SplitPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Classes="plate" Background="{StaticResource PaperBrush}" c:Responsive.NarrowHeight="250">
+                        <ListBox ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SupplierRow">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="8,4">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Classes="lbl" Text="{Binding Id}" />
+                                                <TextBlock Classes="lbl" Text="{Binding Place}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding OnTime}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="6,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </c:SplitPanel>
+
+                <!-- outstanding deliveries -->
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsDeliveries}">
+                    <StackPanel>
+                        <TextBlock Classes="lbl" Text="NO DELIVERIES OUTSTANDING" Margin="2,8" IsVisible="{Binding NoDeliveries}" />
+                        <ItemsControl ItemsSource="{Binding Deliveries}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DeliveryRow">
+                                    <Border Classes="plate" Background="{StaticResource PaperBrush}" Margin="0,0,0,6" Padding="0,0,8,6">
+                                        <Grid ColumnDefinitions="6,*">
+                                            <Rectangle Fill="{Binding Brush}" />
+                                            <StackPanel Grid.Column="1" Margin="10,6,0,0">
+                                                <WrapPanel>
+                                                    <TextBlock Text="{Binding Id}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="13" Margin="0,0,12,2" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Supplier}" FontWeight="SemiBold" FontSize="15" Margin="0,0,12,2" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="mono" Text="{Binding Eta}" Margin="0,0,12,2" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="mono" Text="{Binding Due}" Foreground="{Binding Brush}" FontWeight="SemiBold" Margin="0,0,12,2" VerticalAlignment="Center" />
+                                                </WrapPanel>
+                                                <c:StepTimeline Steps="{Binding Steps}" Margin="0,2,0,4" />
+                                                <WrapPanel>
+                                                    <Button Classes="small accent" Content="{Binding NextLabel}" Margin="0,0,6,0"
+                                                            Command="{Binding $parent[ItemsControl].((vm:ProcurementVm)DataContext).AdvanceCommand}" CommandParameter="{Binding}" />
+                                                    <Button Classes="small" Content="OPEN REQUEST"
+                                                            Command="{Binding $parent[ItemsControl].((vm:ProcurementVm)DataContext).ShowDeliveryCommand}" CommandParameter="{Binding}" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- historical expenditure -->
+                <c:SplitPanel Classes="split" SideWidth="400" IsVisible="{Binding IsExpenditure}">
+                    <Border Classes="plate" Background="{StaticResource PaperBrush}" Padding="8" c:Responsive.NarrowHeight="330">
+                        <charts:CartesianChart Title="PROCUREMENT EXPENDITURE BY MONTH · EUR THOUSAND" IsAnimationEnabled="False" ShowLegend="False"
+                                               TextElement.FontFamily="{StaticResource CondFont}">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis />
+                            </charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:BarSeries Title="Expenditure" ItemsSource="{Binding Spend}" ValuePath="A" CategoryPath="Label"
+                                                  Fill="{StaticResource OliveBrush}" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                    </Border>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="6">
+                            <Border Classes="band">
+                                <TextBlock Text="EXPENDITURE · REPORTING YEAR 2026" />
+                            </Border>
+                            <Grid ColumnDefinitions="*,*">
+                                <StackPanel>
+                                    <TextBlock Classes="lbl" Text="COMMITTED TO DATE" />
+                                    <TextBlock Text="{Binding SpendTotal}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="19" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="lbl" Text="OPEN COMMITMENTS" />
+                                    <TextBlock Text="{Binding SpendOpen}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="19" Foreground="{StaticResource OrangeDarkBrush}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Classes="h2" Text="BY SUPPLIER" />
+                            <ItemsControl ItemsSource="{Binding SupplierSpend}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:Line4">
+                                        <Border Classes="rule" Padding="0,3">
+                                            <Grid ColumnDefinitions="*,Auto,48">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding A}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Classes="lbl" Text="{Binding B}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding C}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding D}" VerticalAlignment="Center" TextAlignment="Right" FontSize="10.5" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </c:SplitPanel>
+            </Panel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

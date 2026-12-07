@@ -1,0 +1,174 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeliPos.ViewModels"
+             xmlns:m="using:DeliPos.Models"
+             xmlns:v="using:DeliPos.Views"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.Views.DialogsView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Rectangle.laser">
+            <Style.Animations>
+                <Animation Duration="0:0:0.9" IterationCount="INFINITE" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="TranslateTransform.Y" Value="-34" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="TranslateTransform.Y" Value="34" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <!-- ── basket discount ───────────────────────────────────────────── -->
+        <Border Classes="scrim" IsVisible="{Binding IsDiscountOpen}">
+            <Border Classes="dialog" MaxWidth="460" HorizontalAlignment="Stretch">
+                <StackPanel Margin="22,18,22,20" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Classes="kicker" Text="WHOLE BASKET" />
+                            <TextBlock Classes="serif" Text="Sconto" FontSize="30" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="tool" VerticalAlignment="Top" Command="{Binding CloseDiscountCommand}">
+                            <c:Icon Data="{StaticResource IcoClose}" />
+                        </Button>
+                    </Grid>
+                    <TextBlock Classes="mono" Text="{Binding DiscountSummary}" FontSize="12" Foreground="{StaticResource Terra}" TextWrapping="Wrap" />
+                    <TextBlock Classes="kicker" Text="PER CENT OFF" Margin="0,4,0,0" />
+                    <WrapPanel>
+                        <Button Classes="chip" Content="5%" Margin="0,0,6,6" MinWidth="62" Command="{Binding BasketPctCommand}" CommandParameter="0.05" />
+                        <Button Classes="chip" Content="10%" Margin="0,0,6,6" MinWidth="62" Command="{Binding BasketPctCommand}" CommandParameter="0.10" />
+                        <Button Classes="chip" Content="15%" Margin="0,0,6,6" MinWidth="62" Command="{Binding BasketPctCommand}" CommandParameter="0.15" />
+                        <Button Classes="chip" Content="20%" Margin="0,0,6,6" MinWidth="62" Command="{Binding BasketPctCommand}" CommandParameter="0.20" />
+                        <Button Classes="chip" Content="Staff 25%" Margin="0,0,6,6" Command="{Binding BasketPctCommand}" CommandParameter="0.25" />
+                    </WrapPanel>
+                    <TextBlock Classes="kicker" Text="MONEY OFF" Margin="0,4,0,0" />
+                    <WrapPanel>
+                        <Button Classes="chip" Content="€1.00" Margin="0,0,6,6" MinWidth="62" Command="{Binding BasketFixedCommand}" CommandParameter="1" />
+                        <Button Classes="chip" Content="€2.00" Margin="0,0,6,6" MinWidth="62" Command="{Binding BasketFixedCommand}" CommandParameter="2" />
+                        <Button Classes="chip" Content="€5.00" Margin="0,0,6,6" MinWidth="62" Command="{Binding BasketFixedCommand}" CommandParameter="5" />
+                        <Button Classes="chip" Content="€10.00" Margin="0,0,6,6" MinWidth="62" Command="{Binding BasketFixedCommand}" CommandParameter="10" />
+                    </WrapPanel>
+                    <Button Classes="ghost" Margin="0,8,0,0" Command="{Binding BasketPctCommand}" CommandParameter="0" Content="Remove the basket discount" />
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- ── note ──────────────────────────────────────────────────────── -->
+        <Border Classes="scrim" IsVisible="{Binding IsNoteOpen}">
+            <Border Classes="dialog" MaxWidth="480" HorizontalAlignment="Stretch">
+                <StackPanel Margin="22,18,22,20" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Classes="kicker" Text="PRINTED ON THE RECEIPT" />
+                            <TextBlock Classes="serif" Text="Nota" FontSize="30" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="tool" VerticalAlignment="Top" Command="{Binding CloseNoteCommand}">
+                            <c:Icon Data="{StaticResource IcoClose}" />
+                        </Button>
+                    </Grid>
+                    <TextBox Text="{Binding NoteDraft}" AcceptsReturn="True" TextWrapping="Wrap" Height="92" VerticalContentAlignment="Top"
+                             PlaceholderText="Gift wrap, slice thin, collect at five…" MaxLength="140" />
+                    <WrapPanel>
+                        <Button Classes="chip" Content="Gift wrap" Margin="0,0,6,6" Command="{Binding QuickNoteCommand}" CommandParameter="Gift wrap" />
+                        <Button Classes="chip" Content="Slice thin" Margin="0,0,6,6" Command="{Binding QuickNoteCommand}" CommandParameter="Slice thin" />
+                        <Button Classes="chip" Content="Vacuum pack" Margin="0,0,6,6" Command="{Binding QuickNoteCommand}" CommandParameter="Vacuum pack" />
+                        <Button Classes="chip" Content="Collect at 17:00" Margin="0,0,6,6" Command="{Binding QuickNoteCommand}" CommandParameter="Collect at 17:00" />
+                    </WrapPanel>
+                    <Grid ColumnDefinitions="Auto,*" Margin="0,6,0,0">
+                        <Button Classes="ghost" Padding="18,13" Command="{Binding ClearNoteCommand}" Content="Clear" />
+                        <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" Command="{Binding SaveNoteCommand}" Content="Save the note" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- ── barcode scanner ───────────────────────────────────────────── -->
+        <Border Classes="scrim" IsVisible="{Binding IsScanOpen}">
+            <Border Classes="dialog" MaxWidth="380" HorizontalAlignment="Stretch">
+                <StackPanel Margin="22,20,22,22" Spacing="12">
+                    <TextBlock Classes="kicker" Text="SCANNER · SIMULATED" TextAlignment="Center" />
+                    <Border Background="#1A1F12" Height="150" ClipToBounds="True">
+                        <Panel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="3" Height="84"
+                                        IsVisible="{Binding !ScanFound}">
+                                <Rectangle Width="3" Fill="#EAF2CF" /><Rectangle Width="1" Fill="#EAF2CF" /><Rectangle Width="4" Fill="#EAF2CF" />
+                                <Rectangle Width="2" Fill="#EAF2CF" /><Rectangle Width="1" Fill="#EAF2CF" /><Rectangle Width="3" Fill="#EAF2CF" />
+                                <Rectangle Width="5" Fill="#EAF2CF" /><Rectangle Width="1" Fill="#EAF2CF" /><Rectangle Width="2" Fill="#EAF2CF" />
+                                <Rectangle Width="4" Fill="#EAF2CF" /><Rectangle Width="1" Fill="#EAF2CF" /><Rectangle Width="3" Fill="#EAF2CF" />
+                                <Rectangle Width="2" Fill="#EAF2CF" /><Rectangle Width="5" Fill="#EAF2CF" /><Rectangle Width="1" Fill="#EAF2CF" />
+                                <Rectangle Width="3" Fill="#EAF2CF" /><Rectangle Width="2" Fill="#EAF2CF" /><Rectangle Width="4" Fill="#EAF2CF" />
+                                <Rectangle Width="1" Fill="#EAF2CF" /><Rectangle Width="3" Fill="#EAF2CF" /><Rectangle Width="2" Fill="#EAF2CF" />
+                            </StackPanel>
+                            <Rectangle Classes="laser" Height="2" Fill="#E0573A" Margin="18,0" VerticalAlignment="Center" IsVisible="{Binding !ScanFound}" />
+                            <c:ProductArt Kind="{Binding ScannedProduct.Art}" C1="{Binding ScannedProduct.C1}" C2="{Binding ScannedProduct.C2}"
+                                          Margin="14" IsVisible="{Binding ScanFound}" />
+                        </Panel>
+                    </Border>
+                    <TextBlock Classes="serif" Text="{Binding ScannedProduct.Name}" FontSize="21" TextAlignment="Center" TextWrapping="Wrap"
+                               IsVisible="{Binding ScanFound}" />
+                    <TextBlock Classes="mono" Text="{Binding ScanStatus}" FontSize="12.5" Foreground="{StaticResource Ink2}" TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- ── printer: reprints and the Z report ────────────────────────── -->
+        <Border Classes="scrim" IsVisible="{Binding IsPrinterOpen}">
+            <Border Classes="dialog" MaxWidth="440" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MaxHeight="860"
+                    Background="{StaticResource OliveDeep}" BorderBrush="#4D5A3A">
+                <Grid RowDefinitions="Auto,*,Auto" Margin="20,16,20,18">
+                    <TextBlock Classes="mono" Text="{Binding PrinterTitle}" FontSize="12" Foreground="{StaticResource OnOlive2}" TextAlignment="Center"
+                               Margin="0,0,0,12" TextWrapping="Wrap" />
+                    <ScrollViewer Grid.Row="1">
+                        <Grid RowDefinitions="Auto,Auto" MaxWidth="360">
+                            <Border x:Name="PrintClip" Grid.Row="1" ClipToBounds="True" Margin="22,-8,22,0">
+                                <Panel x:Name="PrintPaper">
+                                    <v:ReceiptPaper DataContext="{Binding PrinterReceipt}" IsVisible="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).IsPrintingReceipt}" />
+                                    <Grid RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding IsPrintingZ}">
+                                        <c:TornEdge Fill="{StaticResource Receipt}" />
+                                        <StackPanel Grid.Row="1" Background="{StaticResource Receipt}">
+                                            <StackPanel Margin="20,8,20,12" Spacing="3">
+                                                <TextBlock Classes="serif" Text="Chiusura · Z" FontSize="24" TextAlignment="Center" Foreground="{StaticResource Ink}" />
+                                                <TextBlock Classes="mono" Text="{Binding ReportPeriod}" FontSize="10" Foreground="{StaticResource Ink2}"
+                                                           TextAlignment="Center" />
+                                                <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+                                                <ItemsControl ItemsSource="{Binding ZRows}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="m:ReportRow">
+                                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                                                                <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="{StaticResource Ink}" />
+                                                                <c:DotLeader Grid.Column="1" Margin="3,0" Brush="{StaticResource Hair}" />
+                                                                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Value}" FontSize="12.5"
+                                                                           Foreground="{StaticResource Ink}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <c:DotLeader Height="9" Brush="{StaticResource Muted}" />
+                                                <TextBlock Classes="it" Text="Buona serata" FontSize="15" TextAlignment="Center" Foreground="{StaticResource Ink}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <c:TornEdge Grid.Row="2" Flip="True" Fill="{StaticResource Receipt}" />
+                                    </Grid>
+                                </Panel>
+                            </Border>
+                            <Border Height="70" Background="#14180D" BorderBrush="#566040" BorderThickness="1" CornerRadius="6,6,2,2">
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,12" VerticalAlignment="Top">
+                                        <Ellipse Width="8" Height="8" Fill="#8FC25A" VerticalAlignment="Center" />
+                                        <TextBlock Classes="mono" Text="STAMPANTE · BANCO 02" FontSize="10" LetterSpacing="1.4" Foreground="{StaticResource OnOlive2}" />
+                                    </StackPanel>
+                                    <Border Height="9" Margin="14,0,14,9" VerticalAlignment="Bottom" Background="#050603" CornerRadius="2" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+                    <Button Grid.Row="2" Classes="primary" Margin="0,14,0,0" Command="{Binding ClosePrinterCommand}" Content="Tear off and close" />
+                </Grid>
+            </Border>
+        </Border>
+    </Panel>
+</UserControl>

@@ -1,0 +1,174 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TheatreOps.ViewModels"
+             xmlns:c="using:TheatreOps.Controls"
+             x:Class="TheatreOps.Views.EquipmentView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="workspace">
+        <Border Classes="page" Padding="0,14,0,14">
+            <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                <!-- Device types with illustrations and live counts -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding KindSummaries}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EquipmentKindSummary">
+                                <Button Classes="row" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).OpenKindCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding BreakdownText}">
+                                    <Border Classes="panel" Width="176" Padding="10,8">
+                                        <Grid ColumnDefinitions="64,*">
+                                            <c:EquipmentIllustration Kind="{Binding Kind}" Width="60" Height="46" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label}" FontSize="11.5" FontWeight="Bold" TextWrapping="Wrap" MaxLines="2" LineHeight="14" />
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <TextBlock Classes="disp" Text="{Binding Available}" FontSize="22" FontWeight="Light" Foreground="{StaticResource Cobalt}" />
+                                                    <TextBlock Classes="small" VerticalAlignment="Bottom" Margin="0,0,0,5"><Run Text="of " /><Run Text="{Binding Total}" /><Run Text=" free" /></TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Classes="small" FontSize="10.5" Foreground="{StaticResource Alert}" IsVisible="{Binding HasMaintenance}"><Run Text="{Binding Maintenance}" /><Run Text=" in maintenance" /></TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Grid Grid.Row="1" Classes="split" ColumnDefinitions="*,Auto" RowDefinitions="*,Auto" ColumnSpacing="14" RowSpacing="14">
+                    <!-- Availability matrix -->
+                    <Border Classes="panel main">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Classes="head" Margin="14,10,14,8">
+                                <StackPanel>
+                                    <TextBlock Classes="kicker" Text="AVAILABILITY MATRIX · 15-MINUTE SLOTS" />
+                                    <TextBlock Classes="h2" Text="Equipment across the day" />
+                                </StackPanel>
+                                <ComboBox ItemsSource="{Binding KindOptions}" SelectedItem="{Binding SelectedKind}" Classes="kinds" VerticalAlignment="Center">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:KindOption">
+                                            <TextBlock Text="{Binding Label}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+                            <WrapPanel DockPanel.Dock="Bottom" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" Margin="14,6,14,10">
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#F4F6FD" BorderBrush="{StaticResource Rule}" BorderThickness="1" /><TextBlock Classes="small" Text="Available" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#C9D6F7" /><TextBlock Classes="small" Text="Reserved" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="{StaticResource Cobalt}" /><TextBlock Classes="small" Text="In use" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="{StaticResource Apricot}" /><TextBlock Classes="small" Text="Reprocessing" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#9AA0B2" /><TextBlock Classes="small" Text="Maintenance" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" BorderBrush="{StaticResource Alert}" BorderThickness="2" /><TextBlock Classes="small" Text="Conflict" /></StackPanel>
+                            </WrapPanel>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                <c:EquipmentMatrix Hospital="{Binding Hospital}" Now="{Binding Now}" KindFilter="{Binding SelectedKind.Kind}"
+                                                   SelectedEquipment="{Binding SelectedEquipment}" SelectCommand="{Binding SelectEquipmentCommand}" />
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Selected device -->
+                    <Border Classes="panel side">
+                        <ScrollViewer>
+                            <StackPanel DataContext="{Binding EquipmentDetail}" x:DataType="vm:EquipmentDetailViewModel" Margin="16,14" Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="kicker" Text="{Binding KindLabel}" />
+                                        <TextBlock Classes="disp" Text="{Binding Id}" FontSize="40" Margin="0,0,0,4" FontWeight="Light" Foreground="{StaticResource Cobalt}" />
+                                        <TextBlock Text="{Binding Model}" FontWeight="Bold" FontSize="13" />
+                                        <TextBlock Classes="small"><Run Text="Serial " /><Run Text="{Binding Serial}" /></TextBlock>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Classes="pill" Background="{Binding StateBrush}" BorderBrush="{StaticResource Rule}" BorderThickness="1" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding StateText}" Foreground="{Binding StateInk}" />
+                                    </Border>
+                                </Grid>
+                                <Border Background="{StaticResource CornflowerLight}" Padding="10" Height="150">
+                                    <c:EquipmentIllustration Kind="{Binding Kind}" />
+                                </Border>
+                                <Border IsVisible="{Binding HasConflict}" Background="{StaticResource AlertSoft}" BorderBrush="{StaticResource Alert}" BorderThickness="3,0,0,0" Padding="10,8">
+                                    <TextBlock Classes="small" Foreground="{StaticResource Alert}" FontWeight="Bold" Text="Booking conflict: this device is double-booked or reserved during maintenance." />
+                                </Border>
+                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                                    <StackPanel><TextBlock Classes="kicker" Text="LOCATION" /><TextBlock Text="{Binding LocationText}" FontSize="12.5" TextWrapping="Wrap" /></StackPanel>
+                                    <StackPanel Grid.Column="1"><TextBlock Classes="kicker" Text="HOME" /><TextBlock Text="{Binding Home}" FontSize="12.5" TextWrapping="Wrap" /></StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2"><TextBlock Classes="kicker" Text="NEXT" /><TextBlock Text="{Binding NextText}" FontSize="12.5" TextWrapping="Wrap" /><TextBlock Classes="small" Text="{Binding Reprocess}" /></StackPanel>
+                                </Grid>
+                                <Button Classes="flat" HorizontalAlignment="Left" Command="{Binding ToggleOutageCommand}">
+                                    <Panel>
+                                        <TextBlock Text="Withdraw for maintenance (2 h)" IsVisible="{Binding !IsOut}" Foreground="{StaticResource Cobalt}" />
+                                        <TextBlock Text="Return to service" IsVisible="{Binding IsOut}" Foreground="{StaticResource Cobalt}" />
+                                    </Panel>
+                                </Button>
+
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="kicker" Text="ASSIGN TO PROCEDURE" />
+                                    <Border Classes="rule" />
+                                    <ComboBox ItemsSource="{Binding Assignable}" SelectedItem="{Binding AssignTarget}" PlaceholderText="Choose a procedure…" HorizontalAlignment="Stretch">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ProcedureOption">
+                                                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Classes="solid" Content="Assign device" HorizontalAlignment="Left" Command="{Binding AssignCommand}" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="kicker" Text="RESERVATIONS TODAY" />
+                                    <Border Classes="rule" />
+                                    <TextBlock Classes="small" Text="No reservations" IsVisible="{Binding !Reservations.Count}" />
+                                    <ItemsControl ItemsSource="{Binding Reservations}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:EquipmentReservationViewModel">
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                                                    <Button Classes="row" Command="{Binding $parent[ItemsControl].((vm:EquipmentDetailViewModel)DataContext).OpenProcedureCommand}" CommandParameter="{Binding}">
+                                                        <StackPanel>
+                                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                <TextBlock Text="{Binding ProcedureLine}" FontWeight="Bold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                                <Border Classes="pill" Background="{StaticResource Alert}" Padding="5,0" IsVisible="{Binding IsConflict}">
+                                                                    <TextBlock Text="CONFLICT" Foreground="White" FontSize="9" />
+                                                                </Border>
+                                                            </StackPanel>
+                                                            <TextBlock Classes="small" Text="{Binding TheatreLine}" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Grid.Column="1" Classes="flat" Content="Release" VerticalAlignment="Center"
+                                                            Command="{Binding $parent[ItemsControl].((vm:EquipmentDetailViewModel)DataContext).ReleaseCommand}" CommandParameter="{Binding}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="kicker" Text="MAINTENANCE WINDOWS" />
+                                    <Border Classes="rule" />
+                                    <TextBlock Classes="small" Text="None scheduled" IsVisible="{Binding !Outages.Count}" />
+                                    <ItemsControl ItemsSource="{Binding Outages}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock Classes="small" Text="{Binding}" Foreground="{StaticResource Ink}" Margin="0,2" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </ScrollViewer>
+    <UserControl.Styles>
+        <Style Selector="ComboBox.kinds"><Setter Property="Width" Value="210" /></Style>
+        <Style Selector="Grid.head > ComboBox.kinds"><Setter Property="Grid.Column" Value="1" /></Style>
+        <Style Selector="Grid.head[(c|Responsive.Narrow)=True] > ComboBox.kinds">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

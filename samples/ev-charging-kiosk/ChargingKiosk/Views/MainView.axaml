@@ -1,0 +1,272 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:v="using:ChargingKiosk.Views"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="fonts:Inter#Inter">
+
+    <UserControl.Styles>
+        <!-- Phone-first defaults. -->
+        <Style Selector=":is(Control).page">
+            <Setter Property="Margin" Value="22,8,22,28" />
+        </Style>
+        <Style Selector="Grid.bar">
+            <Setter Property="Margin" Value="22,14,22,6" />
+        </Style>
+        <Style Selector="Grid.split > :is(Control).colA">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.split > :is(Control).colB">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,28,0,0" />
+        </Style>
+        <Style Selector=":is(Control).wide-only">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).roomy-only">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.demo">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+
+        <!-- Tablets and up: bigger type, more air. -->
+        <Style Selector=":is(Control).page[(c|Responsive.Roomy)=True]">
+            <Setter Property="Margin" Value="44,12,44,36" />
+        </Style>
+        <Style Selector="Grid.bar[(c|Responsive.Roomy)=True]">
+            <Setter Property="Margin" Value="44,18,44,6" />
+        </Style>
+        <Style Selector=":is(Control).roomy-only[(c|Responsive.Roomy)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="c|DisplayText.hero[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="88" />
+        </Style>
+        <Style Selector="c|DisplayText.h1[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="60" />
+        </Style>
+        <Style Selector="c|DisplayText.h2[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="34" />
+        </Style>
+        <Style Selector="c|DisplayText.mark[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.num.xl[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="108" />
+            <Setter Property="LetterSpacing" Value="-4.5" />
+        </Style>
+        <Style Selector="TextBlock.num.l[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="58" />
+            <Setter Property="LetterSpacing" Value="-2" />
+        </Style>
+        <Style Selector="TextBlock.num.m[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="32" />
+        </Style>
+        <Style Selector="TextBlock.body[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="LineHeight" Value="27" />
+        </Style>
+        <Style Selector="TextBlock.lead[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="LineHeight" Value="31" />
+        </Style>
+        <Style Selector="TextBlock.eyebrow[(c|Responsive.Roomy)=True]">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Border.demo[(c|Responsive.Roomy)=True]">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Width" Value="460" />
+        </Style>
+
+        <!-- Big displays. -->
+        <Style Selector=":is(Control).page[(c|Responsive.Big)=True]">
+            <Setter Property="Margin" Value="64,12,64,36" />
+        </Style>
+        <Style Selector="Grid.bar[(c|Responsive.Big)=True]">
+            <Setter Property="Margin" Value="64,20,64,6" />
+        </Style>
+
+        <!-- Big and tall displays get the largest type. -->
+        <Style Selector="c|DisplayText.hero[(c|Responsive.Grand)=True]">
+            <Setter Property="FontSize" Value="118" />
+        </Style>
+        <Style Selector="c|DisplayText.h1[(c|Responsive.Grand)=True]">
+            <Setter Property="FontSize" Value="76" />
+        </Style>
+        <Style Selector="c|DisplayText.h2[(c|Responsive.Grand)=True]">
+            <Setter Property="FontSize" Value="38" />
+        </Style>
+        <Style Selector="TextBlock.num.xl[(c|Responsive.Grand)=True]">
+            <Setter Property="FontSize" Value="128" />
+            <Setter Property="LetterSpacing" Value="-5.5" />
+        </Style>
+        <Style Selector="TextBlock.num.l[(c|Responsive.Grand)=True]">
+            <Setter Property="FontSize" Value="64" />
+        </Style>
+
+        <!-- Landscape: wider than tall. Two columns side by side. -->
+        <Style Selector="Grid.split > :is(Control).colA[(c|Responsive.Wide)=True]">
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Grid.RowSpan" Value="2" />
+            <Setter Property="Margin" Value="0,0,28,0" />
+        </Style>
+        <Style Selector="Grid.split > :is(Control).colB[(c|Responsive.Wide)=True]">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Grid.RowSpan" Value="2" />
+            <Setter Property="Margin" Value="28,0,0,0" />
+        </Style>
+        <Style Selector=":is(Control).wide-only[(c|Responsive.Wide)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector=":is(Control).tall-only[(c|Responsive.Wide)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Step ticks. -->
+        <Style Selector="Border.tick">
+            <Setter Property="Height" Value="5" />
+            <Setter Property="CornerRadius" Value="2.5" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Opacity" Value="0.24" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.4" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.tick.on">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <Style Selector="Border.scrim">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.scrim.open">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel x:Name="Root" Container.Name="root" Container.Sizing="WidthAndHeight" ClipToBounds="True">
+        <!-- Breakpoints. The container queries run once, on this probe, and set the Responsive
+             flags on it; the stage below copies them and every control inherits them from there.
+             The probe sits beside the stage, not above it, so the flags never feed back. -->
+        <Border x:Name="Probe" Width="0" Height="0" IsHitTestVisible="False"
+                HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Border.Styles>
+                <ContainerQuery Name="root" Query="min-width:600">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Roomy" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="root" Query="min-width:1180">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Big" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="root" Query="min-width:1180 and min-height:900">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Grand" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <!-- Wider than tall, in steps, because a query cannot compare width with height. -->
+                <ContainerQuery Name="root"
+                                Query="min-width:760 and max-height:759, min-width:960 and max-height:959, min-width:1160 and max-height:1159, min-width:1400 and max-height:1399, min-width:1700">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Wide" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+
+        <Panel c:Responsive.Roomy="{Binding #Probe.(c:Responsive.Roomy)}"
+               c:Responsive.Big="{Binding #Probe.(c:Responsive.Big)}"
+               c:Responsive.Grand="{Binding #Probe.(c:Responsive.Grand)}"
+               c:Responsive.Wide="{Binding #Probe.(c:Responsive.Wide)}">
+        <!-- Full-screen colour that glides from one screen's mood to the next. -->
+        <Border Background="{Binding Backdrop}">
+            <Border.Transitions>
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.55" Easing="CubicEaseInOut" />
+                </Transitions>
+            </Border.Transitions>
+
+        <Grid RowDefinitions="Auto,*">
+            <!-- Slim chrome: back, wordmark, progress, clock. -->
+            <Grid Grid.Row="0" Classes="bar" ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+                  TextElement.Foreground="{Binding Chrome}">
+                <Button Grid.Column="0" Classes="k round" Margin="0,0,12,0"
+                        BorderBrush="{Binding Chrome}" Foreground="{Binding Chrome}"
+                        IsVisible="{Binding CanGoBack}" Command="{Binding BackCommand}"
+                        ToolTip.Tip="Back">
+                    <Path Data="M 14 4 L 6 12 L 14 20" Stroke="{Binding Chrome}" StrokeThickness="3"
+                          StrokeLineCap="Round" StrokeJoin="Round" Width="20" Height="24" />
+                </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                    <Path Data="M 12 0 L 2 14 L 9 14 L 7 24 L 18 9 L 11 9 Z" Fill="{Binding Chrome}"
+                          Width="18" Height="24" VerticalAlignment="Center" />
+                    <c:DisplayText Classes="mark" Text="VOLTHAVN" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- The wrapper carries the breakpoint; a binding on the ticks themselves would outrank it. -->
+                <Panel Grid.Column="2" Classes="roomy-only">
+                <Grid ColumnDefinitions="*,*,*,*,*" MaxWidth="260" Margin="18,0"
+                      VerticalAlignment="Center" IsVisible="{Binding IsInFlow}">
+                    <Border Grid.Column="0" Classes="tick" Classes.on="{Binding Step1}" Background="{Binding Chrome}" />
+                    <Border Grid.Column="1" Classes="tick" Classes.on="{Binding Step2}" Background="{Binding Chrome}" />
+                    <Border Grid.Column="2" Classes="tick" Classes.on="{Binding Step3}" Background="{Binding Chrome}" />
+                    <Border Grid.Column="3" Classes="tick" Classes.on="{Binding Step4}" Background="{Binding Chrome}" />
+                    <Border Grid.Column="4" Classes="tick" Classes.on="{Binding Step5}" Background="{Binding Chrome}" />
+                </Grid>
+                </Panel>
+
+                <TextBlock Grid.Column="3" Text="{Binding ClockText}" Classes="num roomy-only" FontSize="20" FontWeight="Medium"
+                           LetterSpacing="0" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <Button Grid.Column="4" Classes="k" MinHeight="44" Padding="16,0" FontSize="13"
+                        BorderThickness="2" BorderBrush="{Binding Chrome}" Foreground="{Binding Chrome}"
+                        Command="{Binding ToggleDemoCommand}" Content="DEMO" />
+            </Grid>
+
+            <TransitioningContentControl Grid.Row="1" Content="{Binding Route}"
+                                         IsTransitionReversed="{Binding IsBack}">
+                <TransitioningContentControl.ContentTemplate>
+                    <v:ScreenTemplate />
+                </TransitioningContentControl.ContentTemplate>
+                <TransitioningContentControl.PageTransition>
+                    <CompositePageTransition>
+                        <CrossFade Duration="0:0:0.30" />
+                        <PageSlide Duration="0:0:0.46" Orientation="Horizontal" />
+                    </CompositePageTransition>
+                </TransitioningContentControl.PageTransition>
+            </TransitioningContentControl>
+        </Grid>
+        </Border>
+
+        <!-- Retractable demonstration panel. -->
+        <Border Classes="scrim" Classes.open="{Binding IsDemoOpen}" Background="#B3080C4A"
+                PointerPressed="OnScrimPressed" />
+        <Border x:Name="DemoDrawer" Classes="demo" Background="{StaticResource Ink}"
+                RenderTransform="translateX(640px)" IsHitTestVisible="{Binding IsDemoOpen}">
+            <Border.Transitions>
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.36" Easing="CubicEaseOut" />
+                </Transitions>
+            </Border.Transitions>
+            <v:DemoPanel />
+        </Border>
+        </Panel>
+    </Panel>
+</UserControl>

@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             x:Class="Atrium.Views.SimPanelView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.scenario">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="FontFamily" Value="{StaticResource Hum}" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <Style Selector="Button.scenario.current">
+            <Setter Property="Background" Value="{StaticResource ButterPale}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ButterDeep}" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel MaxHeight="760">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="14,12,8,6">
+            <StackPanel>
+                <TextBlock Classes="label" Text="SIMULATION" />
+                <TextBlock Classes="h2" Text="Scenarios and pace" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="ghost icon" Command="{Binding ToggleSimPanelCommand}" ToolTip.Tip="Close">
+                <Path Classes="ic" Data="{StaticResource IcClose}" />
+            </Button>
+        </Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="14,4,14,16" Spacing="12">
+                <ItemsControl ItemsSource="{Binding Scenarios}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ScenarioCard">
+                            <Button Classes="scenario" Classes.current="{Binding IsCurrent}"
+                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).LoadScenarioCommand}" CommandParameter="{Binding}">
+                                <Grid ColumnDefinitions="58,*">
+                                    <TextBlock Classes="num" Text="{Binding Glyph}" FontSize="15" FontWeight="Medium" VerticalAlignment="Top" />
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Geo}" FontWeight="Medium" FontSize="13" TextWrapping="Wrap" />
+                                        <TextBlock Classes="small wrap" Text="{Binding Summary}" FontSize="11.5" />
+                                        <TextBlock Classes="small num" Text="{Binding StartText}" FontSize="10.5" Opacity="0.8" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Button Classes="primary" Command="{Binding TogglePauseCommand}" Width="96">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Panel Width="14" Height="14">
+                                <Path Classes="ic" Data="{StaticResource IcPause}" Width="13" Height="13" IsVisible="{Binding !Paused}" />
+                                <Path Classes="ic" Data="{StaticResource IcPlay}" Width="13" Height="13" Fill="{StaticResource Ivory}" IsVisible="{Binding Paused}" />
+                            </Panel>
+                            <TextBlock Text="Pause" IsVisible="{Binding !Paused}" />
+                            <TextBlock Text="Resume" IsVisible="{Binding Paused}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Command="{Binding ResetScenarioCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Classes="ic" Data="{StaticResource IcReset}" Width="13" Height="13" />
+                            <TextBlock Text="Reset" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <StackPanel Spacing="2">
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="SPEED" /><TextBlock Grid.Column="1" Classes="num small" Text="{Binding SpeedText}" /></Grid>
+                    <Slider Minimum="1" Maximum="600" Value="{Binding Speed}" />
+                </StackPanel>
+                <StackPanel Spacing="2">
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="ARRIVALS" /><TextBlock Grid.Column="1" Classes="num small" Text="{Binding ArrivalsText}" /></Grid>
+                    <Slider Minimum="0" Maximum="16" Value="{Binding ArrivalsPerHour}" />
+                </StackPanel>
+                <StackPanel Spacing="2">
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="DISCHARGE ACTIVITY" /><TextBlock Grid.Column="1" Classes="num small" Text="{Binding DischargeText}" /></Grid>
+                    <Slider Minimum="0" Maximum="3" Value="{Binding DischargeActivity}" />
+                </StackPanel>
+                <StackPanel Spacing="2">
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="HOUSEKEEPING TIME" /><TextBlock Grid.Column="1" Classes="num small" Text="{Binding HousekeepingText}" /></Grid>
+                    <Slider Minimum="15" Maximum="120" Value="{Binding HousekeepingMinutes}" />
+                </StackPanel>
+                <StackPanel Spacing="2">
+                    <CheckBox IsChecked="{Binding AutoAssign}" Content="Simulated bed bureau assigns waiting arrivals" FontSize="12.5" />
+                    <TextBlock Classes="small wrap" FontSize="11"
+                               Text="When on, the simulation places waiting arrivals in a free bed of their department at random, to keep the model moving. It is not a placement recommendation; turn it off to place every arrival yourself." />
+                </StackPanel>
+                <TextBlock Classes="small wrap" FontSize="11"
+                           Text="The session is saved in this browser and resumes where you left it. Every patient, name and record is fictional." />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

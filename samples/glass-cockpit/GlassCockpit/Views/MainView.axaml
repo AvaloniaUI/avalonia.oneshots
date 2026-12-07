@@ -1,0 +1,668 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GlassCockpit.ViewModels"
+             xmlns:c="using:GlassCockpit.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="GlassCockpit.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="fonts:Inter#Inter">
+
+  <Grid x:Name="Root"
+        Classes.night="{Binding Night}"
+        Container.Name="deck" Container.Sizing="Width"
+        ClipToBounds="True">
+    <Grid.Styles>
+
+      <!-- Enclosure: warm champagne-grey metal by day, dimmed with backlit legends at night -->
+      <Style Selector="Grid#Root">
+        <Setter Property="Background" Value="#B9B0A2" />
+        <Setter Property="Transitions">
+          <Transitions>
+            <BrushTransition Property="Background" Duration="0:0:0.45" />
+          </Transitions>
+        </Setter>
+      </Style>
+      <Style Selector="Grid#Root.night">
+        <Setter Property="Background" Value="#24211E" />
+      </Style>
+
+      <Style Selector="Border.plate">
+        <Setter Property="Background" Value="#C7BFB2" />
+        <Setter Property="BorderBrush" Value="#9E9587" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #E7E1D7, 0 1 3 0 #55000000" />
+        <Setter Property="Transitions">
+          <Transitions>
+            <BrushTransition Property="Background" Duration="0:0:0.45" />
+          </Transitions>
+        </Setter>
+      </Style>
+      <Style Selector="Grid#Root.night Border.plate">
+        <Setter Property="Background" Value="#2F2B27" />
+        <Setter Property="BorderBrush" Value="#191715" />
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #45403A, 0 1 3 0 #90000000" />
+      </Style>
+
+      <Style Selector="Border.bezel">
+        <Setter Property="Background" Value="#A9A092" />
+        <Setter Property="BorderBrush" Value="#8C8376" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="9" />
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #D3CCC0, 0 2 5 0 #60000000" />
+        <Setter Property="Transitions">
+          <Transitions>
+            <BrushTransition Property="Background" Duration="0:0:0.45" />
+          </Transitions>
+        </Setter>
+      </Style>
+      <Style Selector="Grid#Root.night Border.bezel">
+        <Setter Property="Background" Value="#26231F" />
+        <Setter Property="BorderBrush" Value="#151311" />
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #3B3631, 0 2 5 0 #A0000000" />
+      </Style>
+
+      <Style Selector="Border.glass">
+        <Setter Property="Background" Value="#000000" />
+        <Setter Property="BorderBrush" Value="#12100E" />
+        <Setter Property="BorderThickness" Value="3" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="BoxShadow" Value="0 1 0 0 #40FFFFFF" />
+      </Style>
+
+      <!-- Engraved legends -->
+      <Style Selector="TextBlock.engrave">
+        <Setter Property="Foreground" Value="#3F3931" />
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="1.1" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+      </Style>
+      <Style Selector="Grid#Root.night TextBlock.engrave">
+        <Setter Property="Foreground" Value="#FFDDA0" />
+      </Style>
+      <Style Selector="TextBlock.engrave.small">
+        <Setter Property="FontSize" Value="7.5" />
+        <Setter Property="LetterSpacing" Value="0.8" />
+      </Style>
+      <Style Selector="TextBlock.engrave.brand">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LetterSpacing" Value="3" />
+      </Style>
+      <Style Selector="TextBlock.engrave.notice">
+        <Setter Property="Foreground" Value="#7B2A1C" />
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+      </Style>
+      <Style Selector="Grid#Root.night TextBlock.engrave.notice">
+        <Setter Property="Foreground" Value="#FFB45A" />
+      </Style>
+
+      <!-- Selector windows -->
+      <Style Selector="Border.lcd">
+        <Setter Property="Background" Value="#040506" />
+        <Setter Property="BorderBrush" Value="#191715" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Padding" Value="5,0" />
+        <Setter Property="Transitions">
+          <Transitions>
+            <BrushTransition Property="BorderBrush" Duration="0:0:0.25" />
+          </Transitions>
+        </Setter>
+      </Style>
+      <Style Selector="Border.lcd.touch">
+        <Setter Property="BorderBrush" Value="#31E6FF" />
+      </Style>
+      <Style Selector="Border.lcd TextBlock">
+        <Setter Property="Foreground" Value="#31E6FF" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+      <Style Selector="Border.lcd TextBlock.white">
+        <Setter Property="Foreground" Value="#F2F5F7" />
+        <Setter Property="FontSize" Value="10.5" />
+      </Style>
+      <Style Selector="Border.lcd.value">
+        <Setter Property="Height" Value="22" />
+      </Style>
+      <Style Selector="Border.lcd.value TextBlock">
+        <Setter Property="FontSize" Value="11.5" />
+      </Style>
+
+      <!-- Tactile keys -->
+      <Style Selector="Button.key">
+        <Setter Property="Height" Value="42" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="#35322F" />
+        <Setter Property="Foreground" Value="#F0EBE2" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border x:Name="Well" Background="#191715" CornerRadius="5" Padding="1.5">
+              <Border x:Name="Cap" Background="{TemplateBinding Background}" CornerRadius="4"
+                      BorderBrush="#625C55" BorderThickness="1,1,1,0">
+                <Border.Transitions>
+                  <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.07" />
+                  </Transitions>
+                </Border.Transitions>
+                <Grid RowDefinitions="Auto,*">
+                  <Border x:Name="Led" Width="20" Height="3" CornerRadius="1.5" Margin="0,5,0,0"
+                          Background="#100E0D">
+                    <Border.Transitions>
+                      <Transitions>
+                        <BrushTransition Property="Background" Duration="0:0:0.12" />
+                      </Transitions>
+                    </Border.Transitions>
+                  </Border>
+                  <ContentPresenter Grid.Row="1" Content="{TemplateBinding Content}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Margin="2,0,2,3" />
+                </Grid>
+              </Border>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </Style>
+      <Style Selector="Button.key:pointerover /template/ Border#Cap">
+        <Setter Property="BorderBrush" Value="#8A847C" />
+      </Style>
+      <Style Selector="Button.key:pressed /template/ Border#Cap">
+        <Setter Property="RenderTransform" Value="translateY(1.5px)" />
+        <Setter Property="Background" Value="#282624" />
+      </Style>
+      <Style Selector="Button.key:pressed">
+        <Setter Property="RenderTransform" Value="none" />
+      </Style>
+      <Style Selector="Button.key.lit /template/ Border#Led">
+        <Setter Property="Background" Value="#6DFF9B" />
+        <Setter Property="BoxShadow" Value="0 0 7 1 #906DFF9B" />
+      </Style>
+      <Style Selector="Button.key.plain /template/ Border#Led">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Button.key:focus-visible /template/ Border#Well">
+        <Setter Property="Background" Value="#31E6FF" />
+      </Style>
+      <Style Selector="Grid#Root.night Button.key">
+        <Setter Property="Foreground" Value="#FFDDA0" />
+      </Style>
+      <Style Selector="Button.key.long">
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="Height" Value="38" />
+      </Style>
+
+      <!-- Glass labels -->
+      <Style Selector="TextBlock.glasslabel">
+        <Setter Property="Foreground" Value="#9AA3AA" />
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+      </Style>
+
+      <!-- Wide layout: displays side by side with the control column between them -->
+      <Style Selector="Border#PfdBezel">
+        <Setter Property="Grid.Row" Value="2" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+        <Setter Property="MinHeight" Value="600" />
+        <Setter Property="Height" Value="NaN" />
+      </Style>
+      <Style Selector="Border#ColumnPlate">
+        <Setter Property="Grid.Row" Value="2" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+      </Style>
+      <Style Selector="Border#MfdBezel">
+        <Setter Property="Grid.Row" Value="2" />
+        <Setter Property="Grid.Column" Value="2" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+        <Setter Property="MinHeight" Value="600" />
+        <Setter Property="Height" Value="NaN" />
+      </Style>
+      <Style Selector="WrapPanel#ColumnKeys">
+        <Setter Property="Orientation" Value="Vertical" />
+        <Setter Property="ItemWidth" Value="78" />
+      </Style>
+      <Style Selector="UniformGrid#Encoders">
+        <Setter Property="Grid.Row" Value="0" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+        <Setter Property="Width" Value="430" />
+        <Setter Property="Margin" Value="0,0,14,0" />
+      </Style>
+      <Style Selector="UniformGrid#ModeKeys">
+        <Setter Property="Grid.Row" Value="0" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+      <Style Selector="Border#Drawer">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Width" Value="364" />
+        <Setter Property="MaxHeight" Value="100000" />
+        <Setter Property="Margin" Value="0,8,8,8" />
+        <Setter Property="RenderTransform" Value="translateX(400px)" />
+      </Style>
+      <Style Selector="Border#Drawer.open">
+        <Setter Property="RenderTransform" Value="translateX(0px)" />
+      </Style>
+
+      <!-- Narrow layout: one column, displays stacked -->
+      <ContainerQuery Name="deck" Query="max-width:899">
+        <Style Selector="Border#PfdBezel">
+          <Setter Property="Grid.Row" Value="2" />
+          <Setter Property="Grid.Column" Value="0" />
+          <Setter Property="Grid.ColumnSpan" Value="3" />
+          <Setter Property="MinHeight" Value="0" />
+          <Setter Property="Height" Value="480" />
+        </Style>
+        <Style Selector="Border#ColumnPlate">
+          <Setter Property="Grid.Row" Value="3" />
+          <Setter Property="Grid.Column" Value="0" />
+          <Setter Property="Grid.ColumnSpan" Value="3" />
+        </Style>
+        <Style Selector="Border#MfdBezel">
+          <Setter Property="Grid.Row" Value="4" />
+          <Setter Property="Grid.Column" Value="0" />
+          <Setter Property="Grid.ColumnSpan" Value="3" />
+          <Setter Property="MinHeight" Value="0" />
+          <Setter Property="Height" Value="820" />
+        </Style>
+        <Style Selector="WrapPanel#ColumnKeys">
+          <Setter Property="Orientation" Value="Horizontal" />
+          <Setter Property="ItemWidth" Value="63" />
+        </Style>
+        <Style Selector="UniformGrid#Encoders">
+          <Setter Property="Grid.Row" Value="0" />
+          <Setter Property="Grid.Column" Value="0" />
+          <Setter Property="Grid.ColumnSpan" Value="2" />
+          <Setter Property="Width" Value="NaN" />
+          <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style Selector="UniformGrid#ModeKeys">
+          <Setter Property="Grid.Row" Value="1" />
+          <Setter Property="Grid.Column" Value="0" />
+          <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Border.plate">
+          <Setter Property="Padding" Value="6,6" />
+        </Style>
+        <Style Selector="Border.bezel">
+          <Setter Property="Padding" Value="6" />
+        </Style>
+        <Style Selector="Border#Drawer">
+          <Setter Property="HorizontalAlignment" Value="Stretch" />
+          <Setter Property="VerticalAlignment" Value="Bottom" />
+          <Setter Property="Width" Value="NaN" />
+          <Setter Property="MaxHeight" Value="470" />
+          <Setter Property="Margin" Value="6,0,6,6" />
+          <Setter Property="RenderTransform" Value="translateY(520px)" />
+        </Style>
+        <Style Selector="Border#Drawer.open">
+          <Setter Property="RenderTransform" Value="translateY(0px)" />
+        </Style>
+      </ContainerQuery>
+    </Grid.Styles>
+
+    <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Grid x:Name="DeckGrid" Margin="7" RowDefinitions="Auto,Auto,*,Auto,Auto" ColumnDefinitions="*,Auto,*">
+
+        <!-- Identification placard -->
+        <WrapPanel Grid.Row="0" Grid.ColumnSpan="3" HorizontalAlignment="Center" Margin="4,2,4,3">
+          <TextBlock Classes="engrave brand" Text="HALCYON HX-900 FLIGHT DECK" Margin="8,3" VerticalAlignment="Center" />
+          <TextBlock Classes="engrave notice" VerticalAlignment="Center" Margin="8,3" MaxWidth="560"
+                     Text="ILLUSTRATIVE SIMULATION · NOT FOR REAL-WORLD FLIGHT OPERATIONS OR NAVIGATION" />
+          <Border Classes="lcd value" Margin="8,2" MinWidth="230" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+              <TextBlock Text="{Binding ScenarioText}" />
+              <TextBlock Classes="white" Text="{Binding StatusText}" />
+            </StackPanel>
+          </Border>
+        </WrapPanel>
+
+        <!-- Flight guidance control panel -->
+        <Border x:Name="Fgcp" Classes="plate" Grid.Row="1" Grid.ColumnSpan="3">
+          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" MaxWidth="1040">
+            <UniformGrid x:Name="Encoders" Columns="4">
+              <StackPanel Spacing="3" Margin="3,0">
+                <TextBlock Classes="engrave" Text="SPEED" />
+                <Border Classes="lcd" Classes.touch="{Binding SpdTouched}">
+                  <TextBlock Text="{Binding SpdText}" />
+                </Border>
+                <c:RotaryKnob Width="56" Height="56" IsLit="{Binding Night}"
+                              StepCommand="{Binding StepSpdCommand}" PushCommand="{Binding PushSpdCommand}"
+                              ToolTip.Tip="Selected airspeed. Drag, scroll or use the arrow keys. Press to sync." />
+                <TextBlock Classes="engrave small" Text="PUSH SYNC" />
+              </StackPanel>
+              <StackPanel Spacing="3" Margin="3,0">
+                <TextBlock Classes="engrave" Text="HEADING" />
+                <Border Classes="lcd" Classes.touch="{Binding HdgTouched}">
+                  <TextBlock Text="{Binding HdgText}" />
+                </Border>
+                <c:RotaryKnob Width="56" Height="56" IsLit="{Binding Night}"
+                              StepCommand="{Binding StepHdgCommand}" PushCommand="{Binding PushHdgCommand}"
+                              ToolTip.Tip="Selected heading. Drag, scroll or use the arrow keys. Press to sync." />
+                <TextBlock Classes="engrave small" Text="PUSH SYNC" />
+              </StackPanel>
+              <StackPanel Spacing="3" Margin="3,0">
+                <TextBlock Classes="engrave" Text="ALTITUDE" />
+                <Border Classes="lcd" Classes.touch="{Binding AltTouched}">
+                  <TextBlock Text="{Binding AltText}" />
+                </Border>
+                <c:RotaryKnob Width="56" Height="56" IsLit="{Binding Night}"
+                              StepCommand="{Binding StepAltCommand}" PushCommand="{Binding PushAltCommand}"
+                              ToolTip.Tip="Selected altitude, 100 ft per detent. Press to sync." />
+                <TextBlock Classes="engrave small" Text="PUSH SYNC" />
+              </StackPanel>
+              <StackPanel Spacing="3" Margin="3,0">
+                <TextBlock Classes="engrave" Text="VERT SPD" />
+                <Border Classes="lcd" Classes.touch="{Binding VsTouched}">
+                  <TextBlock Text="{Binding VsText}" />
+                </Border>
+                <c:RotaryKnob Width="56" Height="56" IsLit="{Binding Night}"
+                              StepCommand="{Binding StepVsCommand}" PushCommand="{Binding PushVsCommand}"
+                              ToolTip.Tip="Vertical speed, 100 ft/min per detent. Press for level." />
+                <TextBlock Classes="engrave small" Text="PUSH ZERO" />
+              </StackPanel>
+            </UniformGrid>
+
+            <UniformGrid x:Name="ModeKeys" Columns="5">
+              <Button Classes="key" Classes.lit="{Binding FdLit}" Command="{Binding FdCommand}" Content="FD" />
+              <Button Classes="key" Classes.lit="{Binding ApLit}" Command="{Binding ApCommand}" Content="AP" />
+              <Button Classes="key" Classes.lit="{Binding AtLit}" Command="{Binding AtCommand}" Content="A/T" />
+              <Button Classes="key" Classes.lit="{Binding LvlLit}" Command="{Binding LvlCommand}" Content="LVL" />
+              <Button Classes="key" Classes.lit="{Binding FlcLit}" Command="{Binding FlcModeCommand}" Content="FLC" />
+              <Button Classes="key" Classes.lit="{Binding HdgLit}" Command="{Binding HdgModeCommand}" Content="HDG" />
+              <Button Classes="key" Classes.lit="{Binding NavLit}" Command="{Binding NavModeCommand}" Content="NAV" />
+              <Button Classes="key" Classes.lit="{Binding AprLit}" Command="{Binding AprModeCommand}" Content="APR" />
+              <Button Classes="key" Classes.lit="{Binding AltLit}" Command="{Binding AltModeCommand}" Content="ALT" />
+              <Button Classes="key" Classes.lit="{Binding VsLit}" Command="{Binding VsModeCommand}" Content="VS" />
+            </UniformGrid>
+          </Grid>
+        </Border>
+
+        <!-- Primary flight display -->
+        <Border x:Name="PfdBezel" Classes="bezel">
+          <Border Classes="glass">
+            <c:PfdDisplay x:Name="Pfd" Deck="{Binding Deck}" Opacity="{Binding Brightness}" />
+          </Border>
+        </Border>
+
+        <!-- Control column between the displays -->
+        <Border x:Name="ColumnPlate" Classes="plate">
+          <WrapPanel x:Name="ColumnKeys" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button Classes="key" Content="MAP" Command="{Binding SetPageCommand}" CommandParameter="0"
+                    Classes.lit="{Binding Page, Converter={x:Static c:Eq.Instance}, ConverterParameter=0}" />
+            <Button Classes="key" Content="FPL" Command="{Binding SetPageCommand}" CommandParameter="1"
+                    Classes.lit="{Binding Page, Converter={x:Static c:Eq.Instance}, ConverterParameter=1}" />
+            <Button Classes="key" Content="SYS" Command="{Binding SetPageCommand}" CommandParameter="2"
+                    Classes.lit="{Binding Page, Converter={x:Static c:Eq.Instance}, ConverterParameter=2}" />
+            <Button Classes="key" Content="SVS" Command="{Binding ToggleSvsCommand}" Classes.lit="{Binding Svs}" />
+            <Button Classes="key" Content="REV" Command="{Binding ToggleReversionCommand}" Classes.lit="{Binding Reversion}" />
+            <StackPanel Spacing="2" Margin="2,5,2,3">
+              <TextBlock Classes="engrave" Text="RANGE" />
+              <Border Classes="lcd value">
+                <TextBlock Text="{Binding RangeText}" />
+              </Border>
+              <c:RotaryKnob Width="50" Height="50" IsLit="{Binding Night}"
+                            StepCommand="{Binding StepRangeCommand}" PushCommand="{Binding ToggleOrientationCommand}"
+                            ToolTip.Tip="Map range. Press to switch between heading up and north up." />
+              <TextBlock Classes="engrave small" Text="PUSH ORIENT" />
+            </StackPanel>
+            <StackPanel Spacing="2" Margin="2,5,2,3">
+              <TextBlock Classes="engrave" Text="BRIGHT" />
+              <Border Classes="lcd value">
+                <TextBlock Text="{Binding BrightnessText}" />
+              </Border>
+              <c:RotaryKnob Width="50" Height="50" IsLit="{Binding Night}"
+                            StepCommand="{Binding StepBrightnessCommand}" PushCommand="{Binding ResetBrightnessCommand}"
+                            ToolTip.Tip="Display brightness. Press for full brightness." />
+              <TextBlock Classes="engrave small" Text="PUSH FULL" />
+            </StackPanel>
+            <Button Classes="key" Content="NIGHT" Command="{Binding ToggleNightCommand}" Classes.lit="{Binding Night}" />
+            <Button Classes="key" Content="SIM" Command="{Binding ToggleSimCommand}" Classes.lit="{Binding SimOpen}" />
+          </WrapPanel>
+        </Border>
+
+        <!-- Multifunction display with engine strip -->
+        <Border x:Name="MfdBezel" Classes="bezel">
+          <Border x:Name="MfdGlass" Classes="glass" Container.Name="mfd" Container.Sizing="Width">
+            <Border.Styles>
+              <Style Selector="UniformGrid#Gauges">
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Width" Value="356" />
+              </Style>
+              <Style Selector="c|EngineTapes#Tapes">
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Height" Value="104" />
+              </Style>
+              <ContainerQuery Name="mfd" Query="max-width:619">
+                <Style Selector="UniformGrid#Gauges">
+                  <Setter Property="Grid.Row" Value="0" />
+                  <Setter Property="Grid.Column" Value="0" />
+                  <Setter Property="Grid.ColumnSpan" Value="2" />
+                  <Setter Property="Width" Value="NaN" />
+                </Style>
+                <Style Selector="c|EngineTapes#Tapes">
+                  <Setter Property="Grid.Row" Value="1" />
+                  <Setter Property="Grid.Column" Value="0" />
+                  <Setter Property="Grid.ColumnSpan" Value="2" />
+                  <Setter Property="Height" Value="84" />
+                </Style>
+              </ContainerQuery>
+            </Border.Styles>
+
+            <Grid RowDefinitions="Auto,*,Auto" Opacity="{Binding Brightness}">
+              <Border Grid.Row="0" IsVisible="{Binding ShowEngines}" BorderBrush="#2A3035" BorderThickness="0,0,0,1">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*">
+                  <UniformGrid x:Name="Gauges" Columns="4" MaxWidth="420" Margin="2,2,2,0">
+                    <Grid Height="104">
+                      <Panel Width="144" Height="144" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="-32,-14,-32,-40">
+                        <charts:CircularGaugeChart MinWidth="0" MinHeight="0" FontSize="8.5" Value="{Binding N1L}" MinValue="0" MaxValue="120"
+                                                 ValueFormat="{}{0:F1}" MajorTickCount="4" TrackThickness="5"
+                                                 TrackBrush="#263037" ValueBrush="#3DF07A" NeedleBrush="#F2F5F7"
+                                                 LabelForeground="#9AA3AA" Background="Transparent"
+                                                 IsAnimationEnabled="False" IsTooltipEnabled="False" ShowLegend="False" />
+                      </Panel>
+                      <TextBlock Classes="glasslabel" Text="N1 L" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </Grid>
+                    <Grid Height="104">
+                      <Panel Width="144" Height="144" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="-32,-14,-32,-40">
+                        <charts:CircularGaugeChart MinWidth="0" MinHeight="0" FontSize="8.5" Value="{Binding N1R}" MinValue="0" MaxValue="120"
+                                                 ValueFormat="{}{0:F1}" MajorTickCount="4" TrackThickness="5"
+                                                 TrackBrush="#263037" ValueBrush="#3DF07A" NeedleBrush="#F2F5F7"
+                                                 LabelForeground="#9AA3AA" Background="Transparent"
+                                                 IsAnimationEnabled="False" IsTooltipEnabled="False" ShowLegend="False" />
+                      </Panel>
+                      <TextBlock Classes="glasslabel" Text="N1 R" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </Grid>
+                    <Grid Height="104">
+                      <Panel Width="144" Height="144" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="-32,-14,-32,-40">
+                        <charts:CircularGaugeChart MinWidth="0" MinHeight="0" FontSize="8.5" Value="{Binding IttL}" MinValue="0" MaxValue="1000"
+                                                 ValueFormat="{}{0:F0}" MajorTickCount="4" TrackThickness="5"
+                                                 TrackBrush="#263037" ValueBrush="#FFB627" NeedleBrush="#F2F5F7"
+                                                 LabelForeground="#9AA3AA" Background="Transparent"
+                                                 IsAnimationEnabled="False" IsTooltipEnabled="False" ShowLegend="False" />
+                      </Panel>
+                      <TextBlock Classes="glasslabel" Text="ITT L °C" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </Grid>
+                    <Grid Height="104">
+                      <Panel Width="144" Height="144" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="-32,-14,-32,-40">
+                        <charts:CircularGaugeChart MinWidth="0" MinHeight="0" FontSize="8.5" Value="{Binding IttR}" MinValue="0" MaxValue="1000"
+                                                 ValueFormat="{}{0:F0}" MajorTickCount="4" TrackThickness="5"
+                                                 TrackBrush="#263037" ValueBrush="#FFB627" NeedleBrush="#F2F5F7"
+                                                 LabelForeground="#9AA3AA" Background="Transparent"
+                                                 IsAnimationEnabled="False" IsTooltipEnabled="False" ShowLegend="False" />
+                      </Panel>
+                      <TextBlock Classes="glasslabel" Text="ITT R °C" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </Grid>
+                  </UniformGrid>
+                  <c:EngineTapes x:Name="Tapes" Deck="{Binding Deck}" />
+                </Grid>
+              </Border>
+
+              <c:MfdDisplay x:Name="Mfd" Grid.Row="1" Deck="{Binding Deck}" />
+
+              <!-- Vertical profile of the flight plan -->
+              <Border Grid.Row="2" IsVisible="{Binding ShowProfile}" Height="146"
+                      BorderBrush="#2A3035" BorderThickness="0,1,0,0" Padding="4,3,6,0">
+                <Grid RowDefinitions="Auto,*">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Classes="glasslabel" Text="VERTICAL PROFILE  FT / NM" HorizontalAlignment="Left" Margin="4,0" />
+                    <TextBlock Grid.Column="1" Classes="glasslabel" Foreground="#F2F5F7" HorizontalAlignment="Right"
+                               Text="{Binding ProfileText}" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                  <charts:ComboChart Grid.Row="1" Margin="0,6,0,0" MinHeight="0" MinWidth="0" ShowSecondaryAxis="False" IsAnimationEnabled="False"
+                                     ShowLegend="False" IsTooltipEnabled="False"
+                                     Background="Transparent" LabelForeground="#9AA3AA">
+                    <charts:ComboChart.HorizontalAxis>
+                      <charts:NumericalAxis ShowGridLines="False" LabelForeground="#9AA3AA" LabelFontSize="9"
+                                            AxisLineStroke="#4A5157" TickLineStroke="#4A5157" />
+                    </charts:ComboChart.HorizontalAxis>
+                    <charts:ComboChart.VerticalAxis>
+                      <charts:NumericalAxis Minimum="0" GridLineBrush="#1E2428" LabelForeground="#9AA3AA" LabelFontSize="9"
+                                            AxisLineStroke="#4A5157" TickLineStroke="#4A5157" />
+                    </charts:ComboChart.VerticalAxis>
+                    <charts:ComboChart.Series>
+                      <charts:AreaSeries Title="Terrain" ItemsSource="{Binding ProfileTerrain}"
+                                         CategoryPath="Nm" ValuePath="Ft"
+                                         Fill="#8A5A1E" Stroke="#C08A3E" StrokeThickness="1.2" FillOpacity="0.85" />
+                      <charts:LineSeries Title="Trajectory" ItemsSource="{Binding ProfilePath}"
+                                         CategoryPath="Nm" ValuePath="Ft"
+                                         Stroke="#FF4DF0" StrokeThickness="2" />
+                      <charts:LineSeries Title="Aircraft" ItemsSource="{Binding ProfileAircraft}"
+                                         CategoryPath="Nm" ValuePath="Ft"
+                                         Stroke="#F2F5F7" StrokeThickness="2" ShowMarkers="True" MarkerSize="6"
+                                         MarkerFill="#F2F5F7" />
+                    </charts:ComboChart.Series>
+                  </charts:ComboChart>
+                </Grid>
+              </Border>
+            </Grid>
+          </Border>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+
+    <!-- Retractable simulation panel -->
+    <Border x:Name="Drawer" Classes="plate" Classes.open="{Binding SimOpen}" IsHitTestVisible="{Binding SimOpen}"
+            Padding="10,8">
+      <Border.Transitions>
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut" />
+        </Transitions>
+      </Border.Transitions>
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+          <TextBlock Classes="engrave brand" Text="SIMULATION" HorizontalAlignment="Left" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="key plain" Width="74" Height="32" Content="RETRACT"
+                  Command="{Binding ToggleSimCommand}" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="3" Margin="0,0,14,0">
+            <TextBlock Classes="engrave" Text="SCENARIO" HorizontalAlignment="Left" Margin="2,2,0,0" />
+            <UniformGrid Columns="2">
+              <Button Classes="key long" Content="MOUNTAIN CRUISE" Command="{Binding LoadScenarioCommand}" CommandParameter="0"
+                      Classes.lit="{Binding Scenario, Converter={x:Static c:Eq.Instance}, ConverterParameter=0}" />
+              <Button Classes="key long" Content="DEPARTURE CLIMB" Command="{Binding LoadScenarioCommand}" CommandParameter="1"
+                      Classes.lit="{Binding Scenario, Converter={x:Static c:Eq.Instance}, ConverterParameter=1}" />
+              <Button Classes="key long" Content="COASTAL DESCENT" Command="{Binding LoadScenarioCommand}" CommandParameter="2"
+                      Classes.lit="{Binding Scenario, Converter={x:Static c:Eq.Instance}, ConverterParameter=2}" />
+              <Button Classes="key long" Content="TURBULENCE" Command="{Binding LoadScenarioCommand}" CommandParameter="3"
+                      Classes.lit="{Binding Scenario, Converter={x:Static c:Eq.Instance}, ConverterParameter=3}" />
+              <Button Classes="key long" Content="DUSK APPROACH" Command="{Binding LoadScenarioCommand}" CommandParameter="4"
+                      Classes.lit="{Binding Scenario, Converter={x:Static c:Eq.Instance}, ConverterParameter=4}" />
+              <Button Classes="key long" Content="PAUSE" Command="{Binding TogglePauseCommand}" Classes.lit="{Binding Paused}" />
+            </UniformGrid>
+
+            <TextBlock Classes="engrave" Text="SIMULATION SPEED" HorizontalAlignment="Left" Margin="2,4,0,0" />
+            <UniformGrid Columns="4">
+              <Button Classes="key long" Content="x 0.5" Command="{Binding SetRateCommand}" CommandParameter="0"
+                      Classes.lit="{Binding Rate, Converter={x:Static c:Eq.Instance}, ConverterParameter=0}" />
+              <Button Classes="key long" Content="x 1" Command="{Binding SetRateCommand}" CommandParameter="1"
+                      Classes.lit="{Binding Rate, Converter={x:Static c:Eq.Instance}, ConverterParameter=1}" />
+              <Button Classes="key long" Content="x 2" Command="{Binding SetRateCommand}" CommandParameter="2"
+                      Classes.lit="{Binding Rate, Converter={x:Static c:Eq.Instance}, ConverterParameter=2}" />
+              <Button Classes="key long" Content="x 4" Command="{Binding SetRateCommand}" CommandParameter="3"
+                      Classes.lit="{Binding Rate, Converter={x:Static c:Eq.Instance}, ConverterParameter=3}" />
+            </UniformGrid>
+
+            <TextBlock Classes="engrave" Text="ATTITUDE AND THRUST" HorizontalAlignment="Left" Margin="2,4,0,0" />
+            <Grid ColumnDefinitions="66,*,58" RowDefinitions="Auto,Auto,Auto">
+              <TextBlock Classes="engrave" Text="PITCH" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0" />
+              <c:Fader Grid.Column="1" Minimum="-12" Maximum="18" Value="{Binding PitchCmd}" />
+              <Border Grid.Column="2" Classes="lcd value">
+                <TextBlock Text="{Binding PitchCmd, StringFormat='{}{0:0.0}°'}" />
+              </Border>
+              <TextBlock Grid.Row="1" Classes="engrave" Text="ROLL" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0" />
+              <c:Fader Grid.Row="1" Grid.Column="1" Minimum="-40" Maximum="40" Value="{Binding RollCmd}" />
+              <Border Grid.Row="1" Grid.Column="2" Classes="lcd value">
+                <TextBlock Text="{Binding RollCmd, StringFormat='{}{0:0.0}°'}" />
+              </Border>
+              <TextBlock Grid.Row="2" Classes="engrave" Text="THROTTLE" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0" />
+              <c:Fader Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding ThrottleCmd}" />
+              <Border Grid.Row="2" Grid.Column="2" Classes="lcd value">
+                <TextBlock Text="{Binding ThrottleCmd, StringFormat='{}{0:0}%'}" />
+              </Border>
+            </Grid>
+
+            <TextBlock Classes="engrave" Text="ENVIRONMENT" HorizontalAlignment="Left" Margin="2,4,0,0" />
+            <Grid ColumnDefinitions="66,*,58" RowDefinitions="Auto,Auto,Auto,Auto">
+              <TextBlock Classes="engrave" Text="WIND DIR" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0" />
+              <c:Fader Grid.Column="1" Minimum="0" Maximum="359" Value="{Binding WindDir}" />
+              <Border Grid.Column="2" Classes="lcd value">
+                <TextBlock Text="{Binding WindDir, StringFormat='{}{0:000}°'}" />
+              </Border>
+              <TextBlock Grid.Row="1" Classes="engrave" Text="WIND KT" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0" />
+              <c:Fader Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="80" Value="{Binding WindSpd}" />
+              <Border Grid.Row="1" Grid.Column="2" Classes="lcd value">
+                <TextBlock Text="{Binding WindSpd, StringFormat='{}{0:0}'}" />
+              </Border>
+              <TextBlock Grid.Row="2" Classes="engrave" Text="TURB" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0" />
+              <c:Fader Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Turbulence}" />
+              <Border Grid.Row="2" Grid.Column="2" Classes="lcd value">
+                <TextBlock Text="{Binding Turbulence, StringFormat='{}{0:0}%'}" />
+              </Border>
+              <TextBlock Grid.Row="3" Classes="engrave" Text="VIS NM" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0" />
+              <c:Fader Grid.Row="3" Grid.Column="1" Minimum="2" Maximum="60" Value="{Binding Visibility}" />
+              <Border Grid.Row="3" Grid.Column="2" Classes="lcd value">
+                <TextBlock Text="{Binding Visibility, StringFormat='{}{0:0}'}" />
+              </Border>
+            </Grid>
+
+            <TextBlock Classes="engrave" Text="TIME OF DAY" HorizontalAlignment="Left" Margin="2,4,0,0" />
+            <UniformGrid Columns="3">
+              <Button Classes="key long" Content="DAY" Command="{Binding SetTodCommand}" CommandParameter="0"
+                      Classes.lit="{Binding Tod, Converter={x:Static c:Eq.Instance}, ConverterParameter=0}" />
+              <Button Classes="key long" Content="DUSK" Command="{Binding SetTodCommand}" CommandParameter="1"
+                      Classes.lit="{Binding Tod, Converter={x:Static c:Eq.Instance}, ConverterParameter=1}" />
+              <Button Classes="key long" Content="NIGHT" Command="{Binding SetTodCommand}" CommandParameter="2"
+                      Classes.lit="{Binding Tod, Converter={x:Static c:Eq.Instance}, ConverterParameter=2}" />
+            </UniformGrid>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

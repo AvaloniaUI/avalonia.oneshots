@@ -1,0 +1,323 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Taktwerk.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <FontFamily x:Key="Display">avares://Taktwerk/Assets/Fonts#Barlow Condensed</FontFamily>
+            <FontFamily x:Key="Mono">avares://Taktwerk/Assets/Fonts#IBM Plex Mono</FontFamily>
+
+            <Color x:Key="SystemAccentColor">#FF6A13</Color>
+            <Color x:Key="SystemAccentColorDark1">#E85C0C</Color>
+            <Color x:Key="SystemAccentColorDark2">#C94E08</Color>
+            <Color x:Key="SystemAccentColorDark3">#A84005</Color>
+            <Color x:Key="SystemAccentColorLight1">#FF7E33</Color>
+            <Color x:Key="SystemAccentColorLight2">#FF9454</Color>
+            <Color x:Key="SystemAccentColorLight3">#FFAA78</Color>
+
+            <SolidColorBrush x:Key="G0" Color="#111315" />
+            <SolidColorBrush x:Key="G1" Color="#15171A" />
+            <SolidColorBrush x:Key="G2" Color="#1C1F23" />
+            <SolidColorBrush x:Key="G3" Color="#23272C" />
+            <SolidColorBrush x:Key="G4" Color="#2B3036" />
+            <SolidColorBrush x:Key="G5" Color="#353B42" />
+            <SolidColorBrush x:Key="Rule" Color="#3D444C" />
+            <SolidColorBrush x:Key="Dim" Color="#7E8791" />
+            <SolidColorBrush x:Key="Fg" Color="#E4E8EC" />
+            <SolidColorBrush x:Key="Orange" Color="#FF6A13" />
+            <SolidColorBrush x:Key="Ice" Color="#BFE6F5" />
+            <SolidColorBrush x:Key="Cyan" Color="#2FD6F0" />
+            <SolidColorBrush x:Key="Amber" Color="#FFB020" />
+            <SolidColorBrush x:Key="Green" Color="#3DDC84" />
+            <SolidColorBrush x:Key="Red" Color="#FF3B30" />
+
+            <LinearGradientBrush x:Key="KeyFace" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#3A4047" />
+                <GradientStop Offset="1" Color="#272B30" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="KeyFaceHover" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#454C54" />
+                <GradientStop Offset="1" Color="#2E3338" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="KeyFaceDown" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#1E2125" />
+                <GradientStop Offset="1" Color="#2A2E33" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="Bezel" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#F2F4F6" />
+                <GradientStop Offset="0.5" Color="#9AA1A8" />
+                <GradientStop Offset="1" Color="#6A7178" />
+            </LinearGradientBrush>
+
+            <!-- A small hardware key. Class "opt" shows an indicator bar, "sel" lights it. -->
+            <ControlTheme x:Key="KeyButton" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource KeyFace}" />
+                <Setter Property="Foreground" Value="#E4E8EC" />
+                <Setter Property="BorderBrush" Value="#0B0C0E" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="face" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="2"
+                                BoxShadow="inset 0 1 0 0 #2CFFFFFF">
+                            <Grid RowDefinitions="*,Auto">
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                <Border x:Name="led" Grid.Row="1" Height="3" Margin="6,0,6,3" Background="#121416"
+                                        IsVisible="False" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#face">
+                    <Setter Property="Background" Value="{StaticResource KeyFaceHover}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#face">
+                    <Setter Property="Background" Value="{StaticResource KeyFaceDown}" />
+                    <Setter Property="BoxShadow" Value="inset 0 2 3 0 #90000000" />
+                </Style>
+                <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="RenderTransform" Value="translateY(1px)" />
+                </Style>
+                <Style Selector="^.opt /template/ Border#led">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^.sel /template/ Border#led">
+                    <Setter Property="Background" Value="#FF6A13" />
+                    <Setter Property="BoxShadow" Value="0 0 6 0 #B0FF6A13" />
+                </Style>
+                <Style Selector="^.sel">
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The same key as a latching switch. -->
+            <ControlTheme x:Key="KeyToggle" TargetType="ToggleButton">
+                <Setter Property="Background" Value="{StaticResource KeyFace}" />
+                <Setter Property="Foreground" Value="#C4CAD0" />
+                <Setter Property="BorderBrush" Value="#0B0C0E" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="face" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="2"
+                                BoxShadow="inset 0 1 0 0 #2CFFFFFF">
+                            <Grid RowDefinitions="*,Auto">
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                <Border x:Name="led" Grid.Row="1" Height="3" Margin="6,0,6,3" Background="#121416" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#face">
+                    <Setter Property="Background" Value="{StaticResource KeyFaceHover}" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#face">
+                    <Setter Property="Background" Value="{StaticResource KeyFaceDown}" />
+                    <Setter Property="BoxShadow" Value="inset 0 2 3 0 #90000000" />
+                </Style>
+                <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="RenderTransform" Value="translateY(1px)" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#led">
+                    <Setter Property="Background" Value="#FF6A13" />
+                    <Setter Property="BoxShadow" Value="0 0 6 0 #B0FF6A13" />
+                </Style>
+                <Style Selector="^:checked">
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Style>
+            </ControlTheme>
+
+            <!-- An illuminated panel push button: metal bezel, coloured cap that lights with class "on". -->
+            <ControlTheme x:Key="LampButton" TargetType="Button">
+                <Setter Property="Background" Value="#3A4046" />
+                <Setter Property="Foreground" Value="#AEB6BE" />
+                <Setter Property="MinWidth" Value="70" />
+                <Setter Property="Height" Value="56" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="bezel" CornerRadius="4" Padding="4" Background="{StaticResource Bezel}"
+                                BorderBrush="#40000000" BorderThickness="1" BoxShadow="0 2 3 0 #70000000">
+                            <Border x:Name="cap" CornerRadius="2" Background="{TemplateBinding Background}"
+                                    BorderBrush="#70000000" BorderThickness="1"
+                                    BoxShadow="inset 0 1 0 0 #38FFFFFF">
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#cap">
+                    <Setter Property="Opacity" Value="0.9" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#cap">
+                    <Setter Property="RenderTransform" Value="translateY(1.5px)" />
+                    <Setter Property="BoxShadow" Value="inset 0 3 5 0 #A0000000" />
+                </Style>
+                <Style Selector="^.start">
+                    <Setter Property="Background" Value="#1F4A32" />
+                    <Setter Property="Foreground" Value="#8FD9AE" />
+                </Style>
+                <Style Selector="^.pause">
+                    <Setter Property="Background" Value="#55400F" />
+                    <Setter Property="Foreground" Value="#E9C877" />
+                </Style>
+                <Style Selector="^.reset">
+                    <Setter Property="Background" Value="#55201B" />
+                    <Setter Property="Foreground" Value="#F0A39D" />
+                </Style>
+                <Style Selector="^.start.on">
+                    <Setter Property="Background" Value="#3DDC84" />
+                    <Setter Property="Foreground" Value="#062414" />
+                </Style>
+                <Style Selector="^.start.on /template/ Border#bezel">
+                    <Setter Property="BoxShadow" Value="0 0 14 1 #903DDC84" />
+                </Style>
+                <Style Selector="^.pause.on">
+                    <Setter Property="Background" Value="#FFB020" />
+                    <Setter Property="Foreground" Value="#2A1B00" />
+                </Style>
+                <Style Selector="^.pause.on /template/ Border#bezel">
+                    <Setter Property="BoxShadow" Value="0 0 14 1 #90FFB020" />
+                </Style>
+                <Style Selector="^.reset.on">
+                    <Setter Property="Background" Value="#FF3B30" />
+                    <Setter Property="Foreground" Value="#2B0502" />
+                </Style>
+                <Style Selector="^.reset.on /template/ Border#bezel">
+                    <Setter Property="BoxShadow" Value="0 0 14 1 #A0FF3B30" />
+                </Style>
+                <Style Selector="^.reset.on /template/ Border#cap">
+                    <Style.Animations>
+                        <Animation Duration="0:0:0.9" IterationCount="INFINITE">
+                            <KeyFrame Cue="0%">
+                                <Setter Property="Opacity" Value="1" />
+                            </KeyFrame>
+                            <KeyFrame Cue="50%">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </KeyFrame>
+                            <KeyFrame Cue="100%">
+                                <Setter Property="Opacity" Value="1" />
+                            </KeyFrame>
+                        </Animation>
+                    </Style.Animations>
+                </Style>
+            </ControlTheme>
+
+            <!-- A flat list row that is a button. -->
+            <ControlTheme x:Key="RowButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="#E4E8EC" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="row" Background="{TemplateBinding Background}">
+                            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="Stretch" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover /template/ Border#row">
+                    <Setter Property="Background" Value="#14FFFFFF" />
+                </Style>
+                <Style Selector="^:pressed /template/ Border#row">
+                    <Setter Property="Background" Value="#24FFFFFF" />
+                </Style>
+                <Style Selector="^.sel /template/ Border#row">
+                    <Setter Property="Background" Value="#26FF6A13" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml" />
+
+        <!-- Engraved panel legend -->
+        <Style Selector="TextBlock.eng">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="1.1" />
+            <Setter Property="Foreground" Value="#7E8791" />
+        </Style>
+        <!-- Engraved legend on aluminium -->
+        <Style Selector="TextBlock.engA">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.1" />
+            <Setter Property="Foreground" Value="#3B4147" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+        </Style>
+        <Style Selector="TextBlock.unit">
+            <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="Foreground" Value="#7E8791" />
+        </Style>
+
+        <!-- Panel surfaces -->
+        <Style Selector="Border.plate">
+            <Setter Property="Background" Value="#1C1F23" />
+            <Setter Property="BorderBrush" Value="#0B0C0E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #18FFFFFF" />
+        </Style>
+        <Style Selector="Border.head">
+            <Setter Property="Background" Value="#23272C" />
+            <Setter Property="BorderBrush" Value="#0B0C0E" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="MinHeight" Value="30" />
+        </Style>
+        <!-- A recessed display window -->
+        <Style Selector="Border.well">
+            <Setter Property="Background" Value="#0D0E10" />
+            <Setter Property="BorderBrush" Value="#060708" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="inset 0 2 5 0 #C0000000" />
+        </Style>
+        <Style Selector="Rectangle.rule">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Fill" Value="#0B0C0E" />
+        </Style>
+    </Application.Styles>
+</Application>

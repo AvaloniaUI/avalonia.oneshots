@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:c="using:Quartermaster.Controls"
+             xmlns:d="using:Quartermaster.Drawing"
+             x:Class="Quartermaster.Views.PersonnelView"
+             x:DataType="vm:PersonnelVm">
+
+    <ScrollViewer Classes="page">
+        <Grid RowDefinitions="Auto,*">
+            <WrapPanel Margin="0,0,0,2">
+                <StackPanel Margin="0,0,16,6" VerticalAlignment="Center">
+                    <c:StencilText Text="PERSONNEL ADMINISTRATION" Size="21" />
+                    <TextBlock Classes="lbl" Text="{Binding Summary}" />
+                </StackPanel>
+                <ComboBox ItemsSource="{Binding FacilityOptions}" SelectedIndex="{Binding FacilityIx}" Width="236" Margin="0,0,6,6" VerticalAlignment="Center" />
+            </WrapPanel>
+
+            <c:SplitPanel Grid.Row="1" Classes="split" SideFirst="True" SideWidth="350">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="6" IsVisible="{Binding HasSelected}">
+                        <Border Classes="band">
+                            <TextBlock Text="{Binding Name}" />
+                        </Border>
+                        <TextBlock Classes="mono" Text="{Binding Detail}" TextWrapping="Wrap" />
+                        <WrapPanel>
+                            <Border BorderBrush="{StaticResource OliveBrush}" BorderThickness="5,0,0,0" Padding="8,2,14,2" Margin="0,0,6,6">
+                                <StackPanel>
+                                    <TextBlock Classes="lbl" Text="DUTY STATUS" />
+                                    <TextBlock Text="{Binding DutyText}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <Button Content="{Binding LeaveLabel}" Classes.accent="{Binding !OnLeave}" Classes.primary="{Binding OnLeave}"
+                                    Command="{Binding ToggleLeaveCommand}" Margin="0,0,6,6" VerticalAlignment="Center" />
+                        </WrapPanel>
+                        <StackPanel>
+                            <TextBlock Classes="lbl" Text="WORKLOAD" />
+                            <c:Meter Value="{Binding LoadValue}" Margin="0,3" />
+                            <TextBlock Classes="mono" Text="{Binding LoadText}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <c:SplitPanel Classes="split" SideWidth="400">
+                            <StackPanel>
+                                <Border Classes="band">
+                                    <TextBlock Text="ASSIGNED WORK · SELECT TO SHOW ON SCHEDULE" TextTrimming="CharacterEllipsis" />
+                                </Border>
+                                <TextBlock Classes="lbl" Text="NO OPEN WORK ASSIGNED" Margin="2,6" IsVisible="{Binding NoWork}" />
+                                <ItemsControl ItemsSource="{Binding Work}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:Line4">
+                                            <Button Classes="bare"
+                                                    Command="{Binding $parent[ItemsControl].((vm:PersonnelVm)DataContext).OpenWorkCommand}" CommandParameter="{Binding}">
+                                                <Border Classes="rule" Padding="0,4">
+                                                    <Grid ColumnDefinitions="4,Auto,*">
+                                                        <Rectangle Fill="{Binding Brush}" Margin="0,1" />
+                                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding A}" Width="78" Margin="7,1,6,0" FontSize="10.5" />
+                                                        <StackPanel Grid.Column="2">
+                                                            <TextBlock Text="{Binding C}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+                                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                <TextBlock Classes="lbl" Text="{Binding B}" />
+                                                                <TextBlock Classes="lbl" Text="{Binding D}" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <StackPanel>
+                                <Border Classes="band">
+                                    <TextBlock Text="CERTIFICATIONS" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Certs}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CertRow">
+                                            <Border Classes="rule" Padding="0,4">
+                                                <Grid ColumnDefinitions="4,*,Auto">
+                                                    <Rectangle Fill="{Binding Brush}" Margin="0,1" />
+                                                    <StackPanel Grid.Column="1" Margin="7,0,0,0">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Classes="lbl" Text="{Binding Expiry, StringFormat='VALID TO {0}'}" />
+                                                            <TextBlock Classes="lbl" Text="{Binding State}" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2" Classes="small" Content="RENEW" Command="{Binding RenewCommand}" IsVisible="{Binding CanRenew}"
+                                                            VerticalAlignment="Center" Margin="6,0,0,0" ToolTip.Tip="Record a renewal valid for two years" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </c:SplitPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Classes="plate" Background="{StaticResource PaperBrush}" c:Responsive.NarrowHeight="270">
+                    <ListBox ItemsSource="{Binding Roster}" SelectedItem="{Binding Selected}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TechRow">
+                                <Grid ColumnDefinitions="5,*,Auto" Margin="0,3,8,3">
+                                    <Rectangle Fill="{Binding Brush}" />
+                                    <StackPanel Grid.Column="1" Margin="7,0,0,0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="lbl" Text="{Binding Trade}" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Classes="lbl" Text="{Binding Id}" />
+                                            <TextBlock Classes="lbl" Text="{Binding Facility}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Classes="mono" Text="{Binding Load}" TextAlignment="Right" FontWeight="SemiBold" />
+                                        <TextBlock Classes="lbl" Text="{Binding State}" TextAlignment="Right" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </c:SplitPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,207 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FauveBank.ViewModels"
+             xmlns:ctl="using:FauveBank.Controls"
+             x:Class="FauveBank.Views.CardsView"
+             x:DataType="vm:CardsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.mini">
+            <Setter Property="Width" Value="132" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="Opacity" Value="0.62" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                    <ThicknessTransition Property="Margin" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.mini:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.mini.sel">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style Selector="Border.fade">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.fade.on">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Path.fade">
+            <Setter Property="Opacity" Value="0.12" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Path.fade.on">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Grid.setting">
+            <Setter Property="MinHeight" Value="62" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Classes="pad">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="label crumb" Text="06 · CARDS" />
+                <TextBlock Grid.Column="1" Classes="label" Text="{Binding Selected.AccountName}" TextTrimming="CharacterEllipsis"  HorizontalAlignment="Right" Margin="16,0,0,0"/>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+
+            <ctl:SplitPanel Classes="split" Weights="6,5" Gap="64" StackGap="34" Margin="0,30,0,0">
+                <StackPanel Classes="r0">
+                    <!-- The card itself -->
+                    <Viewbox Stretch="Uniform" MaxWidth="520" HorizontalAlignment="Left">
+                        <Panel Width="460" Height="290">
+                            <ctl:CardArt StyleIndex="{Binding Selected.Style}" Frost="{Binding Selected.Frost}" Radius="16" />
+                            <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="24">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border Classes="plate" Padding="10,6">
+                                        <TextBlock Text="fauve" FontSize="22" FontWeight="Bold" LetterSpacing="-1.2" />
+                                    </Border>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                                        <Border Classes="paperPlate" Padding="8,6" VerticalAlignment="Center">
+                                            <Path Classes="fade" Classes.on="{Binding Selected.Contactless}"
+                                                  Data="M2,4 C5,8 5,14 2,18 M8,2 C12,8 12,14 8,20 M14,0 C19,7 19,15 14,22"
+                                                  Stroke="{StaticResource Ink}" StrokeThickness="2.2" Width="20" Height="22" />
+                                        </Border>
+                                        <Border Classes="plate" VerticalAlignment="Center">
+                                            <TextBlock Classes="tag" Text="{Binding Selected.Form}" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Grid.Row="1" Classes="fade" Classes.on="{Binding Selected.Frozen}"
+                                        Background="{StaticResource Chartreuse}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="16,8">
+                                    <TextBlock Text="FROZEN" FontSize="26" FontWeight="Bold" LetterSpacing="6" />
+                                </Border>
+                                <Border Grid.Row="2" Classes="paperPlate" HorizontalAlignment="Left" Padding="12,8">
+                                    <TextBlock Text="{Binding Selected.Number}" FontSize="24" FontWeight="SemiBold" FontFeatures="+tnum" LetterSpacing="0.5" />
+                                </Border>
+                                <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+                                    <Border Classes="plate" HorizontalAlignment="Left">
+                                        <TextBlock Classes="tag" Text="{Binding Selected.Holder}" />
+                                    </Border>
+                                    <Border Grid.Column="1" Classes="plate" Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="tag" Text="EXP" Foreground="{StaticResource Lilac}" />
+                                            <TextBlock Classes="tag num" Text="{Binding Selected.Expiry}" Foreground="{StaticResource Paper}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="2" Classes="plate">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="tag" Text="CVC" Foreground="{StaticResource Lilac}" />
+                                            <TextBlock Classes="tag num" Text="{Binding Selected.Cvc}" Foreground="{StaticResource Paper}" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </Panel>
+                    </Viewbox>
+
+                    <Grid ColumnDefinitions="*,*,*" Margin="0,22,0,0" MaxWidth="520" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="STATUS" />
+                            <TextBlock Classes="h3" Text="{Binding Selected.Status}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="18,0">
+                            <TextBlock Classes="label" Text="SPENT THIS MONTH" TextWrapping="Wrap" />
+                            <ctl:MoneyText Classes="h3 num" Amount="{Binding Selected.Spent}" ShowCents="False" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="label" Text="LEFT UNDER LIMIT" TextWrapping="Wrap" />
+                            <ctl:MoneyText Classes="h3 num" Amount="{Binding Selected.Remaining}" ShowCents="False" Roll="True" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Classes="label" Text="YOUR CARDS" Margin="0,34,0,0" />
+                    <Rectangle Classes="rule" Margin="0,10,0,0" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,8,0,0">
+                        <ItemsControl ItemsSource="{Binding Cards}" Margin="0,8,0,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="14" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CardVm">
+                                    <Button Classes="f mini" Classes.sel="{Binding IsSelected}"
+                                            Command="{Binding $parent[ItemsControl].((vm:CardsViewModel)DataContext).PickCommand}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel>
+                                            <Panel Height="83">
+                                                <ctl:CardArt StyleIndex="{Binding Style}" Frost="{Binding Frost}" Radius="6" />
+                                                <Border Classes="plate" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7" Padding="5,3">
+                                                    <TextBlock Classes="tag num" Text="{Binding Last4}" FontSize="10" />
+                                                </Border>
+                                            </Panel>
+                                            <Rectangle Height="3" Fill="{StaticResource Ink}" IsVisible="{Binding IsSelected}" Margin="0,6,0,0" />
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Classes="label" Text="{Binding Form}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+
+                <!-- Controls -->
+                <StackPanel Classes="r1">
+                    <TextBlock Classes="h2" Text="{Binding Selected.Name}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,16,0,0">
+                        <Button Classes="f solid" Command="{Binding ToggleFreezeCommand}">
+                            <TextBlock Classes="btn" Text="{Binding Selected.FreezeLabel}" />
+                        </Button>
+                        <Button Classes="f ghost" Command="{Binding ToggleDetailsCommand}">
+                            <TextBlock Classes="btn" Text="{Binding Selected.DetailsLabel}" />
+                        </Button>
+                    </StackPanel>
+
+                    <Rectangle Classes="rule" Margin="0,24,0,0" />
+                    <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Contactless" FontSize="17" FontWeight="SemiBold" />
+                            <TextBlock Classes="small soft" Text="Tap to pay in shops and on transport." TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding Selected.Contactless}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                    </Grid>
+                    <Rectangle Classes="hair" />
+                    <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Online payments" FontSize="17" FontWeight="SemiBold" />
+                            <TextBlock Classes="small soft" Text="Allow purchases on websites and in apps." TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding Selected.Online}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                    </Grid>
+                    <Rectangle Classes="rule" />
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,22,0,0">
+                        <TextBlock Classes="label" Text="MONTHLY SPENDING LIMIT" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                        <ctl:MoneyText Grid.Column="1" Classes="stat" Amount="{Binding Selected.LimitAmount}" ShowCents="False" />
+                    </Grid>
+                    <ctl:FSlider Minimum="0" Maximum="{Binding Selected.LimitMax}" Step="50" Value="{Binding Selected.Limit}" />
+                    <ctl:Meter Value="{Binding Selected.Used}" Height="10" Margin="0,8,0,0" Fill="{StaticResource Violet}" Track="{StaticResource Wash}" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <TextBlock Classes="label" Text="USED SO FAR THIS MONTH" />
+                        <ctl:MoneyText Grid.Column="1" Classes="amount" Amount="{Binding Selected.Spent}" />
+                    </Grid>
+                    <TextBlock Classes="small soft" Text="{Binding Selected.LimitNote}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                </StackPanel>
+            </ctl:SplitPanel>
+
+            <TextBlock Classes="label" Text="{Binding ActivityTitle}" Margin="0,44,0,0" />
+            <Rectangle Classes="heavy" Margin="0,10,0,0" />
+            <ItemsControl Classes="r2" ItemsSource="{Binding Activity}" ItemTemplate="{StaticResource TxnRow}" />
+            <TextBlock Classes="body soft" Text="Nothing on this card yet this month." IsVisible="{Binding NoActivity}" Margin="0,18,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

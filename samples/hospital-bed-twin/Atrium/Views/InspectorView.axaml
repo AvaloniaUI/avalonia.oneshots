@@ -1,0 +1,222 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:c="using:Atrium.Controls"
+             x:Class="Atrium.Views.InspectorView"
+             x:DataType="vm:InspectorViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.bedrow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineSoft}" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="6,6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FontFamily" Value="{StaticResource Hum}" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <Style Selector="Button.bedrow.sel">
+            <Setter Property="Background" Value="{StaticResource ButterPale}" />
+        </Style>
+        <Style Selector="Grid.kv > TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Grid.kv > TextBlock.k">
+            <Setter Property="Foreground" Value="{StaticResource Ink3}" />
+        </Style>
+        <Style Selector="Border.inv"><Setter Property="Background" Value="{StaticResource Wash}" /></Style>
+        <Style Selector="Border.inv.attn"><Setter Property="Background" Value="#F7DDB0" /></Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- title -->
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource LineSoft}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="6,*,Auto">
+                <Border Background="{Binding DeptTint}" />
+                <StackPanel Grid.Column="1" Margin="12,10,6,10">
+                    <TextBlock Classes="label" Text="{Binding DepartmentName}" Foreground="{Binding DeptDeep}" />
+                    <TextBlock Classes="h2" Text="{Binding Title}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small" Text="{Binding Subtitle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,8,8,0" VerticalAlignment="Top">
+                    <Button Classes="ghost icon" Command="{Binding LocateCommand}" ToolTip.Tip="Fly to this room in the model">
+                        <Path Classes="ic" Data="{StaticResource IcPin}" />
+                    </Button>
+                    <Button Classes="ghost icon" Command="{Binding CloseCommand}" ToolTip.Tip="Close">
+                        <Path Classes="ic" Data="{StaticResource IcClose}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="14,12,14,18" Spacing="12">
+                <Border CornerRadius="6" ClipToBounds="True" BorderBrush="{StaticResource LineSoft}" BorderThickness="1">
+                    <c:RoomIllustration x:Name="Illustration" Room="{Binding Room}" SelectedBed="{Binding SelectedBed}" Height="196" />
+                </Border>
+
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                    <Border Classes="pill" Background="{Binding DeptTint}">
+                        <TextBlock Text="{Binding Accommodation}" FontSize="11.5" />
+                    </Border>
+                    <Border Classes="pill" Background="{StaticResource Wash}">
+                        <TextBlock Text="{Binding AdminStatus}" FontSize="11.5" />
+                    </Border>
+                </WrapPanel>
+                <StackPanel IsVisible="{Binding HasBeds}" Spacing="2">
+                    <TextBlock Classes="num" Text="{Binding OccupancyLine}" FontSize="13" />
+                    <TextBlock Classes="small wrap" Text="{Binding StayStats}" />
+                </StackPanel>
+
+                <!-- beds -->
+                <StackPanel IsVisible="{Binding HasBeds}" Spacing="2">
+                    <TextBlock Classes="label" Text="BEDS" />
+                    <ItemsControl ItemsSource="{Binding Beds}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:InspectorBed">
+                                <Button Classes="bedrow" Classes.sel="{Binding IsSelected}"
+                                        Command="{Binding $parent[UserControl].((vm:InspectorViewModel)DataContext).SelectBedCommand}" CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="Auto,52,*,Auto" RowDefinitions="Auto,Auto">
+                                        <Panel Grid.RowSpan="2" Width="22" Height="14" Margin="0,2,8,0" VerticalAlignment="Top">
+                                            <Border Background="{Binding Bedding}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="3" />
+                                            <Border Classes="dot" Background="{Binding Marker}" Width="6" Height="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-3,0" />
+                                        </Panel>
+                                        <TextBlock Grid.Column="1" Classes="num" Text="{Binding Code}" FontWeight="Medium" FontSize="13" />
+                                        <TextBlock Grid.Column="2" Text="{Binding StatusLabel}" FontSize="12.5" />
+                                        <TextBlock Grid.Column="3" Classes="small num" Text="{Binding Since}" FontSize="11" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Classes="small" Text="{Binding Occupant}" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- selected bed -->
+                <Border IsVisible="{Binding HasBed}" Classes="sheet" BoxShadow="none" Padding="12" Background="{StaticResource Ivory}">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Border Classes="dot" Background="{Binding BedMarker}" Width="10" Height="10" CornerRadius="5" Margin="0,0,8,0" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="h2 num" Text="{Binding BedTitle}" />
+                                <TextBlock Classes="small" Text="{Binding BedStatusText}" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Spacing="3">
+                            <TextBlock Classes="label" Text="LAST SEVEN DAYS" />
+                            <c:BedHistoryStrip Bed="{Binding SelectedBed}" Simulation="{Binding Main.Sim}" Height="14" />
+                            <TextBlock Classes="small" FontSize="10.5" Text="Blue: stays · violet: turnover · coral: maintenance" />
+                        </StackPanel>
+
+                        <!-- administrative record -->
+                        <StackPanel IsVisible="{Binding HasPatient}" Spacing="4">
+                            <TextBlock Classes="label" Text="ADMINISTRATIVE RECORD" />
+                            <TextBlock Text="{Binding PatientName}" FontFamily="{StaticResource Geo}" FontWeight="Medium" FontSize="15" />
+                            <Grid Classes="kv" ColumnDefinitions="118,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                                <TextBlock Classes="k" Text="Record" /><TextBlock Grid.Column="1" Classes="num" Text="{Binding PatientId}" />
+                                <TextBlock Grid.Row="1" Classes="k" Text="Age" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PatientAge}" />
+                                <TextBlock Grid.Row="2" Classes="k" Text="Care team" /><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PatientTeam}" />
+                                <TextBlock Grid.Row="3" Classes="k" Text="Admitted via" /><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PatientSource}" />
+                                <TextBlock Grid.Row="4" Classes="k" Text="Admitted" /><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding PatientAdmitted}" />
+                                <TextBlock Grid.Row="5" Classes="k" Text="Expected discharge" /><TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding PatientDischarge}" />
+                                <TextBlock Grid.Row="6" Classes="k" Text="Going to" /><TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding PatientDestination}" />
+                                <TextBlock Grid.Row="7" Classes="k" Text="Departure" /><TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding PatientDeparture}" />
+                                <TextBlock Grid.Row="8" Classes="k" Text="Next of kin" /><TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding PatientKin}" />
+                                <TextBlock Grid.Row="9" Classes="k" Text="Language · moves" />
+                                <StackPanel Grid.Row="9" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{Binding PatientLanguage}" FontSize="12.5" />
+                                    <TextBlock Text="·" FontSize="12.5" />
+                                    <TextBlock Text="{Binding PatientTransport}" FontSize="12.5" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Classes="small wrap" Text="{Binding ReservationNote}" FontStyle="Italic" />
+                        </StackPanel>
+
+                        <!-- actions -->
+                        <WrapPanel ItemSpacing="6" LineSpacing="6">
+                            <Button Classes="small primary" Content="Plan a transfer" Command="{Binding StartTransferCommand}" IsVisible="{Binding CanTransfer}" />
+                            <Button Classes="small" Content="Discharge now" Command="{Binding DischargeCommand}" IsVisible="{Binding CanDischarge}" />
+                            <Button Classes="small" Content="Release reservation" Command="{Binding ReleaseCommand}" IsVisible="{Binding CanRelease}" />
+                        </WrapPanel>
+
+                        <StackPanel IsVisible="{Binding CanReserve}" Spacing="6">
+                            <TextBlock Classes="label" Text="RESERVE THIS BED" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <TextBox Text="{Binding ReserveNote}" PlaceholderText="Reason for the hold" />
+                                <Button Grid.Column="1" Classes="butter" Content="Reserve" Command="{Binding ReserveCommand}" />
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="label" Text="UPDATE AVAILABILITY" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <ComboBox ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding StatusChoice}" HorizontalAlignment="Stretch" />
+                                <Button Grid.Column="1" Content="Apply" Command="{Binding ApplyStatusCommand}" />
+                            </Grid>
+                            <TextBox Text="{Binding StatusNote}" PlaceholderText="Note (optional)" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- housekeeping and maintenance -->
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="label" Text="HOUSEKEEPING &amp; MAINTENANCE" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="small" Classes.on="{Binding ShowRecord}" Content="Record activity" Command="{Binding ToggleRecordCommand}" />
+                    </Grid>
+                    <StackPanel IsVisible="{Binding ShowRecord}" Spacing="6">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                            <ComboBox ItemsSource="{Binding ActivityKinds}" SelectedItem="{Binding ActivityKind}" HorizontalAlignment="Stretch" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding ActivityTasks}" SelectedItem="{Binding ActivityTask}" HorizontalAlignment="Stretch" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <TextBox Text="{Binding ActivityNote}" PlaceholderText="Note (optional)" />
+                            <Button Grid.Column="1" Classes="primary" Content="Record" Command="{Binding RecordActivityCommand}" />
+                        </Grid>
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Activity}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ActivityRow">
+                                <Grid ColumnDefinitions="72,*" Margin="0,3">
+                                    <TextBlock Classes="num small" Text="{Binding Time}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Text}" FontSize="12.5" TextWrapping="Wrap" />
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Classes="small" Text="{Binding Kind}" FontSize="11" />
+                                            <TextBlock Classes="small" Text="·" FontSize="11" />
+                                            <TextBlock Classes="small" Text="{Binding By}" FontSize="11" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <TextBlock Classes="small wrap" Text="{Binding Message}" Foreground="#9A4A2A" />
+
+                <!-- equipment -->
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="label" Text="EQUIPMENT INVENTORY" />
+                    <ItemsControl ItemsSource="{Binding Inventory}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:InventoryRow">
+                                <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2" ColumnSpacing="8">
+                                    <TextBlock Text="{Binding Item}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Classes="num small" Text="{Binding Asset}" FontSize="11" />
+                                    <Border Grid.Column="2" Classes="pill inv" Classes.attn="{Binding Attention}">
+                                        <TextBlock Text="{Binding State}" FontSize="10.5" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <TextBlock Classes="small wrap" FontSize="10.5" Text="Administrative information only. All people and records are fictional." />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

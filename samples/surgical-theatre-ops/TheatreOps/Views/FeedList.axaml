@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TheatreOps.ViewModels"
+             x:Class="TheatreOps.Views.FeedList"
+             x:DataType="vm:MainViewModel">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Padding="18,14" BorderBrush="{StaticResource Cobalt}" BorderThickness="0,0,0,2">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Classes="kicker" Text="LIVE COORDINATION FEED" />
+                    <TextBlock Classes="h1" Text="Department events" />
+                    <TextBlock Classes="small" Text="Select an event to open the theatre, procedure or equipment it concerns." />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="flat icon" VerticalAlignment="Top" Command="{Binding ToggleFeedCommand}">
+    <Path Classes="cross" />
+</Button>
+            </Grid>
+        </Border>
+        <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Feed}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FeedItemViewModel">
+                        <Button Classes="row" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).OpenFeedItemCommand}" CommandParameter="{Binding}">
+                            <Border BorderBrush="{StaticResource RuleFaint}" BorderThickness="0,0,0,1" Padding="18,10" Classes.fresh="{Binding IsNew}">
+                                <Grid ColumnDefinitions="52,4,*">
+                                    <TextBlock Classes="disp" Text="{Binding Time}" FontSize="14" FontWeight="Medium" Foreground="{StaticResource Cobalt}" />
+                                    <Border Grid.Column="1" Background="{Binding Accent}" />
+                                    <StackPanel Grid.Column="2" Margin="10,0,0,0" Spacing="1">
+                                        <TextBlock Classes="kicker" Text="{Binding Category}" />
+                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+                                        <TextBlock Classes="small" Text="{Binding Detail}" />
+                                        <TextBlock Text="{Binding TargetLabel, StringFormat='{}{0} →'}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource ApricotDeep}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+    <UserControl.Styles>
+        <Style Selector="Border.fresh">
+            <Setter Property="Background" Value="{StaticResource ApricotSoft}" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

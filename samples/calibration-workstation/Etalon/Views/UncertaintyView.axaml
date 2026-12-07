@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Etalon.ViewModels"
+             xmlns:c="using:Etalon.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Etalon.Views.UncertaintyView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="StackPanel.input">
+            <Setter Property="Spacing" Value="0" />
+        </Style>
+        <Style Selector="StackPanel.input TextBlock.lbl">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="StackPanel.input TextBlock.v">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource BurgundyBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <c:AdaptiveColumns Weights="1.5,1" Gap="12" Breakpoint="Wide" StretchHeight="False">
+        <StackPanel Spacing="12">
+            <Border Classes="sheet">
+                <StackPanel>
+                    <Border Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="sec" Text="§ 1" VerticalAlignment="Center" />
+                                <TextBlock Classes="h2" Text="Combined distribution and coverage interval" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Classes="cap" Text="COVERAGE" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Classes="mono" Margin="10,0,0,0">
+                                    <Run Text="{Binding Session.CoverageText}" Foreground="{StaticResource BurgundyBrush}" /><Run Text="  " /><Run Text="{Binding Session.KText}" />
+                                </TextBlock>
+                                <Slider Minimum="0.6827" Maximum="0.9973" Value="{Binding Session.Coverage}" SmallChange="0.001" LargeChange="0.01" />
+                            </DockPanel>
+                            <WrapPanel>
+                                <TextBlock Classes="cap" Text="PRESETS" VerticalAlignment="Center" Margin="0,0,8,4" />
+                                <Button Classes="small" Content="k = 1 · 68.27 %" Click="OnPreset" Tag="0.6827" Margin="0,0,3,4" />
+                                <Button Classes="small" Content="90 %" Click="OnPreset" Tag="0.90" Margin="0,0,3,4" />
+                                <Button Classes="small" Content="k = 2 · 95.45 %" Click="OnPreset" Tag="0.9545" Margin="0,0,3,4" />
+                                <Button Classes="small" Content="99 %" Click="OnPreset" Tag="0.99" Margin="0,0,3,4" />
+                                <Button Classes="small" Content="k = 3 · 99.73 %" Click="OnPreset" Tag="0.9973" Margin="0,0,3,4" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <c:DistributionPlot Session="{Binding Session}" Height="380" Highlight="{Binding #Ledger.Highlight}" />
+                    <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,1,0,0" Padding="12,6">
+                        <TextBlock Classes="note" FontSize="11"
+                                   Text="Drag the burgundy interval edges to change the coverage probability · hover to read the probability of |e| ≤ x · hover a ledger row to see that contribution's shape" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="sheet">
+                <StackPanel>
+                    <Border Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="sec" Text="§ 2" VerticalAlignment="Center" />
+                            <TextBlock Classes="h2" Text="Uncertainty budget" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <c:BudgetLedger x:Name="Ledger" Session="{Binding Session}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <c:AdaptiveColumns Weights="1,1" Gap="12" Breakpoint="MediumOnly" StretchHeight="False">
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="sec" Text="§ 3" VerticalAlignment="Center" />
+                        <TextBlock Classes="h2" Text="Input quantities" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Classes="input">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="v" Text="{Binding Session.RefExpandedText}" />
+                            <TextBlock Classes="lbl" Text="Reference accuracy U (k = 2)" />
+                        </DockPanel>
+                        <Slider Minimum="{Binding Session.RefExpandedMin}" Maximum="{Binding Session.RefExpandedMax}" Value="{Binding Session.RefExpanded}" />
+                        <TextBlock Classes="note" Text="{Binding Session.Spec.ReferenceShort, StringFormat='Certificate value of the {0}'}" />
+                    </StackPanel>
+                    <StackPanel Classes="input">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="v" Text="{Binding Session.EnvVariationText}" />
+                            <TextBlock Classes="lbl" Text="Environmental variation" />
+                        </DockPanel>
+                        <Slider Minimum="0" Maximum="3" Value="{Binding Session.EnvVariation}" />
+                        <TextBlock Classes="note" Text="Half-width of the ambient temperature excursion during the session, rectangular." />
+                    </StackPanel>
+                    <StackPanel Classes="input">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="v" Text="{Binding Session.RepeatabilityText}" />
+                            <TextBlock Classes="lbl" Text="Repeatability" />
+                        </DockPanel>
+                        <Slider Minimum="{Binding Session.RepeatabilityMin}" Maximum="{Binding Session.RepeatabilityMax}" Value="{Binding Session.Repeatability}" />
+                        <TextBlock Classes="note" Text="Standard deviation of a single reading. Also sets the scatter of new simulated readings." />
+                    </StackPanel>
+                    <StackPanel Classes="input">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="v" Text="{Binding Session.ResolutionText}" />
+                            <TextBlock Classes="lbl" Text="Resolution" />
+                        </DockPanel>
+                        <Slider Minimum="{Binding Session.ResolutionMin}" Maximum="{Binding Session.ResolutionMax}" Value="{Binding Session.Resolution}" />
+                        <TextBlock Classes="note" Text="Smallest digit of the indication; new readings are quantised to it." />
+                    </StackPanel>
+                    <Border Classes="rule" />
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel>
+                            <TextBlock Classes="cap" Text="COMBINED u(y)" />
+                            <TextBlock Classes="val" FontSize="19" Text="{Binding Session.UcText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="cap" Text="EXPANDED U" />
+                            <TextBlock Classes="val" FontSize="19" Text="{Binding Session.ExpandedText}" Foreground="{StaticResource BurgundyBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="sec" Text="§ 4" VerticalAlignment="Center" />
+                        <TextBlock Classes="h2" Text="Pareto of variance" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="note" Text="Share of u(y)² by source, largest first, with the cumulative line. Reducing the first bar pays most." />
+                    <charts:ParetoChart Height="270" ItemsSource="{Binding Session.BudgetShares}" ValuePath="Value" LabelPath="Label" IsAnimationEnabled="True"
+                                        BarBrush="{StaticResource BurgundyBrush}" LineBrush="{StaticResource GraphiteBrush}" BarWidth="0.55" />
+                </StackPanel>
+            </Border>
+        </c:AdaptiveColumns>
+    </c:AdaptiveColumns>
+</UserControl>

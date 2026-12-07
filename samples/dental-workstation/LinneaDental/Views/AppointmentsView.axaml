@@ -1,0 +1,417 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:c="using:LinneaDental.Controls"
+             x:Class="LinneaDental.Views.AppointmentsView"
+             x:DataType="vm:AppointmentsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Side">
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="TextBlock#Period">
+            <Setter Property="FontSize" Value="24" />
+        </Style>
+        <!-- Rows of the detail panel and the booking form: a label, then the control. -->
+        <Style Selector="TextBlock.field">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.stepper">
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Background" Value="{StaticResource WhiteBrush}" />
+        </Style>
+        <!-- Filter chips: switched on they sit quietly on the paper; switched off they fade back. -->
+        <Style Selector="ToggleButton.key">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerSoftBrush}" />
+            <Setter Property="Opacity" Value="0.45" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.key:checked">
+            <Setter Property="Background" Value="{StaticResource WhiteBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.key:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource SageStrongBrush}" />
+        </Style>
+        <Style Selector="ComboBox.field">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+
+        <Style Selector="Border#Side[(c|Responsive.Compact)=True]">
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="Border#CalendarHost[(c|Responsive.Compact)=True]">
+            <Setter Property="Height" Value="660" />
+        </Style>
+        <Style Selector="TextBlock#Period[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="19" />
+        </Style>
+        <Style Selector="Border#CalendarHost[(c|Responsive.Narrow)=True]">
+            <Setter Property="Height" Value="600" />
+        </Style>
+        <!-- On a phone the filters fold away behind a chip. -->
+        <Style Selector="StackPanel#Filters[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="StackPanel#Filters.open[(c|Responsive.Narrow)=True]">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Classes="page">
+        <c:SplitPanel Classes="split" SideWidth="340">
+
+            <!-- ========= The diary ========= -->
+            <Border Classes="gutter">
+                <Grid RowDefinitions="Auto,Auto,*" Margin="0,12,0,14">
+
+                    <WrapPanel>
+                        <ListBox Classes="segments" SelectedIndex="{Binding ViewIndex}" AutoScrollToSelectedItem="False" Margin="0,0,10,8" VerticalAlignment="Center">
+                            <ListBoxItem Content="Day" ToolTip.Tip="One day, a column for each practitioner and room (D)" />
+                            <ListBoxItem Content="Week" ToolTip.Tip="The working week (W)" />
+                            <ListBoxItem Content="Month" ToolTip.Tip="The month at a glance (M)" />
+                        </ListBox>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,8" VerticalAlignment="Center">
+                            <Button Classes="icon" Command="{Binding StepCommand}" CommandParameter="previous" ToolTip.Tip="Earlier (Page Up)">
+                                <c:Glyph Kind="chevron-left" />
+                            </Button>
+                            <Button Classes="quiet" Content="Today" Command="{Binding GoTodayCommand}" Padding="10,0" ToolTip.Tip="Back to today (Home)" />
+                            <Button Classes="icon" Command="{Binding StepCommand}" CommandParameter="next" ToolTip.Tip="Later (Page Down)">
+                                <c:Glyph Kind="chevron-right" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock x:Name="Period" Classes="h1" Text="{Binding PeriodTitle}" VerticalAlignment="Center" Margin="0,0,16,8" />
+                        <ToggleButton Classes="chip narrow" IsChecked="{Binding ShowFilters}" Margin="0,0,0,8" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <c:Glyph Kind="filter" Width="15" Height="15" />
+                                <TextBlock Text="{Binding FilterSummary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </WrapPanel>
+
+                    <!-- Practitioners, and the key to the botanical colours -->
+                    <StackPanel x:Name="Filters" Grid.Row="1" Classes.open="{Binding ShowFilters}">
+                        <ItemsControl ItemsSource="{Binding Practitioners}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DiaryPractitionerFilter">
+                                    <ToggleButton Classes="chip key" IsChecked="{Binding IsOn}" Margin="0,0,7,8" Padding="5,0,13,0" ToolTip.Tip="{Binding Tip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource SageLightBrush}" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Initials}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource ForestSoftBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Types}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DiaryTypeFilter">
+                                    <ToggleButton Classes="chip key" IsChecked="{Binding IsOn}" Margin="0,0,6,8" Padding="9,0,12,0" MinHeight="38" CornerRadius="10"
+                                                  ToolTip.Tip="{Binding Tip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Width="9" Height="24" CornerRadius="3" Background="{Binding Brush}" VerticalAlignment="Center" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label}" FontSize="12" LineHeight="14" />
+                                                <TextBlock Text="{Binding Botanical}" FontFamily="{StaticResource Serif}" FontStyle="Italic" FontSize="11" LineHeight="13"
+                                                           Foreground="{StaticResource MutedBrush}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <Border x:Name="CalendarHost" Grid.Row="2" Margin="0,2,0,0">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <c:CalendarControl x:Name="Calendar"
+                                               State="{Binding State}"
+                                               View="{Binding View}"
+                                               Anchor="{Binding Anchor}"
+                                               Selected="{Binding Selected}"
+                                               VisiblePractitioners="{Binding VisiblePractitioners}"
+                                               VisibleTypes="{Binding VisibleTypes}"
+                                               DraftStart="{Binding DraftStart}"
+                                               DraftMinutes="{Binding FormMinutes}"
+                                               DraftPractitionerId="{Binding DraftPractitionerId}"
+                                               Revision="{Binding Revision}" />
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ========= Side panel ========= -->
+            <Border x:Name="Side" BorderBrush="{StaticResource DividerSoftBrush}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <Panel Margin="24,16,24,24">
+
+                        <!-- The selected appointment -->
+                        <StackPanel Classes="fade" Classes.hidden="{Binding !HasSelection}" IsVisible="{Binding HasSelection}" Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="eyebrow copper" Text="APPOINTMENT" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="icon" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="Close (Escape)">
+                                    <c:Glyph Kind="close" Width="18" Height="18" />
+                                </Button>
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Width="60" Height="60" CornerRadius="30" BorderBrush="{StaticResource CopperLightBrush}" BorderThickness="1"
+                                        Padding="2" VerticalAlignment="Top">
+                                    <c:Portrait Seed="{Binding SelSeed}" Presentation="{Binding SelPresentation}" Age="{Binding SelAge}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="1">
+                                    <TextBlock Classes="h1 wrap" Text="{Binding SelName}" />
+                                    <TextBlock Classes="small" Text="{Binding SelMeta}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Classes="body" Text="{Binding SelWhen}" Foreground="{StaticResource ForestBrush}" />
+
+                            <Border Classes="rule" Margin="0,2" />
+                            <TextBlock Classes="eyebrow" Text="STATUS" />
+                            <ListBox Classes="chips" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelStatus}" AutoScrollToSelectedItem="False" Margin="0,0,-7,-7">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DiaryStatusOption">
+                                        <StackPanel Orientation="Horizontal" Spacing="7" Background="Transparent">
+                                            <Ellipse Width="9" Height="9" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <Border Classes="rule" Margin="0,2" />
+                            <Grid ColumnDefinitions="62,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                                <TextBlock Classes="field" Text="Type" />
+                                <ComboBox x:Name="TypeBox" Grid.Column="1" Classes="field" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelType}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DiaryTypeOption">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Width="9" Height="18" CornerRadius="3" Background="{Binding Brush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Botanical}" FontFamily="{StaticResource Serif}" FontStyle="Italic" FontSize="12.5"
+                                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <TextBlock Grid.Row="1" Classes="field" Text="With" />
+                                <ComboBox Grid.Row="1" Grid.Column="1" Classes="field" ItemsSource="{Binding PractitionerOptions}" SelectedItem="{Binding SelPractitioner}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DiaryPractitionerOption">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <TextBlock Grid.Row="2" Classes="field" Text="Day" />
+                                <Border Grid.Row="2" Grid.Column="1" Classes="stepper">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Button Classes="icon" Command="{Binding SelDayStepCommand}" CommandParameter="-1" ToolTip.Tip="Move to the working day before">
+                                            <c:Glyph Kind="chevron-left" Width="17" Height="17" />
+                                        </Button>
+                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding SelDayText}" />
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding SelDayStepCommand}" CommandParameter="1" ToolTip.Tip="Move to the next working day">
+                                            <c:Glyph Kind="chevron-right" Width="17" Height="17" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Grid.Row="3" Classes="field" Text="Starts" />
+                                <Border Grid.Row="3" Grid.Column="1" Classes="stepper">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Button Classes="icon" Command="{Binding SelTimeStepCommand}" CommandParameter="-1" ToolTip.Tip="A quarter of an hour earlier">
+                                            <c:Glyph Kind="minus" Width="17" Height="17" />
+                                        </Button>
+                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding SelTimeText}" />
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding SelTimeStepCommand}" CommandParameter="1" ToolTip.Tip="A quarter of an hour later">
+                                            <c:Glyph Kind="plus" Width="17" Height="17" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Grid.Row="4" Classes="field" Text="Length" />
+                                <Border Grid.Row="4" Grid.Column="1" Classes="stepper">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Button Classes="icon" Command="{Binding SelLengthStepCommand}" CommandParameter="-1" ToolTip.Tip="A quarter of an hour shorter">
+                                            <c:Glyph Kind="minus" Width="17" Height="17" />
+                                        </Button>
+                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding SelLengthText}" />
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding SelLengthStepCommand}" CommandParameter="1" ToolTip.Tip="A quarter of an hour longer">
+                                            <c:Glyph Kind="plus" Width="17" Height="17" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <TextBlock Classes="eyebrow" Text="NOTE" Margin="0,4,0,0" />
+                            <TextBox Text="{Binding SelNote}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="62" PlaceholderText="A note for the visit" />
+
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                <Button Classes="primary" Command="{Binding OpenChartCommand}" HorizontalAlignment="Left" ToolTip.Tip="Open this patient's dental chart">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <c:Glyph Kind="tooth" Width="16" Height="16" />
+                                        <TextBlock Text="Open chart" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="1" Classes="quiet danger" Command="{Binding RemoveCommand}" ToolTip.Tip="Take this appointment out of the diary">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <c:Glyph Kind="trash" Width="16" Height="16" />
+                                        <TextBlock Text="Remove" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <TextBlock Classes="italic wrap" FontSize="13.5" Margin="0,2,0,0"
+                                       Text="Drag the appointment to another time, room or day; drag its lower edge to change the length. With the keyboard, Shift and the arrow keys move it, plus and minus change the length, Delete cancels it." />
+                        </StackPanel>
+
+                        <!-- Nothing selected: the day, and a new appointment -->
+                        <StackPanel Classes="fade" Classes.hidden="{Binding HasSelection}" IsVisible="{Binding !HasSelection}" Spacing="10">
+                            <TextBlock Classes="eyebrow" Text="{Binding SummaryEyebrow}" />
+                            <TextBlock Classes="h1 wrap" Text="{Binding SummaryTitle}" />
+                            <TextBlock Classes="body" Text="{Binding SummaryText}" />
+
+                            <ItemsControl ItemsSource="{Binding DayRows}" Margin="-10,2,-10,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DiaryDayRow">
+                                        <Button Classes="quiet" Command="{Binding Open}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                Padding="10,7" ToolTip.Tip="Start a new appointment in this practitioner's next free slot">
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                                <TextBlock Classes="h3" Text="{Binding Name}" />
+                                                <TextBlock Grid.Column="1" Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="small" Text="{Binding Detail}" FontWeight="Normal" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Classes="rule" Margin="0,4" />
+                            <TextBlock Classes="eyebrow" Text="NEW APPOINTMENT" />
+                            <Grid ColumnDefinitions="62,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                                <TextBlock Classes="field" Text="Patient" />
+                                <ComboBox Grid.Column="1" Classes="field" ItemsSource="{Binding PatientOptions}" SelectedItem="{Binding FormPatient}"
+                                          IsTextSearchEnabled="True" MaxDropDownHeight="320">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DiaryPatientOption">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding Name}" FontFamily="{StaticResource Serif}" FontSize="14.5" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Reference}" FontSize="11" Foreground="{StaticResource FaintBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <TextBlock Grid.Row="1" Classes="field" Text="With" />
+                                <ComboBox Grid.Row="1" Grid.Column="1" Classes="field" ItemsSource="{Binding PractitionerOptions}" SelectedItem="{Binding FormPractitioner}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DiaryPractitionerOption">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <TextBlock Grid.Row="2" Classes="field" Text="Type" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" Classes="field" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding FormType}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DiaryTypeOption">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Width="9" Height="18" CornerRadius="3" Background="{Binding Brush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Botanical}" FontFamily="{StaticResource Serif}" FontStyle="Italic" FontSize="12.5"
+                                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <TextBlock Grid.Row="3" Classes="field" Text="Day" />
+                                <Border Grid.Row="3" Grid.Column="1" Classes="stepper">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Button Classes="icon" Command="{Binding FormDayStepCommand}" CommandParameter="-1" ToolTip.Tip="The working day before">
+                                            <c:Glyph Kind="chevron-left" Width="17" Height="17" />
+                                        </Button>
+                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding FormDayText}" />
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding FormDayStepCommand}" CommandParameter="1" ToolTip.Tip="The next working day">
+                                            <c:Glyph Kind="chevron-right" Width="17" Height="17" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Grid.Row="4" Classes="field" Text="Starts" />
+                                <Border Grid.Row="4" Grid.Column="1" Classes="stepper">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Button Classes="icon" Command="{Binding FormTimeStepCommand}" CommandParameter="-1" ToolTip.Tip="A quarter of an hour earlier">
+                                            <c:Glyph Kind="minus" Width="17" Height="17" />
+                                        </Button>
+                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding FormTimeText}" />
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding FormTimeStepCommand}" CommandParameter="1" ToolTip.Tip="A quarter of an hour later">
+                                            <c:Glyph Kind="plus" Width="17" Height="17" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Grid.Row="5" Classes="field" Text="Length" />
+                                <Border Grid.Row="5" Grid.Column="1" Classes="stepper">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Button Classes="icon" Command="{Binding FormLengthStepCommand}" CommandParameter="-1" ToolTip.Tip="A quarter of an hour shorter">
+                                            <c:Glyph Kind="minus" Width="17" Height="17" />
+                                        </Button>
+                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding FormLengthText}" />
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding FormLengthStepCommand}" CommandParameter="1" ToolTip.Tip="A quarter of an hour longer">
+                                            <c:Glyph Kind="plus" Width="17" Height="17" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <TextBlock Classes="small wrap" Text="{Binding FormHint}" Classes.copper="{Binding FormClash}" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Button Classes="link" Content="First free slot" Command="{Binding FirstFreeCommand}" HorizontalAlignment="Left" Padding="0"
+                                        MinHeight="36" ToolTip.Tip="Jump to this practitioner's first free slot" />
+                                <Button Grid.Column="1" Classes="primary" Content="Book appointment" Command="{Binding BookCommand}" />
+                            </Grid>
+                            <TextBlock Classes="italic wrap" FontSize="13.5" Margin="0,2,0,0"
+                                       Text="Click an empty slot in the diary to start an appointment there. Arrow keys move between appointments; Enter opens one." />
+                        </StackPanel>
+                    </Panel>
+                </ScrollViewer>
+            </Border>
+        </c:SplitPanel>
+    </ScrollViewer>
+</UserControl>

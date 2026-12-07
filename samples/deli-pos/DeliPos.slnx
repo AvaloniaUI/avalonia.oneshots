@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="DeliPos.Browser/DeliPos.Browser.csproj" />
+  <Project Path="DeliPos.Desktop/DeliPos.Desktop.csproj" />
+  <Project Path="DeliPos/DeliPos.csproj" />
+</Solution>

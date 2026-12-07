@@ -1,0 +1,160 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:c="using:Atrium.Controls"
+             x:Class="Atrium.Views.WallboardView"
+             x:DataType="vm:WallboardViewModel"
+             Background="{StaticResource Ivory}">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.giant">
+            <Setter Property="FontFamily" Value="{StaticResource Geo}" />
+            <Setter Property="FontWeight" Value="Light" />
+            <Setter Property="FontSize" Value="64" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="LineHeight" Value="66" />
+        </Style>
+        <Style Selector="TextBlock.giant[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="42" />
+            <Setter Property="LineHeight" Value="44" />
+        </Style>
+        <Style Selector="TextBlock.wtitle">
+            <Setter Property="FontFamily" Value="{StaticResource Geo}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.wtitle[(c|Responsive.Narrow)=True]">
+            <Setter Property="FontSize" Value="22" />
+        </Style>
+        <Style Selector="StackPanel.fig">
+            <Setter Property="Margin" Value="0,0,28,22" />
+            <Setter Property="MinWidth" Value="130" />
+        </Style>
+        <Style Selector="Border.side">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="420" />
+            <Setter Property="Margin" Value="18,0,0,0" />
+        </Style>
+        <Style Selector="Border.side[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Margin" Value="0,16,0,0" />
+        </Style>
+        <Style Selector="Border.section">
+            <Setter Property="Height" Value="NaN" />
+        </Style>
+        <Style Selector="Border.section[(c|Responsive.Medium)=True]">
+            <Setter Property="Height" Value="480" />
+        </Style>
+        <Style Selector="Border.section[(c|Responsive.Narrow)=True]">
+            <Setter Property="Height" Value="380" />
+        </Style>
+        <Style Selector="Button.wfloor">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- top bar -->
+        <Border Padding="20,14,14,8">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Classes="label" Text="ST AURELIA GENERAL · WALLBOARD" />
+                    <TextBlock Classes="wtitle" Text="{Binding FloorTitle}" />
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Right" ItemSpacing="6" LineSpacing="6" MaxWidth="320">
+                    <Button Classes="icon" Command="{Binding PreviousCommand}" ToolTip.Tip="Floor above">
+                        <Path Classes="ic" Data="{StaticResource IcUp}" Width="15" Height="15" />
+                    </Button>
+                    <Button Classes="icon" Command="{Binding NextCommand}" ToolTip.Tip="Floor below">
+                        <Path Classes="ic" Data="{StaticResource IcDown}" Width="15" Height="15" />
+                    </Button>
+                    <Button Classes="icon" Classes.on="{Binding Cycling}" Command="{Binding ToggleCyclingCommand}" ToolTip.Tip="Cycle floors automatically">
+                        <Panel Width="15" Height="15">
+                            <Path Classes="ic" Data="{StaticResource IcPause}" Width="15" Height="15" IsVisible="{Binding Cycling}" />
+                            <Path Classes="ic" Data="{StaticResource IcPlay}" Width="15" Height="15" IsVisible="{Binding !Cycling}" />
+                        </Panel>
+                    </Button>
+                    <Button Classes="icon" Classes.on="{Binding FullScreen}" Command="{Binding ToggleFullScreenCommand}" ToolTip.Tip="Full screen">
+                        <Path Classes="ic" Data="{StaticResource IcFull}" Width="15" Height="15" />
+                    </Button>
+                    <Button Classes="small" Command="{Binding ExitCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Path Classes="ic" Data="{StaticResource IcClose}" Width="12" Height="12" />
+                            <TextBlock Text="Exit wallboard" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto" Margin="20,4,20,16">
+                <Border Classes="sheet section" Padding="0" ClipToBounds="True" MinHeight="380">
+                    <Grid RowDefinitions="*,Auto">
+                        <c:SectionView x:Name="Section" Simulation="{Binding Main.Sim}" CurrentLevel="{Binding CurrentLevel}" />
+                        <TextBlock Grid.Row="1" Classes="small" Margin="14,0,14,10" TextWrapping="Wrap" Text="{Binding FloorLine}" />
+                    </Grid>
+                </Border>
+
+                <Border Classes="side">
+                    <StackPanel Spacing="14">
+                        <WrapPanel>
+                            <StackPanel Classes="fig"><TextBlock Classes="label" Text="OCCUPANCY" /><TextBlock Classes="giant" Text="{Binding OccupancyText}" /></StackPanel>
+                            <StackPanel Classes="fig"><TextBlock Classes="label" Text="BEDS FREE" /><TextBlock Classes="giant" Text="{Binding FreeText}" /></StackPanel>
+                            <StackPanel Classes="fig"><TextBlock Classes="label" Text="WAITING FOR A BED" /><TextBlock Classes="giant" Text="{Binding WaitingText}" /></StackPanel>
+                            <StackPanel Classes="fig"><TextBlock Classes="label" Text="BEING CLEANED" /><TextBlock Classes="giant" Text="{Binding CleaningText}" /></StackPanel>
+                            <StackPanel Classes="fig"><TextBlock Classes="label" Text="ADMITTED TODAY" /><TextBlock Classes="giant" Text="{Binding AdmissionsText}" /></StackPanel>
+                            <StackPanel Classes="fig"><TextBlock Classes="label" Text="DISCHARGED TODAY" /><TextBlock Classes="giant" Text="{Binding DischargesText}" /></StackPanel>
+                        </WrapPanel>
+
+                        <Border Classes="sheet" Padding="10">
+                            <ItemsControl ItemsSource="{Binding FloorRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WallFloorRow">
+                                        <Button Classes="ghost wfloor" Classes.on="{Binding IsCurrent}"
+                                                Command="{Binding $parent[UserControl].((vm:WallboardViewModel)DataContext).ShowFloorCommand}" CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="34,*,Auto,Auto">
+                                                <TextBlock Classes="h2 num" Text="{Binding Numeral}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Classes="num" Text="{Binding Free, StringFormat='{}{0} free'}" Margin="10,0" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="3" Classes="num" Text="{Binding Occupancy}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+
+                        <Border Classes="sheet" Padding="14,10">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="label" Text="LATEST" />
+                                <ItemsControl ItemsSource="{Binding Activity}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LogRow">
+                                            <Grid ColumnDefinitions="48,*" Margin="0,2">
+                                                <TextBlock Classes="num small" Text="{Binding Time}" />
+                                                <TextBlock Grid.Column="1" Classes="wrap" Text="{Binding Text}" FontSize="13" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- cycle progress -->
+        <Panel Grid.Row="2" Height="4" IsVisible="{Binding Cycling}">
+            <Border Background="{StaticResource Wash}" />
+            <ProgressBar Minimum="0" Maximum="1" Value="{Binding CycleProgress}" Height="4" MinHeight="4" CornerRadius="0"
+                         Foreground="{StaticResource ButterDeep}" Background="Transparent" />
+        </Panel>
+    </Grid>
+</UserControl>

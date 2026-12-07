@@ -1,0 +1,242 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lumenscope.ViewModels"
+             xmlns:v="using:Lumenscope.Views"
+             xmlns:c="using:Lumenscope.Controls"
+             x:Class="Lumenscope.Views.MicroscopePage"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.objective">
+            <Setter Property="MinWidth" Value="38" />
+        </Style>
+        <Style Selector="Border#EdgePalette">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="RenderTransform" Value="translateX(-40px)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.22" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.26" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#EdgePalette.open">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+            <Setter Property="RenderTransform" Value="translateX(0px)" />
+        </Style>
+        <Style Selector="Border#ImmersiveHint">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.6" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#TourCard">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
+                </Transitions>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Name="Root" ColumnDefinitions="*,Auto">
+        <!-- The stage -->
+        <Panel Name="Stage" Grid.Column="0" ClipToBounds="True">
+            <c:MicroscopeView Name="Scope"
+                              Viewport="{Binding Scope.Viewport}"
+                              Annotations="{Binding Scope.Annotations}"
+                              Tool="{Binding Scope.Tool}"
+                              SelectedAnnotation="{Binding Scope.SelectedAnnotation, Mode=TwoWay}"
+                              InkColour="{Binding Scope.InkHex}"
+                              ShowAnnotations="{Binding Scope.ShowAnnotations}"
+                              Overlay="{Binding Scope.ActiveOverlay}" />
+
+            <!-- Tool palette -->
+            <Border Name="ToolDock" Classes="float" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Padding="4"
+                    BoxShadow="{StaticResource FloatShadow}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ListBox Classes="palette" ItemsSource="{Binding Scope.Tools}" SelectedItem="{Binding Scope.SelectedTool}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ToolItem">
+                                <Panel Width="34" Height="34" Background="Transparent" ToolTip.Tip="{Binding Hint}">
+                                    <c:Glyph Data="{Binding Icon}" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Panel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Navigator -->
+            <Border Name="NavDock" Classes="float" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" Padding="6"
+                    BoxShadow="{StaticResource FloatShadow}">
+                <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,0">
+                        <TextBlock Classes="eyebrow" FontSize="9.5" VerticalAlignment="Center" Text="NAVIGATOR" />
+                        <TextBlock Grid.Column="1" Classes="mono muted" FontSize="10" VerticalAlignment="Center" Text="{Binding Scope.MagnificationText}" />
+                    </Grid>
+                    <c:NavigatorView Name="Navigator" Viewport="{Binding Scope.Viewport}" Width="210" Height="150" />
+                </StackPanel>
+            </Border>
+
+            <!-- Guided tour caption -->
+            <Border Name="TourCard" Classes="sheet" VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="560" Margin="12,0,12,78"
+                    Padding="18,14" BoxShadow="{StaticResource SheetShadow}" IsVisible="{Binding IsTourActive}">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="eyebrow" Text="{Binding TourProgress}" />
+                        <Button Grid.Column="1" Classes="ghost icon" Padding="4" Command="{Binding EndTourCommand}" ToolTip.Tip="End the tour">
+                            <c:Glyph Kind="close" Width="14" Height="14" />
+                        </Button>
+                    </Grid>
+                    <TextBlock Classes="h2" Text="{Binding TourTitle}" TextWrapping="Wrap" />
+                    <TextBlock Classes="serifbody" Text="{Binding TourCaption}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+                        <Button Classes="line" Command="{Binding PreviousStopCommand}" IsEnabled="{Binding CanTourBack}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:Glyph Kind="prev" Width="14" Height="14" />
+                                <TextBlock Text="Back" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="accent" Command="{Binding NextStopCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Name="TourNextText" Text="Next stop" VerticalAlignment="Center" />
+                                <c:Glyph Kind="next" Width="14" Height="14" Foreground="White" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Objective turret and stage controls -->
+            <StackPanel Name="Dock" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Spacing="8" Orientation="Horizontal">
+                <Border Name="Turret" Classes="float" Padding="4" BoxShadow="{StaticResource FloatShadow}" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <ItemsControl ItemsSource="{Binding Scope.Objectives}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ObjectiveItem">
+                                    <Button Classes="objective" Classes.active="{Binding IsActive}" Content="{Binding Label}"
+                                            Command="{Binding $parent[v:MicroscopePage].((vm:MainViewModel)DataContext).Scope.ZoomCommand}"
+                                            CommandParameter="{Binding Magnification}" ToolTip.Tip="Swing in this objective" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Width="1" Background="{StaticResource HairlineBrush}" Margin="4,6" />
+                        <Button Classes="ghost icon" Command="{Binding Scope.ZoomOutCommand}" ToolTip.Tip="Zoom out (−)">
+                            <c:Glyph Kind="minus" />
+                        </Button>
+                        <Button Classes="ghost icon" Command="{Binding Scope.ZoomInCommand}" ToolTip.Tip="Zoom in (+)">
+                            <c:Glyph Kind="plus" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <Border Name="StageControls" Classes="float" Padding="4" BoxShadow="{StaticResource FloatShadow}" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Classes="ghost icon" Command="{Binding Scope.RotateLeftCommand}" ToolTip.Tip="Rotate the stage 15° anticlockwise">
+                            <c:Glyph Kind="rotateleft" />
+                        </Button>
+                        <Button Classes="ghost icon" Command="{Binding Scope.RotateRightCommand}" ToolTip.Tip="Rotate the stage 15° clockwise (R)">
+                            <c:Glyph Kind="rotate" />
+                        </Button>
+                        <Button Classes="ghost icon" Command="{Binding Scope.HomeViewCommand}" ToolTip.Tip="Back to the whole section">
+                            <c:Glyph Kind="home" />
+                        </Button>
+                        <ToggleButton Classes="ghost icon" IsChecked="{Binding ShowNavigator}" ToolTip.Tip="Show or hide the navigator">
+                            <c:Glyph Kind="compass" />
+                        </ToggleButton>
+                        <Button Name="PanelButton" Classes="ghost icon" Command="{Binding TogglePanelCommand}" ToolTip.Tip="Instrument panel">
+                            <c:Glyph Kind="panel" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Full-screen mode: a handle and a palette revealed from the left edge -->
+            <Border Name="EdgeHandle" Width="14" Height="96" HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="0,8,8,0"
+                    Background="{StaticResource RoseGoldBrush}" Opacity="0.75" IsVisible="{Binding IsImmersive}" Cursor="Hand"
+                    PointerPressed="OnEdgeHandlePressed" ToolTip.Tip="Instruments">
+                <c:Glyph Kind="next" Width="10" Height="10" Foreground="White" />
+            </Border>
+            <Border Name="EdgePalette" Classes="float" Classes.open="{Binding IsEdgePaletteOpen}" IsVisible="{Binding IsImmersive}"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10" Padding="6" BoxShadow="{StaticResource SheetShadow}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid ColumnDefinitions="Auto,Auto">
+                        <ListBox Classes="palette" ItemsSource="{Binding Scope.Tools}" SelectedItem="{Binding Scope.SelectedTool}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ToolItem">
+                                    <Panel Width="36" Height="34" Background="Transparent" ToolTip.Tip="{Binding Name}">
+                                        <c:Glyph Data="{Binding Icon}" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Panel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Column="1" Spacing="2" Margin="6,1,0,0">
+                            <ItemsControl ItemsSource="{Binding Scope.Objectives}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ObjectiveItem">
+                                        <Button Classes="objective" Classes.active="{Binding IsActive}" Content="{Binding Label}" HorizontalAlignment="Stretch"
+                                                Command="{Binding $parent[v:MicroscopePage].((vm:MainViewModel)DataContext).Scope.ZoomCommand}"
+                                                CommandParameter="{Binding Magnification}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Height="1" Background="{StaticResource HairlineBrush}" Margin="4,4" />
+                            <ListBox Classes="palette" ItemsSource="{Binding Scope.StainOptions}" SelectedItem="{Binding Scope.SelectedStain}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StainOption">
+                                        <Panel Width="40" Height="30" Background="Transparent" ToolTip.Tip="{Binding Label}">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="-4">
+                                                <Ellipse Width="14" Height="14" Fill="{Binding SwatchA}" />
+                                                <Ellipse Width="14" Height="14" Fill="{Binding SwatchB}" />
+                                            </StackPanel>
+                                        </Panel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Border Height="1" Background="{StaticResource HairlineBrush}" Margin="4,4" />
+                            <Button Classes="ghost icon" HorizontalAlignment="Center" Command="{Binding StartTourCommand}" ToolTip.Tip="Guided tour">
+                                <c:Glyph Kind="tour" />
+                            </Button>
+                            <Button Classes="ghost icon" HorizontalAlignment="Center" Command="{Binding Scope.HomeViewCommand}" ToolTip.Tip="Whole section">
+                                <c:Glyph Kind="home" />
+                            </Button>
+                            <Button Classes="ghost icon" HorizontalAlignment="Center" Command="{Binding ToggleImmersiveCommand}" ToolTip.Tip="Leave full-screen mode (Esc)">
+                                <c:Glyph Kind="exitfullscreen" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+            <Border Name="ImmersiveHint" Classes="pill" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0" Opacity="0"
+                    IsHitTestVisible="False">
+                <TextBlock Text="Instruments wait at the left edge · Esc leaves full screen" FontSize="11.5" Foreground="{StaticResource RoseDeepBrush}" />
+            </Border>
+        </Panel>
+
+        <!-- Instrument panel: docked on wide screens, a bottom sheet on narrow ones -->
+        <Border Name="SidePanel" Grid.Column="1" Width="350" Background="{StaticResource PaperBrush}"
+                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1,0,0,0">
+            <Grid RowDefinitions="Auto,*">
+                <Grid Name="SheetHeader" ColumnDefinitions="*,Auto" Margin="16,8,8,0">
+                    <Border Width="42" Height="4" CornerRadius="2" Background="{StaticResource HairlineBrush}" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Grid.ColumnSpan="2" />
+                    <Button Grid.Column="1" Classes="ghost icon" Command="{Binding TogglePanelCommand}" ToolTip.Tip="Close the panel">
+                        <c:Glyph Kind="down" />
+                    </Button>
+                </Grid>
+                <v:InstrumentPanel Grid.Row="1" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

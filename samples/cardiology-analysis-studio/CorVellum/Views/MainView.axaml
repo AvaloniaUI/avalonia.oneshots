@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:CorVellum.ViewModels" x:Class="CorVellum.Views.MainView" x:DataType="vm:MainViewModel"
+    Container.Name="studio" Container.Sizing="Width" Background="#FAF7EF">
+  <UserControl.Styles>
+    <Style Selector="Border#SidePanel"><Setter Property="Width" Value="182"/></Style>
+    <Style Selector="StackPanel#ContentStack"><Setter Property="Margin" Value="29,19,29,25"/></Style>
+    <Style Selector="Grid.instrument"><Setter Property="ColumnSpacing" Value="20"/></Style>
+    <Style Selector="Border.atlas"><Setter Property="Width" Value="282"/><Setter Property="Grid.Column" Value="1"/></Style>
+    <Style Selector="Button#MenuButton"><Setter Property="IsVisible" Value="False"/></Style>
+    <Style Selector="TextBlock.pageTitle"><Setter Property="FontSize" Value="43"/></Style>
+    <ContainerQuery Name="studio" Query="max-width:1180">
+      <Style Selector="Border.atlas"><Setter Property="Width" Value="224"/></Style>
+      <Style Selector="Border#SidePanel"><Setter Property="Width" Value="160"/></Style>
+      <Style Selector="StackPanel#ContentStack"><Setter Property="Margin" Value="19,16,19,24"/></Style>
+      <Style Selector="Grid.instrument"><Setter Property="ColumnSpacing" Value="12"/></Style>
+    </ContainerQuery>
+    <ContainerQuery Name="studio" Query="max-width:990">
+      
+      <Style Selector="Border#SidePanel"><Setter Property="IsVisible" Value="False"/></Style>
+      <Style Selector="Button#MenuButton"><Setter Property="IsVisible" Value="True"/></Style>
+    </ContainerQuery>
+    <ContainerQuery Name="studio" Query="max-width:830">
+      <Style Selector="Grid.instrument"><Setter Property="ColumnSpacing" Value="0"/><Setter Property="RowSpacing" Value="18"/></Style>
+      <Style Selector="Border.atlas"><Setter Property="Width" Value="NaN"/><Setter Property="Grid.Row" Value="1"/><Setter Property="Grid.Column" Value="0"/></Style>
+      <Style Selector="StackPanel.mastDetail"><Setter Property="IsVisible" Value="False"/></Style>
+    </ContainerQuery>
+    <ContainerQuery Name="studio" Query="max-width:610">
+      <Style Selector="StackPanel#ContentStack"><Setter Property="Margin" Value="12,12,12,20"/></Style>
+      <Style Selector="TextBlock.pageTitle"><Setter Property="FontSize" Value="32"/></Style>
+      <Style Selector="TextBlock.wideOnly, StackPanel.wideOnly, Button.wideOnly, Border.wideOnly"><Setter Property="IsVisible" Value="False"/></Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="60,*">
+    <Border Background="#F7F3E9" BorderBrush="#BFB2A3" BorderThickness="0,0,0,1">
+      <Grid Margin="15,0" ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="9">
+          <Button x:Name="MenuButton" Classes="flat" AutomationProperties.Name="Open workspace menu"/>
+          <Border Background="#63303A" Width="34" Height="34" CornerRadius="3"><Panel x:Name="BrandIcon"/></Border>
+          <TextBlock Text="Cor Vellum" FontFamily="avares://CorVellum/Assets/Fonts#Spectral" FontSize="27" Foreground="#582B32" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="mastDetail" Orientation="Horizontal" Margin="20,0" VerticalAlignment="Center" Spacing="14">
+          <Border Width="1" Height="18" Background="#CABDAE"/>
+          <TextBlock Text="ELECTROPHYSIOLOGY STUDIO" FontFamily="avares://CorVellum/Assets/Fonts#IBM Plex Mono" FontSize="10" LetterSpacing="1.3" Foreground="#796D64"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="14">
+          <StackPanel Classes="wideOnly" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Border Width="6" Height="6" CornerRadius="3" Background="#557954" VerticalAlignment="Center"/>
+            <TextBlock Text="Local simulation" FontSize="11" Foreground="#5D6255"/>
+          </StackPanel>
+          <Button x:Name="LabButton" Classes="primary" AutomationProperties.Name="Signal laboratory"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" x:Name="Shell" ColumnDefinitions="Auto,*">
+      <Border x:Name="SidePanel" Background="#F3EFE5" BorderBrush="#CEC5B8" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="*,Auto"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="NavItems" Margin="10,25,10,0"/></ScrollViewer>
+          <StackPanel Grid.Row="1" Margin="20,16" Spacing="4">
+            <Border Height="1" Background="#CEC5B8" Margin="0,0,0,7"/>
+            <TextBlock Text="CV / INSTRUMENT 01" FontFamily="avares://CorVellum/Assets/Fonts#IBM Plex Mono" FontSize="9" LetterSpacing=".7" Foreground="#78655C"/>
+            <TextBlock Text="Non-clinical demonstration" FontSize="10" Foreground="#766C65"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <ScrollViewer x:Name="PageScroll" Grid.Column="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="ContentStack" Spacing="16"/>
+      </ScrollViewer>
+    </Grid>
+    <Grid Grid.RowSpan="2" x:Name="Overlay" IsVisible="False"/>
+  </Grid>
+</UserControl>
+

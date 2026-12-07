@@ -1,0 +1,126 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:v="using:ChargingKiosk.Views"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.WelcomeView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="c|ChargeSymbol.bleed">
+            <Setter Property="Width" Value="260" />
+            <Setter Property="Height" Value="260" />
+            <Setter Property="Margin" Value="0,-44,-118,0" />
+        </Style>
+        <Style Selector="c|ChargeSymbol.bleed[(c|Responsive.Roomy)=True]">
+            <Setter Property="Width" Value="560" />
+            <Setter Property="Height" Value="560" />
+            <Setter Property="Margin" Value="0,-30,-236,0" />
+        </Style>
+        <Style Selector="c|ChargeSymbol.totem">
+            <Setter Property="Width" Value="300" />
+            <Setter Property="Height" Value="300" />
+            <Setter Property="Margin" Value="0,-36,-50,0" />
+        </Style>
+        <Style Selector="c|ChargeSymbol.totem[(c|Responsive.Big)=True]">
+            <Setter Property="Width" Value="470" />
+            <Setter Property="Height" Value="470" />
+            <Setter Property="Margin" Value="0,-84,-96,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Classes="on-blue" HorizontalScrollBarVisibility="Disabled">
+        <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <!-- Portrait: the symbol bleeds off the right edge behind the headline. -->
+            <c:ChargeSymbol Classes="bleed tall-only" HorizontalAlignment="Right" VerticalAlignment="Top" />
+
+            <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                <StackPanel Classes="colA" VerticalAlignment="Center" Spacing="0">
+                    <TextBlock Classes="eyebrow rise" Text="VOLTHAVN NORDKAIA  ·  UNIT NK-07" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="hero rise d1" Text="Charge&#10;here." HorizontalAlignment="Left" />
+                    <TextBlock Classes="lead rise d2" MaxWidth="460" HorizontalAlignment="Left" Margin="0,18,56,0"
+                               Text="Clean, fast power for whatever you drive. Pick a connector and plug in." />
+
+                    <!-- Availability and price, set as type rather than boxed up. -->
+                    <WrapPanel Classes="rise d3" Margin="0,30,0,0">
+                        <StackPanel Margin="0,0,30,18">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="num l acid" Text="{Binding AvailabilityText}" VerticalAlignment="Bottom" />
+                                <TextBlock Classes="unit" Text="{Binding AvailabilityDetail}" VerticalAlignment="Bottom"
+                                           Margin="0,0,0,9" MaxWidth="84" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Bays}" Margin="0,10,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="7" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BayVm">
+                                        <Border Classes="bay" Classes.available="{Binding IsAvailable}"
+                                                Classes.occupied="{Binding IsOccupied}"
+                                                Classes.unavailable="{Binding IsUnavailable}">
+                                            <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,18">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="num l" VerticalAlignment="Bottom">
+                                    <Run Text="€" /><Run Text="{Binding PriceNowText}" />
+                                </TextBlock>
+                                <TextBlock Classes="unit" Text="per kWh" VerticalAlignment="Bottom" Margin="0,0,0,9" />
+                            </StackPanel>
+                            <Button Classes="k" MinHeight="38" Padding="0" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                    Command="{Binding ShowPricingCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="12" Height="12" VerticalAlignment="Center"
+                                             Fill="{StaticResource Acid}" Classes.peak="{Binding IsPeakNow}">
+                                        <Ellipse.Styles>
+                                            <Style Selector="Ellipse.peak">
+                                                <Setter Property="Fill" Value="{StaticResource Coral}" />
+                                            </Style>
+                                        </Ellipse.Styles>
+                                    </Ellipse>
+                                    <TextBlock Text="{Binding PriceBandText}" FontSize="15" FontWeight="SemiBold"
+                                               TextDecorations="Underline" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <Panel Classes="rise d4" Margin="0,18,0,0">
+                        <Button Classes="k cta" HorizontalAlignment="Left" Command="{Binding BeginCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <TextBlock Text="Begin charging" VerticalAlignment="Center" />
+                                <Path Data="M 2 12 L 26 12 M 17 3 L 26 12 L 17 21" StrokeThickness="3.4"
+                                      Stroke="{StaticResource Ink}" StrokeLineCap="Round" StrokeJoin="Round"
+                                      Width="28" Height="24" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Panel>
+                </StackPanel>
+
+                <Grid Classes="colB" RowDefinitions="*,Auto">
+                    <!-- Landscape: the symbol hangs oversized behind the station and bleeds off the corner. -->
+                    <c:ChargeSymbol Grid.RowSpan="2" Classes="totem wide-only" HorizontalAlignment="Right"
+                                    VerticalAlignment="Top" />
+                    <StackPanel Grid.Row="1" Classes="rise d2">
+                        <TextBlock Classes="eyebrow" Text="TAP A CONNECTOR TO START" HorizontalAlignment="Left"
+                                   Margin="0,0,0,12" />
+                        <v:ConnectorPicker />
+                    </StackPanel>
+                </Grid>
+
+                <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,30,0,0" Classes="rise d4">
+                    <Button Classes="k ghost" Margin="0,0,12,12" Command="{Binding ShowPricingCommand}" Content="Energy prices" />
+                    <Button Classes="k ghost" Margin="0,0,12,12" Command="{Binding ShowStationCommand}" Content="This station" />
+                    <Button Classes="k ghost" Margin="0,0,12,12" Command="{Binding ShowHistoryCommand}" Content="Your sessions" />
+                </WrapPanel>
+            </Grid>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChargingKiosk.ViewModels"
+             xmlns:c="using:ChargingKiosk.Controls"
+             x:Class="ChargingKiosk.Views.StationView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="on-blue" HorizontalScrollBarVisibility="Disabled">
+        <Panel MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <Grid Classes="page split" ColumnDefinitions="*,*" RowDefinitions="Auto,*,Auto">
+                <StackPanel Classes="colA" VerticalAlignment="Center">
+                    <TextBlock Classes="eyebrow rise" Text="VOLTHAVN NORDKAIA  ·  UNIT NK-07" Margin="0,10,0,14" />
+                    <c:DisplayText Classes="h1 rise d1" Text="This&#10;station." HorizontalAlignment="Left" />
+
+                    <StackPanel Classes="rise d2" Margin="0,20,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Classes="num xl acid" Text="{Binding StationMaxKw}" />
+                            <TextBlock Classes="unit" Text="kW maximum&#10;charging capacity" VerticalAlignment="Bottom"
+                                       Margin="0,0,0,20" />
+                        </StackPanel>
+                        <Rectangle Classes="rule" Margin="0,4,0,6" />
+
+                        <!-- Connectors, as two lines of type. -->
+                        <Grid ColumnDefinitions="Auto,*,Auto" DataContext="{Binding ConnectorA}" Margin="0,8">
+                            <c:DisplayText Classes="h2" Text="{Binding Id}" Width="48" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock FontSize="18" FontWeight="SemiBold">
+                                    <Run Text="{Binding TypeName}" /><Run Text=" · DC · " /><Run Text="{Binding RatedText}" />
+                                </TextBlock>
+                                <TextBlock Classes="unit" Text="Liquid-cooled cable, 5 m" Opacity="0.6" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding StatusText}" FontSize="16" FontWeight="Bold"
+                                       VerticalAlignment="Center" Classes.acid="{Binding IsAvailable}"
+                                       Classes.coral="{Binding IsUnavailable}" />
+                        </Grid>
+                        <Rectangle Classes="rule" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" DataContext="{Binding ConnectorB}" Margin="0,8">
+                            <c:DisplayText Classes="h2" Text="{Binding Id}" Width="48" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock FontSize="18" FontWeight="SemiBold">
+                                    <Run Text="{Binding TypeName}" /><Run Text=" · DC · " /><Run Text="{Binding RatedText}" />
+                                </TextBlock>
+                                <TextBlock Classes="unit" Text="Standard cable, 4 m" Opacity="0.6" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding StatusText}" FontSize="16" FontWeight="Bold"
+                                       VerticalAlignment="Center" Classes.acid="{Binding IsAvailable}"
+                                       Classes.coral="{Binding IsUnavailable}" />
+                        </Grid>
+                        <Rectangle Classes="rule" Margin="0,0,0,18" />
+
+                        <TextBlock Classes="label" Text="WHILE YOU WAIT" Margin="0,0,0,10" />
+                        <ItemsControl ItemsSource="{Binding Amenities}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:Amenity">
+                                    <StackPanel Orientation="Horizontal" Spacing="12" Width="238" Margin="0,0,10,16">
+                                        <Border Width="46" Height="46" CornerRadius="23" BorderThickness="2"
+                                                BorderBrush="{StaticResource Cream}">
+                                            <Path Data="{Binding Icon}" Stroke="{StaticResource Cream}" StrokeThickness="1.8"
+                                                  StrokeLineCap="Round" StrokeJoin="Round" Width="24" Height="24"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="13" Opacity="0.75" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Where the power is coming from this minute. -->
+                <StackPanel Classes="colB rise d2" VerticalAlignment="Center">
+                    <TextBlock Classes="eyebrow" Text="POWERING THIS STATION RIGHT NOW" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Classes="num xl acid" Text="{Binding RenewableText}" />
+                        <TextBlock Classes="unit" Text="renewable&#10;energy" VerticalAlignment="Bottom" Margin="0,0,0,20" />
+                    </StackPanel>
+                    <c:EnergyMixDiagram Wind="{Binding WindShare}" Solar="{Binding SolarShare}" Grid="{Binding GridShare}"
+                                        Margin="0,6,0,0" />
+                    <Grid ColumnDefinitions="*,*,*" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Classes="num m acid" Text="{Binding WindText}" />
+                            <TextBlock Classes="unit" Text="wind" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="num m acid" Text="{Binding SolarText}" />
+                            <TextBlock Classes="unit" Text="solar" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="num m" Text="{Binding GridText}" />
+                            <TextBlock Classes="unit" Text="grid mix" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Classes="body" Text="{Binding MixNote}" Margin="0,14,0,0" />
+                </StackPanel>
+            </Grid>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

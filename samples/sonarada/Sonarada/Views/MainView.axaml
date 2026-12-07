@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="using:Sonarada.Views" xmlns:vm="using:Sonarada.ViewModels" x:Class="Sonarada.Views.MainView" x:DataType="vm:MainViewModel"
+ Background="#F8F7F2" FontFamily="fonts:Inter#Inter" Foreground="#203B31">
+ <UserControl.Styles>
+  <Style Selector="Button"><Setter Property="Cursor" Value="Hand"/><Setter Property="CornerRadius" Value="6"/><Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/></Style>
+  <Style Selector="Button.surface"><Setter Property="Padding" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/></Style>
+  <Style Selector="Button.surface:pointerover /template/ ContentPresenter"><Setter Property="Opacity" Value="0.86"/><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Border.sidebar"><Setter Property="Width" Value="210"/></Style>
+  <Style Selector="Border.mobileNav, Border.mobileBrand"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Border.page"><Setter Property="Padding" Value="38,21,38,34"/></Style>
+  <Style Selector="local|JournalGrid.columns > ContentControl.right"><Setter Property="Grid.Column" Value="1"/></Style>
+  <Style Selector="local|JournalGrid.feature > Border.featureText"><Setter Property="Padding" Value="28,23"/></Style>
+  <Style Selector="local|JournalGrid.feature > Image"><Setter Property="Grid.Column" Value="1"/></Style>
+  <Style Selector="UniformGrid.practice"><Setter Property="Columns" Value="3"/></Style>
+  <Style Selector="TextBlock.welcome"><Setter Property="FontSize" Value="44"/></Style>
+  <ContainerQuery Name="journal" Query="max-width:1150">
+   <Style Selector="Border.sidebar"><Setter Property="Width" Value="178"/></Style>
+   <Style Selector="Border.page"><Setter Property="Padding" Value="24,18,24,30"/></Style>
+  </ContainerQuery>
+  <ContainerQuery Name="journal" Query="max-width:980">
+   <Style Selector="local|JournalGrid.columns"><Setter Property="Compact" Value="True"/></Style>
+   <Style Selector="local|JournalGrid.columns > ContentControl.right"><Setter Property="Grid.Column" Value="0"/><Setter Property="Grid.Row" Value="1"/></Style>
+  </ContainerQuery>
+  <ContainerQuery Name="journal" Query="max-width:840">
+   <Style Selector="Border.sidebar"><Setter Property="IsVisible" Value="False"/></Style>
+   <Style Selector="Border.mobileNav, Border.mobileBrand"><Setter Property="IsVisible" Value="True"/></Style>
+  </ContainerQuery>
+  <ContainerQuery Name="journal" Query="max-width:590">
+   <Style Selector="Border.page"><Setter Property="Padding" Value="17,13,17,24"/></Style>
+   <Style Selector="local|JournalGrid.feature"><Setter Property="Compact" Value="True"/></Style>
+   <Style Selector="local|JournalGrid.feature > Image"><Setter Property="Grid.Column" Value="0"/></Style>
+   <Style Selector="local|JournalGrid.feature > Border.featureText"><Setter Property="Grid.Row" Value="1"/><Setter Property="Padding" Value="21,18"/></Style>
+   <Style Selector="UniformGrid.practice"><Setter Property="Columns" Value="1"/></Style>
+   <Style Selector="TextBlock.welcome"><Setter Property="FontSize" Value="35"/></Style>
+   <Style Selector="Border.wideOnly"><Setter Property="IsVisible" Value="False"/></Style>
+  </ContainerQuery>
+ </UserControl.Styles>
+ <Grid Container.Name="journal" Container.Sizing="Width" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*,Auto">
+  <Border x:Name="Side" Classes="sidebar" Grid.RowSpan="3" Background="#183D32"/>
+  <Border x:Name="CompactBrand" Classes="mobileBrand" Grid.Column="1" Background="#183D32" Padding="17,9"/>
+  <ScrollViewer x:Name="Scroller" Grid.Column="1" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+   <Border Classes="page" MaxWidth="1510" HorizontalAlignment="Stretch"><StackPanel x:Name="Page" Spacing="19"/></Border>
+  </ScrollViewer>
+  <Border x:Name="Bottom" Classes="mobileNav" Grid.Column="1" Grid.Row="2" Background="#FFFEF8" BorderBrush="#DADCD2" BorderThickness="0,1,0,0" Padding="1,3,1,4"/>
+ </Grid>
+</UserControl>

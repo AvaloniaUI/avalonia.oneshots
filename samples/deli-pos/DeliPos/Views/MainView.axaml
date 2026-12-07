@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DeliPos.ViewModels"
+             xmlns:v="using:DeliPos.Views"
+             xmlns:c="using:DeliPos.Controls"
+             x:Class="DeliPos.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource Sans}"
+             Foreground="{StaticResource Ink}">
+
+    <UserControl.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="Foreground" Value="{StaticResource OnOlive2}" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="BorderThickness" Value="0,0,0,3" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="Button.nav:pointerover">
+            <Setter Property="Foreground" Value="{StaticResource OnOlive}" />
+        </Style>
+        <Style Selector="Button.nav.on">
+            <Setter Property="Foreground" Value="{StaticResource OnOlive}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Terra}" />
+        </Style>
+        <Style Selector="ScrollViewer#NavScroll">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector=":is(Control).roomy">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- Below a small laptop: navigation drops to a second row. -->
+        <Style Selector="Border#Header">
+            <Setter Property="Padding" Value="22,0" />
+        </Style>
+        <ContainerQuery Name="root" Query="max-width:1099">
+            <Style Selector="ScrollViewer#NavScroll">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+            <Style Selector="Button.nav">
+                <Setter Property="Height" Value="44" />
+                <Setter Property="Padding" Value="12,0" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="root" Query="max-width:719">
+            <Style Selector=":is(Control).roomy">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Border#Header">
+                <Setter Property="Padding" Value="14,0" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Panel x:Name="Root" Container.Name="root" Container.Sizing="Width"
+           Background="{StaticResource Limestone}" ClipToBounds="True">
+        <c:Grain />
+
+        <Grid RowDefinitions="Auto,*">
+            <!-- ── header ─────────────────────────────────────────────── -->
+            <Border x:Name="Header" Background="{StaticResource Olive}" IsVisible="{Binding IsChrome}">
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center" Margin="0,10">
+                        <c:ProductArt Kind="mark" C1="#A9B77A" C2="#B5532F" Width="40" Height="40" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="serif" Text="{Binding Brand}" FontSize="23" Foreground="{StaticResource OnOlive}" />
+                            <TextBlock Classes="mono" Text="GASTRONOMIA · DAL 1958" FontSize="9.5" LetterSpacing="2.2"
+                                       Foreground="{StaticResource OnOlive2}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <ScrollViewer x:Name="NavScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Classes="nav" Classes.on="{Binding IsTill}" Command="{Binding GoCommand}" CommandParameter="till">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Icon Data="{StaticResource IcoTill}" Width="18" Height="18" />
+                                    <TextBlock Text="Till" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="nav" Classes.on="{Binding IsHistory}" Command="{Binding GoCommand}" CommandParameter="history">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Icon Data="{StaticResource IcoReceipt}" Width="18" Height="18" />
+                                    <TextBlock Text="Receipts" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="nav" Classes.on="{Binding IsReport}" Command="{Binding GoCommand}" CommandParameter="report">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Icon Data="{StaticResource IcoChart}" Width="18" Height="18" />
+                                    <TextBlock Text="End of day" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="nav" Classes.on="{Binding IsDisplay}" Command="{Binding GoCommand}" CommandParameter="display">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Icon Data="{StaticResource IcoDisplay}" Width="18" Height="18" />
+                                    <TextBlock Text="Customer display" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="22" VerticalAlignment="Center">
+                        <StackPanel Classes="roomy" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Ellipse Width="8" Height="8" Fill="#8FC25A" VerticalAlignment="Center" />
+                                <TextBlock Classes="mono" Text="{Binding Terminal}" FontSize="12.5" Foreground="{StaticResource OnOlive}" />
+                            </StackPanel>
+                            <TextBlock Classes="mono" Text="online · scale · printer" FontSize="10" Foreground="{StaticResource OnOlive2}" />
+                        </StackPanel>
+                        <StackPanel Classes="roomy" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                            <Border Width="34" Height="34" Background="{StaticResource Terra}" CornerRadius="17">
+                                <TextBlock Classes="mono" Text="{Binding CashierInitials}" FontSize="12" FontWeight="SemiBold" Foreground="#FFF8EE"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Cashier}" FontSize="13" Foreground="{StaticResource OnOlive}" />
+                                <TextBlock Classes="mono" Text="cashier · afternoon" FontSize="10" Foreground="{StaticResource OnOlive2}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="mono" Text="{Binding ClockText}" FontSize="21" FontWeight="Medium"
+                                       Foreground="{StaticResource OnOlive}" TextAlignment="Right" />
+                            <TextBlock Classes="mono" Text="{Binding DateText}" FontSize="10" Foreground="{StaticResource OnOlive2}" TextAlignment="Right" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ── screens ────────────────────────────────────────────── -->
+            <Panel Grid.Row="1">
+                <v:TillView x:Name="Till" Classes="screen" IsVisible="{Binding IsTill}" />
+                <v:HistoryView Classes="screen" IsVisible="{Binding IsHistory}" />
+                <v:ReportView Classes="screen" IsVisible="{Binding IsReport}" />
+                <v:DisplayView Classes="screen" IsVisible="{Binding IsDisplay}" />
+            </Panel>
+        </Grid>
+
+        <!-- ── overlays, all in-view ──────────────────────────────────── -->
+        <v:LoyaltyView />
+        <v:WeighView />
+        <v:CheckoutView x:Name="Checkout" IsVisible="{Binding IsCheckoutOpen}" />
+        <v:DialogsView />
+
+        <Canvas x:Name="FlyLayer" IsHitTestVisible="False" />
+
+        <Border x:Name="ToastHost" Classes.show="{Binding ToastVisible}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                Margin="14,0,14,26" Padding="18,12" Background="{StaticResource OliveDeep}" CornerRadius="2"
+                BoxShadow="0 10 30 0 #55181C10" IsHitTestVisible="False" MaxWidth="560">
+            <Border.Styles>
+                <Style Selector="Border#ToastHost">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="RenderTransform" Value="translateY(16px)" />
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <Style Selector="Border#ToastHost.show">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="RenderTransform" Value="translateY(0px)" />
+                </Style>
+            </Border.Styles>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Rectangle Width="3" Fill="{StaticResource Terra}" />
+                <TextBlock Text="{Binding ToastText}" Foreground="{StaticResource OnOlive}" FontSize="13.5" TextWrapping="Wrap" MaxWidth="500" />
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

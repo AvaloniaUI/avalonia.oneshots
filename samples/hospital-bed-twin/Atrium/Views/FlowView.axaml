@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atrium.ViewModels"
+             xmlns:c="using:Atrium.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Atrium.Views.FlowView"
+             x:DataType="vm:FlowViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.side">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="340" />
+            <Setter Property="Margin" Value="14,0,0,0" />
+        </Style>
+        <Style Selector="Border.side[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Margin" Value="0,14,0,0" />
+        </Style>
+        <Style Selector="Border.chart[(c|Responsive.Medium)=True]">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Button.dchip">
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <Style Selector="StackPanel.stat">
+            <Setter Property="Margin" Value="0,0,22,6" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16,14,16,24" Spacing="12">
+            <WrapPanel>
+                <StackPanel Margin="0,0,24,6">
+                    <TextBlock Classes="label" Text="PATIENT FLOW" />
+                    <TextBlock Classes="h1" Text="Where patients came from, and where they went" TextWrapping="Wrap" />
+                    <TextBlock Classes="small" Text="{Binding Caption}" />
+                </StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="ADMISSIONS" /><TextBlock Classes="big" Text="{Binding AdmissionsText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="DISCHARGES" /><TextBlock Classes="big" Text="{Binding DischargesText}" /></StackPanel>
+                <StackPanel Classes="stat"><TextBlock Classes="label" Text="WENT HOME" /><TextBlock Classes="big" Text="{Binding HomeText}" /></StackPanel>
+            </WrapPanel>
+
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <Border Classes="sheet chart" Padding="0" ClipToBounds="True">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <charts:SankeyChart x:Name="Sankey" MinWidth="620" Height="520" Margin="14,12"
+                                            ItemsSource="{Binding Links}" SourcePath="Source" TargetPath="Target" ValuePath="Value"
+                                            Palette="{Binding Palette}" NodeWidth="14" NodePadding="12"
+                                            ShowLegend="False" IsAnimationEnabled="False" IsTooltipEnabled="True"
+                                            FontFamily="{StaticResource Hum}" FontSize="12" Background="Transparent"
+                                            LabelForeground="{StaticResource Ink}" />
+                    </ScrollViewer>
+                </Border>
+
+                <Border Classes="sheet side" Padding="14">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="PERIOD" />
+                                <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" MinWidth="130" Margin="0,4,0,0" IsEnabled="{Binding !Replaying}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="butter" Classes.on="{Binding Replaying}" VerticalAlignment="Bottom" Command="{Binding ReplayCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Panel Width="13" Height="13">
+                                        <Path Classes="ic" Data="{StaticResource IcPlay}" Width="13" Height="13" IsVisible="{Binding !Replaying}" />
+                                        <Path Classes="ic" Data="{StaticResource IcPause}" Width="13" Height="13" IsVisible="{Binding Replaying}" />
+                                    </Panel>
+                                    <TextBlock Text="Replay last week" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <Border Classes="rule" />
+                        <TextBlock Classes="label" Text="DEPARTMENTS" />
+                        <ItemsControl ItemsSource="{Binding Departments}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DeptChip">
+                                    <Button Classes="chip dchip" Classes.on="{Binding IsSelected}"
+                                            Command="{Binding $parent[UserControl].((vm:FlowViewModel)DataContext).SelectDepartmentCommand}" CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Border Width="10" Height="10" CornerRadius="2" Background="{Binding Tint}" BorderBrush="{Binding Deep}" BorderThickness="1" />
+                                            <TextBlock Text="{Binding Name}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="wrap" Text="{Binding SelectionText}" />
+                        <Border Classes="sheet" Padding="0" Height="230" ClipToBounds="True" Background="{StaticResource Ivory}">
+                            <c:HospitalModel x:Name="Mini" IsInteractive="False" ShowLabels="False" AllowTransferDrag="False"
+                                             Simulation="{Binding Main.Sim}" HighlightDepartment="{Binding SelectedDepartment}" />
+                        </Border>
+                        <Button Classes="primary" HorizontalAlignment="Stretch" Command="{Binding ShowInModelCommand}"
+                                IsEnabled="{Binding SelectedDepartment, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="ic" Data="{StaticResource IcBuilding}" Width="14" Height="14" />
+                                <TextBlock Text="Show department in the model" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Classes="small wrap" Text="Click a department node or stream in the chart to select it. Counts come from the simulated bed history; all patients are fictional." />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
