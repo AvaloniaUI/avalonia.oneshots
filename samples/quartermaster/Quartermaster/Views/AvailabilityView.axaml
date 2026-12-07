@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:c="using:Quartermaster.Controls"
+             xmlns:d="using:Quartermaster.Drawing"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Quartermaster.Views.AvailabilityView"
+             x:DataType="vm:AvailabilityVm">
+
+    <ScrollViewer Classes="page">
+        <Grid RowDefinitions="Auto,*">
+            <WrapPanel Margin="0,0,0,2">
+                <StackPanel Margin="0,0,16,6" VerticalAlignment="Center">
+                    <c:StencilText Text="AVAILABILITY OVERVIEW" Size="21" />
+                    <TextBlock Classes="lbl" Text="{Binding FleetDetail}" />
+                </StackPanel>
+                <ComboBox ItemsSource="{Binding FacilityOptions}" SelectedIndex="{Binding FacilityIx}" Width="236" Margin="0,0,12,6" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,6" VerticalAlignment="Center">
+                    <TextBlock Classes="lbl" Text="COLOUR" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Button Content="ADMIN STATUS" Classes.on="{Binding !ByCondition}" Command="{Binding ColourByCommand}" CommandParameter="status" />
+                    <Button Content="CONDITION" Classes.on="{Binding ByCondition}" Command="{Binding ColourByCommand}" CommandParameter="condition" Margin="-1,0,0,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,6" VerticalAlignment="Center">
+                    <TextBlock Classes="lbl" Text="UNIT" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Button Content="SQUARES" Classes.on="{Binding !Silhouettes}" Command="{Binding UnitStyleCommand}" CommandParameter="square" />
+                    <Button Content="SILHOUETTES" Classes.on="{Binding Silhouettes}" Command="{Binding UnitStyleCommand}" CommandParameter="silhouette" Margin="-1,0,0,0" />
+                </StackPanel>
+            </WrapPanel>
+
+            <c:SplitPanel Grid.Row="1" Classes="split" SideWidth="330">
+                <Border Classes="plate" Background="{x:Static d:Ink.PaperTexture}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <c:AssetUnitGrid Margin="10,8" Sections="{Binding Sections}" ByCondition="{Binding ByCondition}" Silhouettes="{Binding Silhouettes}"
+                                         Highlight="{Binding Highlight}" Command="{Binding Main.OpenDossierCommand}" />
+                    </ScrollViewer>
+                </Border>
+
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="6">
+                        <Border Classes="band">
+                            <TextBlock Text="FLEET AVAILABILITY" />
+                        </Border>
+                        <Border Classes="plate" Background="{StaticResource PaperBrush}" Padding="6">
+                            <charts:WaffleChart Height="236" Value="{Binding Available}" MaxValue="{Binding Total}" Label="AVAILABLE"
+                                                Rows="10" Columns="10" CellGap="2" CellCornerRadius="0"
+                                                FilledBrush="{StaticResource OliveBrush}" EmptyBrush="{StaticResource PaperDeepBrush}"
+                                                ShowPercentage="True" />
+                        </Border>
+                        <TextBlock Text="{Binding FleetText}" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+                        <Border Classes="band">
+                            <TextBlock Text="TALLY · SELECT A LINE TO ISOLATE IT" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Tallies}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:Tally">
+                                    <Button Classes="bare" Classes.on="{Binding IsActive}" Margin="0,0,0,2"
+                                            Command="{Binding $parent[ItemsControl].((vm:AvailabilityVm)DataContext).ToggleHighlightCommand}" CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="18,*,Auto,52" Margin="5,4">
+                                            <Rectangle Fill="{Binding Brush}" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Count}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Pct}" FontFamily="{StaticResource MonoFont}" FontSize="11" TextAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="lbl" TextWrapping="Wrap"
+                                   Text="EACH UNIT IS ONE ASSET ON THE REGISTER. POINT AT A UNIT TO IDENTIFY IT; SELECT IT TO OPEN ITS TECHNICAL DOSSIER." />
+                    </StackPanel>
+                </ScrollViewer>
+            </c:SplitPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

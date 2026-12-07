@@ -1,0 +1,198 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:c="using:Quartermaster.Controls"
+             xmlns:d="using:Quartermaster.Drawing"
+             x:Class="Quartermaster.Views.DossierView"
+             x:DataType="vm:DossierVm">
+
+    <UserControl.Styles>
+        <Style Selector="c|EquipmentIllustration.hero">
+            <Setter Property="Height" Value="230" />
+        </Style>
+        <Style Selector="c|EquipmentIllustration.hero[(c|Responsive.Wide)=True]">
+            <Setter Property="Height" Value="330" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{x:Static d:Ink.PaperTexture}" BorderBrush="{StaticResource OliveDarkBrush}" BorderThickness="2">
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Background="{StaticResource OliveDarkBrush}" Padding="12,6,8,6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="TECHNICAL DOSSIER" FontFamily="{StaticResource MonoFont}" FontSize="9" Foreground="{StaticResource OlivePaleBrush}" />
+                        <WrapPanel>
+                            <c:StencilText Text="{Binding Id}" Size="24" Foreground="{StaticResource SandBrush}" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding ModelName}" FontWeight="SemiBold" FontSize="19" Foreground="{StaticResource WhiteBrush}" VerticalAlignment="Bottom"
+                                       TextTrimming="CharacterEllipsis" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock c:Responsive.Only="mid" Text="{Binding Position}" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource OlivePaleBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <Button Classes="small" Content="PREV" Command="{Binding StepCommand}" CommandParameter="prev" ToolTip.Tip="Previous asset in the inventory list" />
+                        <Button Classes="small" Content="NEXT" Command="{Binding StepCommand}" CommandParameter="next" ToolTip.Tip="Next asset in the inventory list" />
+                        <Button Classes="small accent" Content="CLOSE"
+                                Command="{Binding $parent[UserControl;1].((vm:MainViewModel)DataContext).CloseDossierCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Classes="page">
+                <c:SplitPanel Classes="split" SideWidth="470" Margin="10">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="8">
+                            <Border Classes="plate" Background="#70F6F1DF">
+                                <c:EquipmentIllustration Classes="hero" Model="{Binding Model}" ShowGrid="True" ShowCallouts="True" />
+                            </Border>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,2">
+                                <Border Background="{Binding GradeBrush}" Width="44" Height="44">
+                                    <TextBlock Text="{Binding Grade}" Foreground="{StaticResource WhiteBrush}" FontWeight="SemiBold" FontSize="30"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                                    <TextBlock Classes="lbl" Text="CONDITION" />
+                                    <TextBlock Text="{Binding GradeText}" FontWeight="SemiBold" FontSize="17" TextWrapping="Wrap" />
+                                    <TextBlock Classes="mono" Text="{Binding ScoreText, StringFormat='INDEX {0}'}" FontSize="10.5" />
+                                </StackPanel>
+                                <Border Grid.Column="2" BorderBrush="{Binding StatusBrush}" BorderThickness="0,0,0,4" VerticalAlignment="Center" MaxWidth="190">
+                                    <StackPanel>
+                                        <TextBlock Classes="lbl" Text="AVAILABILITY" TextAlignment="Right" />
+                                        <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" FontSize="15" TextAlignment="Right" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <WrapPanel>
+                                <Button Classes="accent" Content="SCHEDULE INSPECTION" Command="{Binding ScheduleInspectionCommand}" Margin="0,0,6,6" />
+                                <Button Content="OPEN IN INSPECTION BAY" Command="{Binding OpenInspectionCommand}" Margin="0,0,6,6" />
+                                <Button Content="VIEW ON SCHEDULE" Command="{Binding ViewScheduleCommand}" Margin="0,0,6,6" />
+                            </WrapPanel>
+                            <Border Classes="band">
+                                <TextBlock Text="ASSET IDENTIFICATION" />
+                            </Border>
+                            <StackPanel Margin="2,0">
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="150,*">
+                                        <TextBlock Classes="lbl" Text="SERIAL NUMBER" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Serial}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="150,*">
+                                        <TextBlock Classes="lbl" Text="CATEGORY" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding CategoryName}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="150,*">
+                                        <TextBlock Classes="lbl" Text="HOLDING FACILITY" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding FacilityText}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="150,*">
+                                        <TextBlock Classes="lbl" Text="EQUIPMENT POOL" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding Pool}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="150,*">
+                                        <TextBlock Classes="lbl" Text="PRESENT LOCATION" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="val" Text="{Binding Location}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="150,*">
+                                        <TextBlock Classes="lbl" Text="YEAR · USAGE" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                                            <TextBlock Classes="val" Text="{Binding Year}" />
+                                            <TextBlock Classes="val" Text="{Binding Usage}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="150,*">
+                                        <TextBlock Classes="lbl" Text="LAST SERVICE" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding LastService}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="rule" Padding="0,3">
+                                    <Grid ColumnDefinitions="150,*">
+                                        <TextBlock Classes="lbl" Text="NEXT WORK DUE" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding NextDue}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button Content="SPECIFICATION" Classes.on="{Binding IsSpec}" Command="{Binding TabCommand}" CommandParameter="SPECIFICATION" />
+                            <Button Content="COMPONENTS" Classes.on="{Binding IsComponents}" Command="{Binding TabCommand}" CommandParameter="COMPONENTS" Margin="-1,0,0,0" />
+                            <Button Content="INSPECTIONS" Classes.on="{Binding IsInspections}" Command="{Binding TabCommand}" CommandParameter="INSPECTIONS" Margin="-1,0,0,0" />
+                            <Button Content="MAINTENANCE" Classes.on="{Binding IsMaintenance}" Command="{Binding TabCommand}" CommandParameter="MAINTENANCE" Margin="-1,0,0,0" />
+                        </WrapPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <Panel>
+                                <StackPanel IsVisible="{Binding IsSpec}">
+                                    <Border Classes="band">
+                                        <TextBlock Text="TECHNICAL SPECIFICATION" />
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding Specs}" ItemTemplate="{StaticResource KVRow}" Margin="2,2,2,0" />
+                                </StackPanel>
+
+                                <StackPanel IsVisible="{Binding IsComponents}" Spacing="6">
+                                    <Border Classes="band">
+                                        <TextBlock Text="COMPONENT DIAGRAM" />
+                                    </Border>
+                                    <Border Classes="plate">
+                                        <c:InspectionDiagram Height="270" Asset="{Binding Asset}" SelectedSub="{Binding SelectedSub}" Revision="{Binding Revision}" />
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Classes="h2" Text="{Binding SubTitle}" />
+                                        <TextBlock Classes="lbl" Text="{Binding SubDetail}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Subs}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:SubRow">
+                                                <Button Classes="bare" Classes.on="{Binding IsSelected}" Margin="0,0,0,2"
+                                                        Command="{Binding $parent[ItemsControl].((vm:DossierVm)DataContext).SelectSubCommand}" CommandParameter="{Binding}">
+                                                    <Grid ColumnDefinitions="26,*,90,40" Margin="4,3">
+                                                        <TextBlock Text="{Binding No}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                        <c:Meter Grid.Column="2" Value="{Binding Value}" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="3" Text="{Binding CondText}" FontFamily="{StaticResource MonoFont}" FontSize="11" TextAlignment="Right" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <StackPanel IsVisible="{Binding IsInspections}">
+                                    <Border Classes="band">
+                                        <TextBlock Text="INSPECTION RECORDS" />
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding Inspections}" ItemTemplate="{StaticResource Line4Row}" Margin="0,2,0,10" />
+                                    <Border Classes="band">
+                                        <TextBlock Text="FINDINGS ON RECORD" />
+                                    </Border>
+                                    <TextBlock Classes="lbl" Text="NO FINDINGS RECORDED AGAINST THIS ASSET" Margin="2,6" IsVisible="{Binding NoFindings}" />
+                                    <ItemsControl ItemsSource="{Binding Findings}" ItemTemplate="{StaticResource Line4Row}" Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <StackPanel IsVisible="{Binding IsMaintenance}">
+                                    <Border Classes="band">
+                                        <TextBlock Text="MAINTENANCE HISTORY · 12 MONTHS AND FORWARD PROGRAMME" />
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding History}" ItemTemplate="{StaticResource Line4Row}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Panel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </c:SplitPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

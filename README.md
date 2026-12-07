@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Quartermaster LCS-7 Logistics Workstation](samples/quartermaster/)
+
+A logistics and equipment-management workstation styled as a field manual in desert sand, olive drab and burnt orange: an illustrated catalogue, dense table and condition matrix over 260 fictional assets, technical dossiers with component diagrams, a drag-to-reschedule maintenance board, an inspection bay with cutaway and exploded views, an isometric stores hall, waffle-chart availability, typeset purchase requests, synchronised history charts and a printed-report preview, all persisted locally.
+
+[![Quartermaster LCS-7 Logistics Workstation](samples/quartermaster/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/quartermaster/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/quartermaster/)** · [Prompt and source](samples/quartermaster/)
+
 ### [Tessel Point Refinery Console](samples/refinery-console/)
 
 A SCADA-style refinery console in mineral grey, ivory and charcoal: a zoomable process synoptic with animated flow pulses, level-of-detail labels and a minimap, an isometric site overview, a cutaway tank farm, a multi-pane historian with draggable cursors and drag-in tags, an alarm annunciator and console, an animated Sankey of material and energy flow, and five replayable simulation scenarios.

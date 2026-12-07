@@ -1,0 +1,216 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:v="using:Quartermaster.Views"
+             xmlns:c="using:Quartermaster.Controls"
+             xmlns:d="using:Quartermaster.Drawing"
+             x:Class="Quartermaster.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource CondFont}"
+             FontSize="14"
+             Foreground="{StaticResource CharcoalBrush}">
+
+    <UserControl.Styles>
+        <!-- Narrow layout is the base. The breakpoint flags come from the probe at the end of the shell grid. -->
+        <Style Selector="ScrollViewer.page">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style Selector="ScrollViewer.page[(c|Responsive.Wide)=True]">
+            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style Selector="c|SplitPanel.split[(c|Responsive.Wide)=True]">
+            <Setter Property="IsWide" Value="True" />
+        </Style>
+        <Style Selector="Border#DossierFrame">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="Border#DossierFrame[(c|Responsive.Wide)=True]">
+            <Setter Property="Margin" Value="28,22" />
+        </Style>
+        <Style Selector="Border.field">
+            <Setter Property="BorderBrush" Value="#807B8457" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+            <Setter Property="Padding" Value="10,0,14,0" />
+        </Style>
+        <Style Selector="Border.field TextBlock.k">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="Foreground" Value="{StaticResource OlivePaleBrush}" />
+        </Style>
+        <Style Selector="Border.field TextBlock.v">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="{StaticResource SandBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:InventoryVm"><v:InventoryView /></DataTemplate>
+        <DataTemplate DataType="vm:AvailabilityVm"><v:AvailabilityView /></DataTemplate>
+        <DataTemplate DataType="vm:MaintenanceVm"><v:MaintenanceView /></DataTemplate>
+        <DataTemplate DataType="vm:InspectionVm"><v:InspectionView /></DataTemplate>
+        <DataTemplate DataType="vm:WarehouseVm"><v:WarehouseView /></DataTemplate>
+        <DataTemplate DataType="vm:ProcurementVm"><v:ProcurementView /></DataTemplate>
+        <DataTemplate DataType="vm:PersonnelVm"><v:PersonnelView /></DataTemplate>
+        <DataTemplate DataType="vm:AnalysisVm"><v:AnalysisView /></DataTemplate>
+        <DataTemplate DataType="vm:ReportsVm"><v:ReportsView /></DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid Name="Shell" RowDefinitions="Auto,Auto,*,Auto"
+          Container.Name="shell" Container.Sizing="Width"
+          c:Responsive.Wide="{Binding #Probe.(c:Responsive.AtWide)}"
+          c:Responsive.Mid="{Binding #Probe.(c:Responsive.AtMid)}"
+          Background="{x:Static d:Ink.SandTexture}">
+
+        <!-- Equipment identification plate -->
+        <Border Grid.Row="0" Background="{StaticResource OliveDarkBrush}" Padding="6">
+            <Panel>
+                <Border BorderBrush="{StaticResource OlivePaleBrush}" BorderThickness="1" Padding="12,6,10,6">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <StackPanel VerticalAlignment="Center">
+                                <c:StencilText Text="QUARTERMASTER" Size="23" Foreground="{StaticResource SandBrush}" />
+                                <TextBlock Text="LCS-7 · LOGISTICS CONTROL SYSTEM" FontFamily="{StaticResource MonoFont}" FontSize="8.5"
+                                           Foreground="{StaticResource OlivePaleBrush}" Margin="0,1,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" c:Responsive.Only="wide" Orientation="Horizontal" Margin="22,0,0,0" VerticalAlignment="Center">
+                                <Border Classes="field">
+                                    <StackPanel>
+                                        <TextBlock Classes="k" Text="ORGANISATION" />
+                                        <TextBlock Classes="v" Text="{Binding Organisation}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="field">
+                                    <StackPanel>
+                                        <TextBlock Classes="k" Text="FACILITY DESIGNATION" />
+                                        <TextBlock Classes="v" Text="{Binding FacilityName}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="field">
+                                    <StackPanel>
+                                        <TextBlock Classes="k" Text="INVENTORY REPORTING PERIOD" />
+                                        <TextBlock Classes="v" Text="{Binding Period}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+                                <Border Classes="field" c:Responsive.Only="mid">
+                                    <StackPanel>
+                                        <TextBlock Classes="k" Text="SYNCHRONISATION STATUS" />
+                                        <TextBlock Classes="v" Text="{Binding SyncState}" />
+                                    </StackPanel>
+                                </Border>
+                                <Button Classes="small" Content="SYNC" Command="{Binding SyncCommand}"
+                                        ToolTip.Tip="Write the change log to local storage now" />
+                                <Button Classes="small accent" Content="RESTORE" Command="{Binding RestoreCommand}" IsVisible="{Binding HasChanges}"
+                                        ToolTip.Tip="Discard local changes and restore the baseline register" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock c:Responsive.Only="narrow" Margin="0,5,0,0" FontFamily="{StaticResource MonoFont}" FontSize="9"
+                                   Foreground="{StaticResource SandBrush}" TextWrapping="Wrap"
+                                   Text="AJMA · CENTRAL DEPOT 04 HOLLOWAY RIDGE · PERIOD DEC 2026 WK 50" />
+                    </StackPanel>
+                </Border>
+                <Rectangle Width="4" Height="4" Fill="{StaticResource OlivePaleBrush}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4" />
+                <Rectangle Width="4" Height="4" Fill="{StaticResource OlivePaleBrush}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4" />
+            </Panel>
+        </Border>
+
+        <!-- Navigation strip -->
+        <Border Grid.Row="1" Background="{StaticResource OliveBrush}" BorderBrush="{StaticResource OliveDarkBrush}" BorderThickness="0,0,0,2">
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Nav}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NavItem">
+                            <Button Classes="nav" Classes.on="{Binding IsActive}"
+                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).GoCommand}"
+                                    CommandParameter="{Binding}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding No}" FontFamily="{StaticResource MonoFont}" FontSize="9.5" VerticalAlignment="Center" Opacity="0.75" />
+                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Workspace -->
+        <ContentControl Grid.Row="2" Content="{Binding Current}" Margin="8,8,8,6" />
+
+        <!-- Status strip -->
+        <Border Grid.Row="3" Background="{StaticResource OliveDarkBrush}" Padding="10,3">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Rectangle Width="7" Height="7" Fill="{StaticResource OrangeBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Notice}" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                           Foreground="{StaticResource SandBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" Margin="12,0,0,0">
+                    <TextBlock c:Responsive.Only="tiny" Text="{Binding SyncState}" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                               Foreground="{StaticResource OlivePaleBrush}" VerticalAlignment="Center" />
+                    <TextBlock c:Responsive.Only="mid" Text="{Binding SyncDetail}" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                               Foreground="{StaticResource OlivePaleBrush}" VerticalAlignment="Center" />
+                    <TextBlock c:Responsive.Only="wide" Text="FICTIONAL DATA · NO EXTERNAL SERVICES" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                               Foreground="{StaticResource OlivePaleBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Technical dossier overlay -->
+        <Panel Grid.Row="0" Grid.RowSpan="4" IsVisible="{Binding Dossier, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Border Name="Backdrop" Background="#B023251F" />
+            <Border Name="DossierFrame" MaxWidth="1340">
+                <ContentControl Content="{Binding Dossier}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:DossierVm">
+                            <v:DossierView />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+            </Border>
+        </Panel>
+
+        <!-- Export text overlay (shown when the platform cannot save a file) -->
+        <Panel Grid.Row="0" Grid.RowSpan="4" IsVisible="{Binding ExportText, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Border Background="#B023251F" />
+            <Border MaxWidth="760" Margin="12" VerticalAlignment="Center" Background="{x:Static d:Ink.PaperTexture}"
+                    BorderBrush="{StaticResource OliveDarkBrush}" BorderThickness="2">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="band">
+                        <TextBlock Text="{Binding ExportName, StringFormat='EXPORT · {0}'}" />
+                    </Border>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6" Margin="10">
+                        <Button Classes="primary" Content="COPY TO CLIPBOARD" Command="{Binding CopyExportCommand}" />
+                        <Button Content="CLOSE" Command="{Binding CloseExportCommand}" />
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Top" Classes="lbl" Margin="10,8,10,4" TextWrapping="Wrap"
+                               Text="FILE SAVE IS NOT AVAILABLE HERE. THE EXPORT IS SHOWN BELOW AND CAN BE COPIED." />
+                    <TextBox Text="{Binding ExportText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" Height="340" Margin="10,0"
+                             FontSize="10.5" TextWrapping="NoWrap" />
+                </DockPanel>
+            </Border>
+        </Panel>
+
+        <!-- Breakpoint probe: the only element the container queries style. See Controls/Responsive.cs. -->
+        <Border Name="Probe" Width="0" Height="0" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Border.Styles>
+                <ContainerQuery Name="shell" Query="min-width:620">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="(c:Responsive.AtMid)" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="shell" Query="min-width:900">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="(c:Responsive.AtWide)" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+    </Grid>
+</UserControl>

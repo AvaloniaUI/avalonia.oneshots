@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Quartermaster.ViewModels"
+             xmlns:c="using:Quartermaster.Controls"
+             xmlns:d="using:Quartermaster.Drawing"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="Quartermaster.Views.AnalysisView"
+             x:DataType="vm:AnalysisVm">
+
+    <UserControl.Styles>
+        <Style Selector="UniformGrid.charts">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+        <Style Selector="UniformGrid.charts[(c|Responsive.Wide)=True]">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <Style Selector="Border.chart">
+            <Setter Property="BorderBrush" Value="{StaticResource OliveBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+            <Setter Property="Padding" Value="6,4,8,2" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Classes="page">
+        <Grid RowDefinitions="Auto,Auto,*">
+            <WrapPanel Margin="0,0,0,2">
+                <StackPanel Margin="0,0,16,6" VerticalAlignment="Center">
+                    <c:StencilText Text="HISTORICAL ANALYSIS" Size="21" />
+                    <TextBlock Classes="lbl" Text="{Binding RangeText}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,6,6" VerticalAlignment="Center">
+                    <Rectangle Width="12" Height="12" Fill="{StaticResource OliveBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                    <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedIndex="{Binding CatA}" Width="186" />
+                </StackPanel>
+                <Button Content="SWAP" Command="{Binding SwapCommand}" Margin="0,0,6,6" VerticalAlignment="Center" ToolTip.Tip="Swap the two compared categories" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,6" VerticalAlignment="Center">
+                    <Rectangle Width="12" Height="12" Fill="{StaticResource OrangeBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                    <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedIndex="{Binding CatB}" Width="186" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,6,6" VerticalAlignment="Center">
+                    <Button Content="FULL YEAR" Command="{Binding PresetCommand}" CommandParameter="full" />
+                    <Button Content="H1" Command="{Binding PresetCommand}" CommandParameter="h1" Margin="-1,0,0,0" />
+                    <Button Content="H2" Command="{Binding PresetCommand}" CommandParameter="h2" Margin="-1,0,0,0" />
+                    <Button Content="Q4" Command="{Binding PresetCommand}" CommandParameter="q4" Margin="-1,0,0,0" />
+                </StackPanel>
+            </WrapPanel>
+
+            <Border Grid.Row="1" Classes="plate" Background="{StaticResource PaperDeepBrush}" Padding="8,4,8,6" Margin="0,0,0,6">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="lbl" Text="TIME RANGE · DRAG THE END HANDLES TO SET THE RANGE, DRAG THE ORANGE CURSOR TO INSPECT A MONTH" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Classes="mono" Text="{Binding CursorText}" FontWeight="SemiBold" FontSize="10.5" Margin="8,0,0,0" c:Responsive.Only="mid" />
+                    </Grid>
+                    <c:TimeRangeStrip RangeStart="{Binding RangeStart}" RangeEnd="{Binding RangeEnd}" CursorMonth="{Binding CursorMonth}"
+                                      Values="{Binding StripValues}" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+
+            <c:SplitPanel Grid.Row="2" Classes="split" SideWidth="290">
+                <UniformGrid Classes="charts">
+                    <Border Classes="chart" c:Responsive.NarrowHeight="270">
+                        <charts:CartesianChart Name="LifecycleChart" Title="LIFECYCLE · MEAN CONDITION INDEX" IsAnimationEnabled="False"
+                                               ShowLegend="True" LegendPosition="Bottom" TextElement.FontFamily="{StaticResource CondFont}">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis />
+                            </charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:LineSeries Title="{Binding NameA}" ItemsSource="{Binding Lifecycle}" ValuePath="A" CategoryPath="Label"
+                                                   Stroke="{StaticResource OliveBrush}" StrokeThickness="2.5" ShowMarkers="True" />
+                                <charts:LineSeries Title="{Binding NameB}" ItemsSource="{Binding Lifecycle}" ValuePath="B" CategoryPath="Label"
+                                                   Stroke="{StaticResource OrangeBrush}" StrokeThickness="2.5" ShowMarkers="True" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                    </Border>
+                    <Border Classes="chart" c:Responsive.NarrowHeight="270">
+                        <charts:CartesianChart Name="CostChart" Title="MAINTENANCE EXPENDITURE · EUR THOUSAND" IsAnimationEnabled="False"
+                                               ShowLegend="True" LegendPosition="Bottom" TextElement.FontFamily="{StaticResource CondFont}">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis />
+                            </charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:BarSeries Title="{Binding NameA}" ItemsSource="{Binding Cost}" ValuePath="A" CategoryPath="Label"
+                                                  Fill="{StaticResource OliveBrush}" />
+                                <charts:BarSeries Title="{Binding NameB}" ItemsSource="{Binding Cost}" ValuePath="B" CategoryPath="Label"
+                                                  Fill="{StaticResource OrangeBrush}" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                    </Border>
+                    <Border Classes="chart" c:Responsive.NarrowHeight="270">
+                        <charts:CartesianChart Name="TurnoverChart" Title="INVENTORY TURNOVER · UNITS PER MONTH" IsAnimationEnabled="False"
+                                               ShowLegend="True" LegendPosition="Bottom" TextElement.FontFamily="{StaticResource CondFont}">
+                            <charts:CartesianChart.HorizontalAxis>
+                                <charts:CategoryAxis />
+                            </charts:CartesianChart.HorizontalAxis>
+                            <charts:CartesianChart.VerticalAxis>
+                                <charts:NumericalAxis />
+                            </charts:CartesianChart.VerticalAxis>
+                            <charts:CartesianChart.Series>
+                                <charts:AreaSeries Title="ISSUED" ItemsSource="{Binding Turnover}" ValuePath="A" CategoryPath="Label"
+                                                   Fill="{StaticResource OliveBrush}" Stroke="{StaticResource OliveDarkBrush}" FillOpacity="0.45" />
+                                <charts:AreaSeries Title="RECEIVED" ItemsSource="{Binding Turnover}" ValuePath="B" CategoryPath="Label"
+                                                   Fill="{StaticResource OrangeBrush}" Stroke="{StaticResource OrangeDarkBrush}" FillOpacity="0.35" />
+                            </charts:CartesianChart.Series>
+                        </charts:CartesianChart>
+                    </Border>
+                    <Border Classes="chart" c:Responsive.NarrowHeight="270">
+                        <charts:ComboChart Name="CompletionChart" Title="SERVICE COMPLETION · ORDERS CLOSED AND ON-TIME RATE" IsAnimationEnabled="False"
+                                           ShowSecondaryAxis="True" ShowLegend="True" LegendPosition="Bottom" TextElement.FontFamily="{StaticResource CondFont}">
+                            <charts:ComboChart.HorizontalAxis>
+                                <charts:CategoryAxis />
+                            </charts:ComboChart.HorizontalAxis>
+                            <charts:ComboChart.VerticalAxis>
+                                <charts:NumericalAxis />
+                            </charts:ComboChart.VerticalAxis>
+                            <charts:ComboChart.SecondaryVerticalAxis>
+                                <charts:NumericalAxis Minimum="0" Maximum="100" />
+                            </charts:ComboChart.SecondaryVerticalAxis>
+                            <charts:ComboChart.Series>
+                                <charts:BarSeries Title="COMPLETED" ItemsSource="{Binding Completion}" ValuePath="A" CategoryPath="Label"
+                                                  Fill="{StaticResource OliveBrush}" />
+                                <charts:LineSeries Title="ON TIME %" ItemsSource="{Binding Completion}" ValuePath="B" CategoryPath="Label"
+                                                   Stroke="{StaticResource OrangeBrush}" StrokeThickness="2.5" ShowMarkers="True" YAxisPosition="Secondary" />
+                            </charts:ComboChart.Series>
+                        </charts:ComboChart>
+                    </Border>
+                </UniformGrid>
+
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="6">
+                        <Border Classes="band">
+                            <TextBlock Text="{Binding CursorText}" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Readout}" ItemTemplate="{StaticResource KVRow}" Margin="2,0" />
+                        <TextBlock Classes="lbl" TextWrapping="Wrap"
+                                   Text="ALL FOUR CHARTS SHARE THE SELECTED RANGE. THE DASHED LINE ON EACH MARKS THE INSPECTION CURSOR. FIGURES ARE SYNTHETIC." />
+                    </StackPanel>
+                </ScrollViewer>
+            </c:SplitPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
