@@ -1,0 +1,343 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:TheatreOps.Controls">
+
+    <!-- ===== Type ===== -->
+    <Style Selector="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="TextBlock.disp">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    </Style>
+    <Style Selector="TextBlock.kicker">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="1.1" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="TextBlock.stat">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontWeight" Value="Light" />
+        <Setter Property="FontSize" Value="72" />
+        <Setter Property="LineHeight" Value="76" />
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+    </Style>
+    <Style Selector="TextBlock.stat[(c|Responsive.Compact)=True]">
+        <Setter Property="FontSize" Value="52" />
+        <Setter Property="LineHeight" Value="56" />
+    </Style>
+    <Style Selector="TextBlock.stat[(c|Responsive.Narrow)=True]">
+        <Setter Property="FontSize" Value="34" />
+        <Setter Property="LineHeight" Value="38" />
+    </Style>
+    <Style Selector="TextBlock.h1">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+    </Style>
+    <Style Selector="TextBlock.body">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.small">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.strong">
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.alert">
+        <Setter Property="Foreground" Value="{StaticResource Alert}" />
+    </Style>
+
+    <!-- ===== Rules and sections ===== -->
+    <Style Selector="Border.rule">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{StaticResource Rule}" />
+    </Style>
+    <Style Selector="Border.rule-strong">
+        <Setter Property="Height" Value="2" />
+        <Setter Property="Background" Value="{StaticResource Cobalt}" />
+    </Style>
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{StaticResource Paper}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.pill">
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.pill > TextBlock">
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="0.8" />
+    </Style>
+
+    <!-- ===== Buttons ===== -->
+    <Style Selector="Button">
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="Button.flat">
+        <Setter Property="Background" Value="{StaticResource Paper}" />
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource CornflowerLight}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Cobalt}" />
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+    </Style>
+    <Style Selector="Button.flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Cornflower}" />
+    </Style>
+    <Style Selector="Button.flat:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Paper}" />
+        <Setter Property="Foreground" Value="{StaticResource CornflowerDeep}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RuleFaint}" />
+    </Style>
+    <Style Selector="Button.solid">
+        <Setter Property="Background" Value="{StaticResource Cobalt}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.solid:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource CobaltDeep}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.solid:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource CobaltMid}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.warm">
+        <Setter Property="Background" Value="{StaticResource Apricot}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="Button.warm:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#E98B42" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="Button.alert">
+        <Setter Property="Foreground" Value="{StaticResource Alert}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Alert}" />
+    </Style>
+    <Style Selector="Button.alert:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AlertSoft}" />
+        <Setter Property="Foreground" Value="{StaticResource Alert}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Alert}" />
+    </Style>
+    <Style Selector="Button.icon">
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="MinWidth" Value="34" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <!-- Vector close cross: U+2715 is in none of the embedded fonts and shows as a box in WASM. -->
+    <Style Selector="Path.cross">
+        <Setter Property="Data" Value="M0,0 L10,10 M10,0 L0,10" />
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="Margin" Value="0,4" />
+        <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+        <Setter Property="StrokeThickness" Value="1.8" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="Stretch" Value="None" />
+    </Style>
+    <Style Selector="Button.row">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource CornflowerLight}" />
+    </Style>
+    <Style Selector="Button.row:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Cornflower}" />
+    </Style>
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0,2" />
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource ApricotDeep}" />
+    </Style>
+
+    <!-- Workspace tabs -->
+    <Style Selector="Button.tab">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="BorderThickness" Value="0,0,0,3" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="4,10,4,8" />
+        <Setter Property="Margin" Value="0,0,22,0" />
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.tab[(c|Responsive.Narrow)=True]">
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="Padding" Value="2,10,2,8" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Cornflower}" />
+    </Style>
+    <Style Selector="Button.tab.active">
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Apricot}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.tab.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{StaticResource Apricot}" />
+    </Style>
+
+    <!-- Speciality chips -->
+    <Style Selector="ToggleButton.chip">
+        <Setter Property="Background" Value="{StaticResource Paper}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource CornflowerLight}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Cobalt}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Cobalt}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Cobalt}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource CobaltDeep}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked TextBlock">
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="ToggleSwitch">
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- ===== Inputs ===== -->
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="Background" Value="{StaticResource Paper}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="ComboBoxItem">
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+
+    <Style Selector="ProgressBar.thin">
+        <Setter Property="MinHeight" Value="4" />
+        <Setter Property="Height" Value="4" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="{StaticResource Cornflower}" />
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+    </Style>
+    <Style Selector="ProgressBar.warm">
+        <Setter Property="Foreground" Value="{StaticResource Apricot}" />
+    </Style>
+
+    <Style Selector="Slider">
+        <Setter Property="Foreground" Value="{StaticResource Cobalt}" />
+    </Style>
+
+    <Style Selector="ScrollViewer">
+        <Setter Property="AllowAutoHide" Value="True" />
+    </Style>
+
+    <!-- ===== Responsive splits: the side panel moves under the main content when compact ===== -->
+    <Style Selector="Grid.split > :is(Control).side">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.Row" Value="0" />
+        <Setter Property="Width" Value="440" />
+    </Style>
+    <Style Selector="Grid.split > :is(Control).side[(c|Responsive.Compact)=True]">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Width" Value="NaN" />
+    </Style>
+    <Style Selector="Grid.split > :is(Control).main[(c|Responsive.Compact)=True]">
+        <Setter Property="Height" Value="460" />
+    </Style>
+    <Style Selector="ScrollViewer.workspace">
+        <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ScrollViewer.workspace[(c|Responsive.Compact)=True]">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style Selector=":is(Control).wide-only">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector=":is(Control).wide-only[(c|Responsive.Compact)=True]">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Control).roomy-only[(c|Responsive.Narrow)=True]">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Control).narrow-only">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Control).narrow-only[(c|Responsive.Narrow)=True]">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector=":is(Control).page">
+        <Setter Property="Margin" Value="28,0" />
+    </Style>
+    <Style Selector=":is(Control).page[(c|Responsive.Compact)=True]">
+        <Setter Property="Margin" Value="18,0" />
+    </Style>
+    <Style Selector=":is(Control).page[(c|Responsive.Narrow)=True]">
+        <Setter Property="Margin" Value="12,0" />
+    </Style>
+</Styles>

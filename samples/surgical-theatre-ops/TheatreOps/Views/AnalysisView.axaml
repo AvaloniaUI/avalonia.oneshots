@@ -1,0 +1,255 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TheatreOps.ViewModels"
+             xmlns:m="using:TheatreOps.Models"
+             xmlns:c="using:TheatreOps.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="TheatreOps.Views.AnalysisView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer>
+        <Border Classes="page" Padding="0,14,0,20">
+            <StackPanel DataContext="{Binding Analysis}" x:DataType="vm:AnalysisViewModel" Spacing="14">
+                <!-- Period and comparison -->
+                <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="8">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="kicker" Text="HISTORICAL PERIOD" />
+                        <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" Width="200">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PeriodOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="kicker" Text="COMPARE SPECIALITY" />
+                        <ComboBox ItemsSource="{Binding Specialities}" SelectedItem="{Binding SpecialityA}" Width="200">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:Speciality">
+                                    <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="8" Height="8" Background="{Binding Brush}" VerticalAlignment="Center" /><TextBlock Text="{Binding Name}" /></StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="kicker" Text="WITH" />
+                        <ComboBox ItemsSource="{Binding Specialities}" SelectedItem="{Binding SpecialityB}" Width="200">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:Speciality">
+                                    <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="8" Height="8" Background="{Binding Brush}" VerticalAlignment="Center" /><TextBlock Text="{Binding Name}" /></StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </WrapPanel>
+
+                <!-- Headline figures -->
+                <Border Classes="rule-strong" />
+                <UniformGrid Classes="kpis">
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock Classes="kicker" Text="MEDIAN TURNAROUND" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Classes="stat" Text="{Binding MedianTurnaround}" />
+                            <TextBlock Classes="disp" Text="min" FontSize="16" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                        </StackPanel>
+                        <TextBlock Classes="small" Text="{Binding MedianDelta}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock Classes="kicker" Text="THEATRE UTILISATION" />
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock Classes="stat" Text="{Binding Utilisation}" />
+                            <TextBlock Classes="disp" Text="%" FontSize="20" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                        </StackPanel>
+                        <TextBlock Classes="small" Text="anaesthesia and surgery time over session time" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock Classes="kicker" Text="CASES IN PERIOD" />
+                        <TextBlock Classes="stat" Text="{Binding CasesTotal}" />
+                        <TextBlock Classes="small" Text="across 12 theatres" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="kicker" Text="ON-TIME FIRST STARTS" />
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock Classes="stat" Text="{Binding OnTime}" Foreground="{StaticResource Apricot}" />
+                            <TextBlock Classes="disp" Text="%" FontSize="20" Foreground="{StaticResource Apricot}" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                        </StackPanel>
+                        <TextBlock Classes="small" Text="first case under way by 08:10" />
+                    </StackPanel>
+                </UniformGrid>
+
+                <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="-6,0">
+                    <!-- Stacked horizontal bars: where theatre time goes -->
+                    <Border Classes="panel pa" Padding="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="kicker" Text="AVERAGE SESSION BY THEATRE · HOURS" />
+                            <TextBlock Classes="h2" Text="Where theatre time goes" />
+                            <charts:SwimlaneChart x:Name="TimeChart" Height="440" ItemsSource="{Binding TimeSegments}"
+                                                  LanePath="Lane" TaskNamePath="Task" StartPath="Start" EndPath="End" BrushPath="Brush"
+                                                  LaneHeight="32" TaskHeight="20" TaskSpacing="2" TaskCornerRadius="0" ShowTaskLabels="True"
+                                                  LaneSeparatorBrush="{StaticResource RuleFaint}" />
+                            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#1638B4" /><TextBlock Classes="small" Text="Surgery" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#7F97E6" /><TextBlock Classes="small" Text="Anaesthesia &amp; prep" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#F29E5C" /><TextBlock Classes="small" Text="Turnaround" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#DCE4FA" /><TextBlock Classes="small" Text="Idle in session" /></StackPanel>
+                                <TextBlock Classes="small" Text="Hours per session day" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Circular utilisation -->
+                    <Border Classes="panel pb" Padding="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="kicker" Text="UTILISATION BY THEATRE" />
+                            <TextBlock Classes="h2" Text="Circular utilisation" />
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Classes="rings">
+                                <Panel Classes="share" VerticalAlignment="Top">
+                                    <charts:PieChart InnerRadiusFactor="0.62" x:Name="ShareChart" IsAnimationEnabled="True" Palette="{Binding SharePalette}">
+                                        <charts:PieChart.Series>
+                                            <charts:PieSeries ItemsSource="{Binding DepartmentShare}" ValuePath="Value" LabelPath="Label" ShowLabels="False" RadiusFactor="0.95" />
+                                        </charts:PieChart.Series>
+                                    </charts:PieChart>
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock Classes="disp" Text="{Binding Utilisation}" FontSize="30" FontWeight="Light" Foreground="{StaticResource Cobalt}" HorizontalAlignment="Center" />
+                                        <TextBlock Classes="kicker" Text="% IN USE" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Panel>
+                                <ItemsControl Classes="ringlist" ItemsSource="{Binding Rings}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TheatreRing">
+                                            <StackPanel Width="76" Margin="0,0,4,8">
+                                                <Panel Width="72" Height="72">
+                                                    <charts:PieChart InnerRadiusFactor="0.7" Palette="{Binding Palette}" ShowLegend="False" IsAnimationEnabled="True">
+                                                        <charts:PieChart.Series>
+                                                            <charts:PieSeries ItemsSource="{Binding Points}" ValuePath="Value" LabelPath="Label" ShowLabels="False" RadiusFactor="0.86" />
+                                                        </charts:PieChart.Series>
+                                                    </charts:PieChart>
+                                                    <TextBlock Classes="disp" Text="{Binding PercentText}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Cobalt}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                                                </Panel>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
+                                                    <Border Width="6" Height="6" Background="{Binding SpecialityBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock FontSize="11" FontWeight="Bold"><Run Text="T" /><Run Text="{Binding Code}" /><Run Text=" " /><Run Text="{Binding Speciality}" Foreground="{StaticResource Muted}" /></TextBlock>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                </Grid>
+                <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="-6,0">
+                    <!-- Annotated time series -->
+                    <Border Classes="panel pa" Padding="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="kicker" Text="MEDIAN TURNAROUND PER DAY · MINUTES" />
+                            <TextBlock Classes="h2" Text="Turnaround trend" />
+                            <charts:CartesianChart x:Name="TrendChart" Height="300" IsAnimationEnabled="True">
+                                <charts:CartesianChart.HorizontalAxis>
+                                    <charts:CategoryAxis />
+                                </charts:CartesianChart.HorizontalAxis>
+                                <charts:CartesianChart.VerticalAxis>
+                                    <charts:NumericalAxis Title="Minutes" Minimum="0" />
+                                </charts:CartesianChart.VerticalAxis>
+                                <charts:CartesianChart.Series>
+                                    <charts:LineSeries Title="Department" ItemsSource="{Binding TrendDepartment}" ValuePath="Value" CategoryPath="Label" Stroke="#1638B4" StrokeThickness="3" />
+                                    <charts:LineSeries x:Name="TrendASeries" ItemsSource="{Binding TrendA}" ValuePath="Value" CategoryPath="Label" Stroke="#F29E5C" StrokeThickness="2" />
+                                    <charts:LineSeries x:Name="TrendBSeries" ItemsSource="{Binding TrendB}" ValuePath="Value" CategoryPath="Label" Stroke="#7F97E6" StrokeThickness="2" />
+                                </charts:CartesianChart.Series>
+                                <charts:CartesianChart.Annotations>
+                                    <charts:LineAnnotation Value="25" Orientation="Horizontal" Stroke="#D23A52" StrokeThickness="1.5" Label="Target 25 min" Foreground="#D23A52" />
+                                    <charts:LineAnnotation Value="0" Orientation="Vertical" Stroke="#0E2580" StrokeThickness="1" Label="New protocol" Foreground="#0E2580" />
+                                    <charts:TextAnnotation Text="" Foreground="#B85F1E" FontSize="11" />
+                                </charts:CartesianChart.Annotations>
+                            </charts:CartesianChart>
+                            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="3" Background="#1638B4" VerticalAlignment="Center" /><TextBlock Classes="small" Text="Department" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="2" Background="#F29E5C" VerticalAlignment="Center" /><TextBlock Classes="small" Text="{Binding SpecialityA.Name}" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="2" Background="#7F97E6" VerticalAlignment="Center" /><TextBlock Classes="small" Text="{Binding SpecialityB.Name}" /></StackPanel>
+                            </WrapPanel>
+                            <TextBlock Classes="small" Text="{Binding ComparisonText}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Duration distribution -->
+                    <Border Classes="panel pb" Padding="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="kicker" Text="CASE DURATION DISTRIBUTION · NUMBER OF CASES" />
+                            <TextBlock Classes="h2" Text="Speciality comparison" />
+                            <charts:CartesianChart Height="300" IsAnimationEnabled="True">
+                                <charts:CartesianChart.HorizontalAxis>
+                                    <charts:CategoryAxis Title="Minutes in surgery" />
+                                </charts:CartesianChart.HorizontalAxis>
+                                <charts:CartesianChart.VerticalAxis>
+                                    <charts:NumericalAxis Minimum="0" />
+                                </charts:CartesianChart.VerticalAxis>
+                                <charts:CartesianChart.Series>
+                                    <charts:BarSeries x:Name="DistASeries" ItemsSource="{Binding DistributionA}" ValuePath="Value" CategoryPath="Label" Fill="#F29E5C" />
+                                    <charts:BarSeries x:Name="DistBSeries" ItemsSource="{Binding DistributionB}" ValuePath="Value" CategoryPath="Label" Fill="#1638B4" />
+                                </charts:CartesianChart.Series>
+                            </charts:CartesianChart>
+                            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#F29E5C" VerticalAlignment="Center" /><TextBlock Classes="small" Text="{Binding SpecialityA.Name}" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="14" Height="10" Background="#1638B4" VerticalAlignment="Center" /><TextBlock Classes="small" Text="{Binding SpecialityB.Name}" /></StackPanel>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Day timeline comparison -->
+                <Border Classes="panel" Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="kicker" Text="TIMELINE COMPARISON" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="A past day against today's plan" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Classes="roomy-only">
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="16" Height="8" Background="{StaticResource CobaltMid}" /><TextBlock Classes="small" Text="Past day" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="16" Height="8" BorderBrush="{StaticResource CobaltMid}" BorderThickness="1" /><TextBlock Classes="small" Text="Today's plan" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="16" Height="8" Background="{StaticResource Apricot}" /><TextBlock Classes="small" Text="Turnaround (min)" /></StackPanel>
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Slider Minimum="0" Maximum="{Binding MaxDayIndex}" Value="{Binding DayIndex}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                            <TextBlock Grid.Column="1" Classes="small" Text="Playback through 28 days" VerticalAlignment="Center" />
+                        </Grid>
+                        <TextBlock Text="{Binding SelectedDayText}" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource Cobalt}" TextWrapping="Wrap" />
+                        <c:TurnaroundStrip Hospital="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Hospital}" Day="{Binding SelectedDay}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+
+    <UserControl.Styles>
+        <Style Selector="UniformGrid.kpis"><Setter Property="Columns" Value="4" /></Style>
+        <Style Selector="UniformGrid.kpis[(c|Responsive.Narrow)=True]"><Setter Property="Columns" Value="2" /></Style>
+        <Style Selector="Grid.pair > Border"><Setter Property="Margin" Value="6,0,6,12" /></Style>
+        <Style Selector="Grid.pair > Border.pb"><Setter Property="Grid.Column" Value="1" /></Style>
+        <Style Selector="Grid.pair[(c|Responsive.Compact)=True] > Border.pa"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
+        <Style Selector="Grid.pair[(c|Responsive.Compact)=True] > Border.pb">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid.rings > Panel.share">
+            <Setter Property="Width" Value="190" />
+            <Setter Property="Height" Value="190" />
+        </Style>
+        <Style Selector="Grid.rings > ItemsControl.ringlist">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+        </Style>
+        <Style Selector="Grid.rings[(c|Responsive.Narrow)=True] > Panel.share">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Grid.rings[(c|Responsive.Narrow)=True] > ItemsControl.ringlist">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

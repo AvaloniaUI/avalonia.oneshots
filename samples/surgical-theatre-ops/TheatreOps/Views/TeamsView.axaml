@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TheatreOps.ViewModels"
+             xmlns:c="using:TheatreOps.Controls"
+             x:Class="TheatreOps.Views.TeamsView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer Classes="workspace">
+        <Border Classes="page" Padding="0,14,0,14">
+            <Grid Classes="split" ColumnDefinitions="*,Auto" RowDefinitions="*,Auto" ColumnSpacing="14" RowSpacing="14">
+                <Border Classes="panel main">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Classes="head" Margin="14,10,14,8">
+                            <StackPanel>
+                                <TextBlock Classes="kicker" Text="TEAM SCHEDULING · SYNCED WITH THE BOARD" />
+                                <TextBlock Classes="h2" Text="Staff timelines" />
+                            </StackPanel>
+                            <ComboBox ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}" Classes="roles" VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RoleOption">
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
+                        <WrapPanel DockPanel.Dock="Bottom" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" Margin="14,6,14,10">
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="18" Height="8" Background="{StaticResource CornflowerLight}" BorderBrush="{StaticResource CornflowerDeep}" BorderThickness="0,0,0,1" /><TextBlock Classes="small" Text="Shift" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="18" Height="10" Background="{StaticResource ApricotSoft}" /><TextBlock Classes="small" Text="Break" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="18" Height="10" Background="{StaticResource CobaltMid}" /><TextBlock Classes="small" Text="Case in progress (filled to now)" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="18" Height="10" BorderBrush="{StaticResource CobaltMid}" BorderThickness="1.5" /><TextBlock Classes="small" Text="Upcoming" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5"><Border Width="18" Height="10" BorderBrush="{StaticResource Alert}" BorderThickness="2" /><TextBlock Classes="small" Text="Team clash" /></StackPanel>
+                        </WrapPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <c:StaffBoard Hospital="{Binding Hospital}" Now="{Binding Now}" RoleFilter="{Binding SelectedRole.Role}"
+                                          SelectedStaff="{Binding SelectedStaff}" SelectCommand="{Binding SelectStaffCommand}"
+                                          OpenCommand="{Binding OpenProcedureDetailCommand}" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <Border Classes="panel side">
+                    <ScrollViewer>
+                        <StackPanel DataContext="{Binding StaffDetail}" x:DataType="vm:StaffDetailViewModel" Margin="16,14" Spacing="12">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Width="64" Height="64" CornerRadius="32" Background="{Binding SpecialityBrush}">
+                                    <TextBlock Classes="disp" Text="{Binding Initials}" FontSize="22" FontWeight="Medium" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Classes="kicker" Text="{Binding Role}" />
+                                    <TextBlock Classes="h1" Text="{Binding Name}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="small"><Run Text="{Binding Grade}" /><Run Text=" · " /><Run Text="{Binding SpecialityName}" /></TextBlock>
+                                </StackPanel>
+                            </Grid>
+                            <Border Background="{StaticResource CornflowerLight}" Padding="12,10" BorderBrush="{StaticResource Cobalt}" BorderThickness="3,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Classes="kicker" Text="NOW" />
+                                    <TextBlock Classes="disp" Text="{Binding Activity}" FontSize="18" FontWeight="Medium" Foreground="{StaticResource Cobalt}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="small" Text="{Binding NextText}" Foreground="{StaticResource Ink}" />
+                                </StackPanel>
+                            </Border>
+                            <Border IsVisible="{Binding HasConflict}" Background="{StaticResource AlertSoft}" BorderBrush="{StaticResource Alert}" BorderThickness="3,0,0,0" Padding="10,8">
+                                <TextBlock Classes="small" Foreground="{StaticResource Alert}" FontWeight="Bold" Text="Team clash: booked in two theatres at the same time." />
+                            </Border>
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                                <StackPanel><TextBlock Classes="kicker" Text="SHIFT" /><TextBlock Text="{Binding Shift}" FontSize="12.5" /></StackPanel>
+                                <StackPanel Grid.Column="1"><TextBlock Classes="kicker" Text="LOAD" /><TextBlock Text="{Binding LoadText}" FontSize="12.5" TextWrapping="Wrap" /></StackPanel>
+                                <StackPanel Grid.Row="1"><TextBlock Classes="kicker" Text="TEAM" /><TextBlock Text="{Binding Team}" FontSize="12.5" TextWrapping="Wrap" /></StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1"><TextBlock Classes="kicker" Text="BREAKS" /><TextBlock Text="{Binding Breaks}" FontSize="12.5" TextWrapping="Wrap" /></StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="kicker" Text="ASSIGNMENTS TODAY" />
+                                <Border Classes="rule" />
+                                <TextBlock Classes="small" Text="No cases assigned" IsVisible="{Binding !Assignments.Count}" />
+                                <ItemsControl ItemsSource="{Binding Assignments}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:AssignmentViewModel">
+                                            <Button Classes="row" Command="{Binding $parent[ItemsControl].((vm:StaffDetailViewModel)DataContext).OpenAssignmentCommand}" CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="4,96,*,Auto" Margin="0,3">
+                                                    <Border Background="{Binding Brush}" />
+                                                    <TextBlock Grid.Column="1" Classes="disp" Text="{Binding Time}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource Cobalt}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="2">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="small" Text="{Binding Detail}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="3" Classes="kicker" Text="{Binding State}" VerticalAlignment="Center" Margin="6,0,0,0" Classes.alert="{Binding IsConflict}" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Border>
+    </ScrollViewer>
+    <UserControl.Styles>
+        <Style Selector="ComboBox.roles"><Setter Property="Width" Value="190" /></Style>
+        <Style Selector="Grid.head > ComboBox.roles"><Setter Property="Grid.Column" Value="1" /></Style>
+        <Style Selector="Grid.head[(c|Responsive.Narrow)=True] > ComboBox.roles">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Grid.split > Border.main[(c|Responsive.Compact)=True]"><Setter Property="Height" Value="560" /></Style>
+    </UserControl.Styles>
+</UserControl>

@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Linden Hill Theatre Operations](samples/surgical-theatre-ops/)
+
+A surgical theatre operations dashboard set like a Swiss transport timetable in chalk white, cobalt, cornflower and apricot: a 12-theatre scheduling board with speciality colours, phase blocks, a live now-line, drag-to-move, resize and reassignment, theatre, equipment and team clash highlighting and animated undo and redo, an occupancy floor plan with a cutaway of the selected theatre, an equipment availability matrix with device illustrations, staff timelines synced with the board, a procedure drawer with a preparation progression, turnaround analysis with period and speciality comparison, a live feed that jumps to what it reports, an auto-cycling wallboard, five scenarios and historical playback. All patients are fictional.
+
+[![Linden Hill Theatre Operations](samples/surgical-theatre-ops/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/surgical-theatre-ops/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/surgical-theatre-ops/)** · [Prompt and source](samples/surgical-theatre-ops/)
+
 ### [Atrium · St Aurelia General Bed & Patient Flow](samples/hospital-bed-twin/)
 
 A hospital bed management digital twin drawn like an architectural scale model in ivory, ink blue, butter yellow and departmental pastels: an isometric cutaway of a seven-storey, 309-bed fictional hospital with an exploded floor view, plan view, rotation and illustrated beds in six animated states, a building-directory floor navigator, a transfer workspace with drag-and-drop reservations and dotted routes through lifts and corridors, a room inspector, a bed turnover track, an arrivals and departures board, a grouped TreeDataGrid bed table, a patient-flow Sankey that lights up the model, six weeks of occupancy history with a shared cursor, a cycling wallboard cross-section and five live scenarios. All patients are fictional.
