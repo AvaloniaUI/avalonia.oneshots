@@ -1,0 +1,288 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:c="using:LinneaDental.Controls"
+             x:Class="LinneaDental.Views.PatientsView"
+             x:DataType="vm:PatientsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Profile">
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="StackPanel#ProfileBody">
+            <Setter Property="Margin" Value="28,18,28,28" />
+        </Style>
+        <Style Selector="TextBox#SearchBox">
+            <Setter Property="Width" Value="280" />
+        </Style>
+        <Style Selector="TextBlock.family">
+            <Setter Property="FontFamily" Value="{StaticResource Serif}" />
+            <Setter Property="FontSize" Value="17.5" />
+            <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+        </Style>
+        <Style Selector="Border.monogram">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="BorderBrush" Value="{StaticResource SageStrongBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.monogram > TextBlock">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource ForestSoftBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="Border#Profile[(c|Responsive.Compact)=True]">
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Margin" Value="0,18,0,0" />
+        </Style>
+        <Style Selector="StackPanel#ProfileBody[(c|Responsive.Narrow)=True]">
+            <Setter Property="Margin" Value="14,16,14,24" />
+        </Style>
+        <Style Selector="TextBox#SearchBox[(c|Responsive.Narrow)=True]">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="MinWidth" Value="236" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer x:Name="Page" Classes="page">
+        <c:SplitPanel x:Name="Split" Classes="split" SideWidth="440">
+
+            <!-- ───────── The register ───────── -->
+            <Border Classes="gutter">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="0,14,0,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="1">
+                            <TextBlock Classes="eyebrow" Text="THE REGISTER" />
+                            <TextBlock Classes="display" Text="Patients" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Classes="italic" Text="{Binding CountText}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+                    </Grid>
+
+                    <WrapPanel Grid.Row="1" Margin="0,14,0,0">
+                        <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="Name, reference or occupation"
+                                 Margin="0,0,12,8">
+                            <TextBox.InnerLeftContent>
+                                <c:Glyph Kind="search" Width="17" Height="17" Margin="10,0,0,0" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <StackPanel Orientation="Horizontal" Spacing="9" Margin="0,0,0,8">
+                            <TextBlock Classes="eyebrow" Text="ORDER" VerticalAlignment="Center" />
+                            <ListBox Classes="segments" SelectedIndex="{Binding SortIndex}" SelectionMode="AlwaysSelected" VerticalAlignment="Center">
+                                <ListBoxItem Content="Name" ToolTip.Tip="By family name" />
+                                <ListBoxItem Content="Next visit" ToolTip.Tip="Soonest appointment first" />
+                                <ListBoxItem Content="Last seen" ToolTip.Tip="Most recently seen first" />
+                            </ListBox>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <ListBox Grid.Row="2" Classes="chips" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
+                             SelectionMode="AlwaysSelected" Margin="0,2,0,2">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PractitionerFilter">
+                                <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Panel Grid.Row="3">
+                        <Border Classes="rule" VerticalAlignment="Top" />
+                        <ListBox x:Name="List" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                                 IsTextSearchEnabled="True" AutoScrollToSelectedItem="False" Margin="0,5,0,0">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PatientRow">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Background="Transparent">
+                                        <Border CornerRadius="24" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" Padding="2"
+                                                VerticalAlignment="Center" Margin="0,0,14,0">
+                                            <c:Portrait Width="42" Height="42" Seed="{Binding Seed}" Presentation="{Binding Presentation}" Age="{Binding Age}" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Classes="family">
+                                                <Run Text="{Binding Last}" FontWeight="Medium" /><Run Text=", " /><Run Text="{Binding First}" />
+                                            </TextBlock>
+                                            <TextBlock Classes="small roomy" Text="{Binding Meta}" />
+                                            <TextBlock Classes="small narrow" Text="{Binding MetaShort}" />
+                                            <ItemsControl ItemsSource="{Binding Alerts}" IsVisible="{Binding HasAlerts}" Margin="0,4,0,0">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <Border Classes="tag copper" Margin="0,0,5,3" Padding="8,2">
+                                                            <TextBlock Text="{Binding}" FontSize="11" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+
+                                        <Border Grid.Column="2" Classes="monogram roomy" VerticalAlignment="Center" Margin="12,0,18,0"
+                                                ToolTip.Tip="{Binding Practitioner}">
+                                            <TextBlock Text="{Binding Initials}" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="3" VerticalAlignment="Center" MinWidth="104" Margin="8,0,0,0" Spacing="1">
+                                            <TextBlock Text="{Binding NextDay}" FontSize="13" FontWeight="Medium" HorizontalAlignment="Right"
+                                                       IsVisible="{Binding HasNext}" />
+                                            <TextBlock Classes="small" Text="{Binding NextDetail}" HorizontalAlignment="Right" IsVisible="{Binding HasNext}" />
+                                            <TextBlock Classes="italic" Text="{Binding NextDay}" FontSize="13.5" HorizontalAlignment="Right"
+                                                       IsVisible="{Binding !HasNext}" />
+                                            <TextBlock Classes="caption" Text="{Binding LastSeenText}" HorizontalAlignment="Right" />
+                                        </StackPanel>
+
+                                        <Border Grid.ColumnSpan="4" Classes="rule" VerticalAlignment="Bottom" Margin="0,0,0,-10" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel IsVisible="{Binding IsEmpty}" Spacing="8" Margin="0,34,0,34" HorizontalAlignment="Center">
+                            <TextBlock Classes="h2" Text="No one in the register matches." HorizontalAlignment="Center" />
+                            <TextBlock Classes="italic wrap" Text="Try a family name, a reference such as LD-10437, or an occupation." TextAlignment="Center" />
+                            <Button Classes="link" Content="Show everyone" Command="{Binding ClearSearchCommand}" HorizontalAlignment="Center" MinHeight="34" />
+                        </StackPanel>
+                    </Panel>
+                </Grid>
+            </Border>
+
+            <!-- ───────── The profile of the patient in focus ───────── -->
+            <Border x:Name="Profile" BorderBrush="{StaticResource DividerSoftBrush}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="ProfileBody" Spacing="14">
+
+                        <Button Classes="link compact" HorizontalAlignment="Left" Padding="0" MinHeight="34" Click="OnBackToRegister">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:Glyph Kind="chevron-up" Width="16" Height="16" />
+                                <TextBlock Text="Back to the register" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border CornerRadius="52" BorderBrush="{StaticResource CopperLightBrush}" BorderThickness="1" Padding="4"
+                                    VerticalAlignment="Top" Margin="0,2,18,0">
+                                <c:Portrait Width="92" Height="92" Seed="{Binding Seed}" Presentation="{Binding Presentation}" Age="{Binding Age}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Classes="eyebrow">
+                                    <Run Text="PATIENT IN FOCUS" /><Run Text=" · " /><Run Text="{Binding Reference}" />
+                                </TextBlock>
+                                <TextBlock Classes="display wrap" Text="{Binding Name}" />
+                                <TextBlock Classes="small wrap" Text="{Binding Meta}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Alerts}" IsVisible="{Binding HasAlerts}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Classes="tag copper" Margin="0,0,6,4">
+                                        <TextBlock Text="{Binding}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <WrapPanel>
+                            <Button Classes="primary" Content="Open chart" Command="{Binding OpenChartCommand}" Margin="0,0,7,7" />
+                            <Button Content="Treatment records" Command="{Binding OpenRecordsCommand}" Margin="0,0,7,7" />
+                            <Button Content="Imaging" Command="{Binding OpenImagingCommand}" Margin="0,0,7,7" />
+                            <Button Classes="copper" Command="{Binding OpenConsultationCommand}" Margin="0,0,7,7"
+                                    ToolTip.Tip="Open the patient-facing presentation">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <c:Glyph Kind="present" Width="17" Height="17" />
+                                    <TextBlock Text="Consultation" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Book a visit" Command="{Binding BookVisitCommand}" Margin="0,0,7,7" />
+                        </WrapPanel>
+
+                        <Border Classes="rule" />
+
+                        <ItemsControl ItemsSource="{Binding Details}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DetailLine">
+                                    <Grid ColumnDefinitions="118,*" Margin="0,4">
+                                        <TextBlock Classes="eyebrow" Text="{Binding Label}" VerticalAlignment="Top" Margin="0,3,0,0" />
+                                        <TextBlock Grid.Column="1" Classes="body" Text="{Binding Value}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Classes="rule" />
+
+                        <StackPanel Spacing="7">
+                            <TextBlock Classes="eyebrow" Text="CLINICAL NOTES" />
+                            <TextBox Text="{Binding Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64"
+                                     PlaceholderText="Notes the team should have to hand. One per line." />
+                        </StackPanel>
+
+                        <Border Classes="rule" />
+
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="eyebrow" Text="DENTAL CHART" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="link small" Content="Open chart" Command="{Binding OpenChartCommand}" MinHeight="34" />
+                            </Grid>
+                            <Border Classes="sheet" Height="194" Padding="6">
+                                <c:DentalChartControl State="{Binding State}" IsInteractive="False" Compact="True" Focusable="False" />
+                            </Border>
+                            <TextBlock Classes="small wrap" Text="{Binding ChartSummary}" />
+                        </StackPanel>
+
+                        <UniformGrid Columns="3" Margin="0,2,0,0">
+                            <StackPanel>
+                                <TextBlock Classes="h1" Text="{Binding ExamCount}" />
+                                <TextBlock Classes="small wrap" Text="{Binding ExamLabel}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="h1" Text="{Binding ImageCount}" />
+                                <TextBlock Classes="small wrap" Text="{Binding ImageLabel}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="h1 copper" Text="{Binding PlanCount}" />
+                                <TextBlock Classes="small wrap" Text="{Binding PlanLabel}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <Border Classes="rule" />
+
+                        <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="eyebrow" Text="APPOINTMENT HISTORY" />
+                                <TextBlock Grid.Column="1" Classes="caption" Text="{Binding VisitsCaption}" />
+                            </Grid>
+                            <TextBlock Classes="italic" Text="No appointments are on record." IsVisible="{Binding !HasVisits}" />
+                            <ItemsControl ItemsSource="{Binding Visits}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:VisitLine">
+                                        <Grid ColumnDefinitions="92,46,Auto,*,Auto,Auto" MinHeight="27">
+                                            <TextBlock Text="{Binding Date}" FontSize="12.5" VerticalAlignment="Center" Classes.copper="{Binding IsUpcoming}" />
+                                            <TextBlock Grid.Column="1" Classes="small" Text="{Binding Time}" VerticalAlignment="Center" />
+                                            <Border Grid.Column="2" Width="9" Height="9" CornerRadius="3" Background="{Binding Mark}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Type}" FontSize="12.5" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="4" Classes="caption" Text="{Binding With}" VerticalAlignment="Center" Margin="8,0" />
+                                            <TextBlock Grid.Column="5" Classes="small" Text="{Binding Status}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Right" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="link" Content="{Binding VisitsToggle}" Command="{Binding ToggleVisitsCommand}"
+                                    IsVisible="{Binding CanExpandVisits}" HorizontalAlignment="Left" Padding="0" MinHeight="34" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </c:SplitPanel>
+    </ScrollViewer>
+</UserControl>

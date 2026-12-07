@@ -1,0 +1,319 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:c="using:LinneaDental.Controls"
+             x:Class="LinneaDental.Views.TreatmentPlanView"
+             x:DataType="vm:TreatmentPlanViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Editor">
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="c|DentalChartControl#PlanChart">
+            <Setter Property="MinHeight" Value="250" />
+        </Style>
+        <Style Selector="c|PlanProgressLine">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Completed" Duration="0:0:0.45" Easing="CubicEaseOut" />
+                    <DoubleTransition Property="Booked" Duration="0:0:0.45" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="TextBlock.field">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border#Editor[(c|Responsive.Compact)=True]">
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="c|DentalChartControl#PlanChart[(c|Responsive.Compact)=True]">
+            <Setter Property="Height" Value="320" />
+        </Style>
+        <Style Selector="c|DentalChartControl#PlanChart[(c|Responsive.Narrow)=True]">
+            <Setter Property="Height" Value="300" />
+            <Setter Property="Compact" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer x:Name="Page" Classes="page">
+        <c:SplitPanel x:Name="Split" Classes="split" SideWidth="384">
+
+            <!-- The sequence and the chart -->
+            <Border Classes="gutter">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="0,12,0,14">
+
+                    <!-- Progress, in plain typography -->
+                    <StackPanel Spacing="7">
+                        <WrapPanel>
+                            <TextBlock Classes="h2" Text="{Binding ProgressTitle}" Margin="0,0,12,0" VerticalAlignment="Bottom" />
+                            <TextBlock Classes="small" Text="{Binding ProgressAmount}" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+                        </WrapPanel>
+                        <c:PlanProgressLine Completed="{Binding CompletedShare}" Booked="{Binding BookedShare}" />
+                    </StackPanel>
+
+                    <!-- The sequence of visits. Scrolls sideways inside itself when the plan is long. -->
+                    <ScrollViewer x:Name="SequenceScroller" Grid.Row="1" Margin="0,12,0,0"
+                                  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <c:PlanSequenceControl x:Name="Sequence" State="{Binding State}" SelectedId="{Binding SelectedId, Mode=TwoWay}"
+                                               ViewportWidth="{Binding #SequenceScroller.Bounds.Width}" Margin="0,0,0,12" />
+                    </ScrollViewer>
+
+                    <!-- Chart overlays -->
+                    <Border Grid.Row="2" BorderBrush="{StaticResource DividerSoftBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,0" Padding="0,12,0,0">
+                        <WrapPanel>
+                            <ListBox Classes="segments" SelectedIndex="{Binding ModeIndex}" Margin="0,0,12,8" AutoScrollToSelectedItem="False">
+                                <ListBoxItem Content="Arches" ToolTip.Tip="Anatomical view of both arches" />
+                                <ListBoxItem Content="Odontogram" ToolTip.Tip="Conventional chart" />
+                            </ListBox>
+                            <ToggleButton Classes="chip" IsChecked="{Binding ShowRecorded}" Margin="0,0,7,8"
+                                          ToolTip.Tip="Findings, restorations and treatment that has been carried out">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <c:Glyph Kind="layers" Width="16" Height="16" />
+                                    <TextBlock Text="Historical treatment" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton Classes="chip" IsChecked="{Binding ShowPlanned}" Margin="0,0,7,8"
+                                          ToolTip.Tip="Proposed and booked steps of the plan, in copper">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Border Width="14" Height="14" CornerRadius="4" BorderBrush="{StaticResource CopperBrush}" BorderThickness="1.5"
+                                            Background="{StaticResource CopperPaleBrush}" />
+                                    <TextBlock Text="Planned treatment" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton Classes="chip" IsChecked="{Binding MultiSelect}" Margin="0,0,12,8"
+                                          ToolTip.Tip="Keep adding teeth to the selection. Shift-click does the same.">
+                                <TextBlock Text="Select several" VerticalAlignment="Center" />
+                            </ToggleButton>
+                            <TextBlock Classes="italic wrap" Text="{Binding ChartHint}" VerticalAlignment="Center" Margin="0,0,0,8" FontSize="13.5" />
+                        </WrapPanel>
+                    </Border>
+
+                    <c:DentalChartControl x:Name="PlanChart" Grid.Row="3" State="{Binding State}" Mode="{Binding ChartMode}"
+                                          ShowRecorded="{Binding ShowRecorded}" ShowPlanned="{Binding ShowPlanned}"
+                                          HighlightTeeth="{Binding HighlightTeeth}" />
+                </Grid>
+            </Border>
+
+            <!-- The step editor, or the plan summary and the form that adds a step -->
+            <Border x:Name="Editor" BorderBrush="{StaticResource DividerSoftBrush}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <Panel Margin="24,14,24,24">
+
+                        <!-- ───────── Nothing selected ───────── -->
+                        <StackPanel IsVisible="{Binding NoSelection}" Spacing="11">
+                            <TextBlock Classes="eyebrow" Text="THE PLAN IN FIGURES" />
+                            <TextBlock Classes="h1 wrap" Text="{Binding PlanTitle}" />
+                            <ItemsControl ItemsSource="{Binding Totals}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PlanTotalRow">
+                                        <Border BorderBrush="{StaticResource DividerSoftBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                                <Ellipse Width="11" Height="11" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="1,0,10,0" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="13" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Margin="8,0,14,0" />
+                                                <TextBlock Grid.Column="3" Text="{Binding Amount}" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"
+                                                           MinWidth="66" TextAlignment="Right" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="eyebrow" Text="ADD A STEP" Margin="0,10,0,0" />
+                            <ListBox Classes="chips" ItemsSource="{Binding Kinds}" SelectedItem="{Binding AddKind}" AutoScrollToSelectedItem="False">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PlanKindOption">
+                                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" Margin="3,0,0,0" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Classes="small wrap" Text="{Binding AddTeethLabel}" LineHeight="17" />
+                            <Grid ColumnDefinitions="Auto,96,Auto,*">
+                                <TextBlock Classes="field" Text="Estimated cost" Margin="0,0,10,0" />
+                                <TextBox Grid.Column="1" Text="{Binding AddCostText}" TextAlignment="Right" />
+                                <TextBlock Grid.Column="2" Classes="field" Text="kr" Margin="7,0,0,0" />
+                            </Grid>
+                            <TextBox Text="{Binding AddNote}" PlaceholderText="Note to keep with the step (optional)" />
+                            <Button Classes="primary" Command="{Binding AddCommand}" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <c:Glyph Kind="plus" Width="16" Height="16" />
+                                    <TextBlock Text="Add to the plan" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Border Classes="rule" Margin="0,6,0,2" />
+                            <TextBlock Classes="italic wrap"
+                                       Text="Select a step in the sequence to arrange its appointment, change its teeth or cost, or mark it as completed. Arrow keys move along the sequence." />
+                        </StackPanel>
+
+                        <!-- ───────── A step ───────── -->
+                        <StackPanel IsVisible="{Binding HasSelection}" Spacing="11">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Classes="eyebrow copper" Text="{Binding StepEyebrow}" />
+                                    <TextBlock Classes="h1 wrap" Text="{Binding StepTitle}" />
+                                    <TextBlock Classes="small wrap" Text="{Binding StepStatusLine}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" Command="{Binding DeselectCommand}"
+                                        ToolTip.Tip="Close the step and show the plan summary">
+                                    <c:Glyph Kind="close" Width="18" Height="18" />
+                                </Button>
+                            </Grid>
+                            <Button Classes="link small compact" Content="Back to the sequence" HorizontalAlignment="Left" Padding="0" Click="OnBackToSequence" />
+
+                            <!-- Appointment and completion -->
+                            <Border Classes="sage" Padding="16,13,16,14">
+                                <Panel>
+                                    <StackPanel IsVisible="{Binding IsProposed}" Spacing="9">
+                                        <TextBlock Classes="eyebrow" Text="ARRANGE AN APPOINTMENT" />
+                                        <ListBox Classes="chips" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}" Margin="0,0,-7,-7" AutoScrollToSelectedItem="False">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:PlanDayOption">
+                                                    <StackPanel Margin="2,4,0,4" MinWidth="36">
+                                                        <TextBlock Text="{Binding Weekday}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                                                        <TextBlock Text="{Binding Date}" FontSize="12.5" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <TextBlock Classes="small wrap" Text="{Binding SlotHint}" LineHeight="17" />
+                                        <WrapPanel>
+                                            <Button Classes="primary" Content="Book" MinWidth="84" Command="{Binding BookCommand}" Margin="0,0,8,0" />
+                                            <Button Content="Mark as completed" Command="{Binding CompleteCommand}"
+                                                    ToolTip.Tip="Marks the step as carried out today and records its outcome on the dental chart" />
+                                        </WrapPanel>
+                                    </StackPanel>
+
+                                    <StackPanel IsVisible="{Binding IsScheduled}" Spacing="6">
+                                        <TextBlock Classes="eyebrow copper" Text="BOOKED" />
+                                        <TextBlock Classes="h2 wrap" Text="{Binding BookedTitle}" />
+                                        <TextBlock Classes="small wrap" Text="{Binding BookedDetail}" />
+                                        <WrapPanel Margin="0,5,0,0">
+                                            <Button Classes="primary" Content="Mark as completed" Command="{Binding CompleteCommand}" Margin="0,0,8,6"
+                                                    ToolTip.Tip="Marks the step as carried out today and records its outcome on the dental chart" />
+                                            <Button Content="Unbook" Command="{Binding UnbookCommand}" Margin="0,0,8,6"
+                                                    ToolTip.Tip="Release the appointment and return the step to the proposed stage" />
+                                            <Button Classes="link" Content="Open the diary" Command="{Binding OpenDiaryCommand}" Margin="0,0,0,6" MinHeight="36" />
+                                        </WrapPanel>
+                                    </StackPanel>
+
+                                    <StackPanel IsVisible="{Binding IsCompleted}" Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Width="20" Height="20" CornerRadius="10" Background="{StaticResource SageDeepBrush}">
+                                                <c:Glyph Kind="check" Width="14" Height="14" Foreground="{StaticResource WhiteBrush}" />
+                                            </Border>
+                                            <TextBlock Classes="eyebrow" Text="COMPLETED" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Classes="body" Text="{Binding CompletedLine}" />
+                                    </StackPanel>
+                                </Panel>
+                            </Border>
+
+                            <!-- Teeth -->
+                            <TextBlock Classes="eyebrow" Text="TEETH" Margin="0,4,0,0" />
+                            <TextBlock Classes="italic wrap" Text="No teeth are associated with this step." IsVisible="{Binding !HasTeeth}" />
+                            <ItemsControl ItemsSource="{Binding TeethChips}" IsVisible="{Binding HasTeeth}" Margin="0,0,0,-6">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PlanToothChip">
+                                        <Button Classes="copper" Command="{Binding Remove}" Margin="0,0,6,6" Padding="12,0,8,0" MinHeight="34" CornerRadius="17"
+                                                ToolTip.Tip="{Binding Name, StringFormat='{}{0}. Select to remove it from the step.'}">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <TextBlock Text="{Binding Fdi}" VerticalAlignment="Center" />
+                                                <c:Glyph Kind="close" Width="13" Height="13" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="small" Content="{Binding UseChartLabel}" Command="{Binding UseChartTeethCommand}" HorizontalAlignment="Left" MinHeight="34"
+                                    ToolTip.Tip="Replaces the teeth of this step with the teeth selected on the chart" />
+                            <ItemsControl ItemsSource="{Binding SurfaceOptions}" IsVisible="{Binding ShowSurfaces}" IsEnabled="{Binding IsOpenStep}" Margin="0,2,0,-6">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PlanSurfaceOption">
+                                        <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Content="{Binding Label}" Margin="0,0,6,6" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Cost and details -->
+                            <Border Classes="rule" Margin="0,4" />
+                            <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                                <TextBlock Classes="field" Text="Cost" />
+                                <Grid Grid.Column="1" ColumnDefinitions="88,Auto,*">
+                                    <TextBox Text="{Binding CostText}" TextAlignment="Right" />
+                                    <TextBlock Grid.Column="1" Classes="field" Text="kr" Margin="7,0,0,0" />
+                                    <Button Grid.Column="2" Classes="link small" Content="{Binding TypicalCostLabel}" Command="{Binding ResetCostCommand}"
+                                            HorizontalAlignment="Right" MinHeight="34" ToolTip.Tip="Set the cost to the typical fee" />
+                                </Grid>
+
+                                <TextBlock Grid.Row="1" Classes="field" Text="Procedure" Margin="0,8,0,0" />
+                                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}"
+                                          IsEnabled="{Binding IsProposed}" HorizontalAlignment="Stretch" Margin="0,8,0,0">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PlanKindOption">
+                                            <TextBlock Text="{Binding Label}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <TextBlock Grid.Row="2" Classes="field" Text="Practitioner" Margin="0,8,0,0" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Practitioners}" SelectedItem="{Binding SelectedPractitioner}"
+                                          IsEnabled="{Binding IsProposed}" HorizontalAlignment="Stretch" Margin="0,8,0,0">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PlanPractitionerOption">
+                                            <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Detail}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <TextBlock Grid.Row="3" Classes="field" Text="Note" VerticalAlignment="Top" Margin="0,18,0,0" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Note}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="62" MaxHeight="130"
+                                         Margin="0,8,0,0" PlaceholderText="Note kept with the step" />
+                            </Grid>
+                            <TextBlock Classes="caption wrap" Text="The procedure and the practitioner can be changed while the step is proposed."
+                                       IsVisible="{Binding !IsProposed}" />
+
+                            <!-- Place in the sequence -->
+                            <Border Classes="rule" Margin="0,4" />
+                            <TextBlock Classes="eyebrow" Text="PLACE IN THE SEQUENCE" />
+                            <WrapPanel>
+                                <Button Command="{Binding MoveCommand}" CommandParameter="earlier" Margin="0,0,8,6" Padding="10,0,14,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <c:Glyph Kind="chevron-left" Width="16" Height="16" />
+                                        <TextBlock Text="Earlier" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Command="{Binding MoveCommand}" CommandParameter="later" Margin="0,0,8,6" Padding="14,0,10,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <TextBlock Text="Later" VerticalAlignment="Center" />
+                                        <c:Glyph Kind="chevron-right" Width="16" Height="16" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                            <TextBlock Classes="small wrap" Text="{Binding MoveHint}" />
+
+                            <Border Classes="rule" Margin="0,4" />
+                            <Button Classes="quiet danger" Command="{Binding RemoveCommand}" HorizontalAlignment="Left" Padding="8,0,12,0">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <c:Glyph Kind="trash" Width="16" Height="16" />
+                                    <TextBlock Text="Remove from the plan" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Panel>
+                </ScrollViewer>
+            </Border>
+        </c:SplitPanel>
+    </ScrollViewer>
+</UserControl>

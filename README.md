@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Linnea Dental Atelier](samples/dental-workstation/)
+
+A fictional dental practice workstation in porcelain white, sage and copper: an anatomical chart of all 32 teeth with arch, odontogram and single-tooth views, surface-level charting with drawn overlays and a per-tooth timeline, a periodontal workspace with editable markers and a draggable before-and-after divider, synthetic radiographs and photographs with zoom, annotations and side-by-side comparison, a visual treatment plan, a drag-and-drop diary by practitioner and room, a searchable clinical journal and a patient-facing consultation mode, over 160 invented patients kept in local storage.
+
+[![Linnea Dental Atelier](samples/dental-workstation/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/dental-workstation/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/dental-workstation/)** · [Prompt and source](samples/dental-workstation/)
+
 ### [Taktwerk TX-500 CNC Machining Simulator](samples/cnc-machining-hmi/)
 
 A machine-tool HMI in graphite, satin aluminium and safety orange: a software-rendered 3D machining workspace with orbit, pan, zoom and five camera views, live material removal with completed, upcoming and rapid tool paths, a syntax-highlighted G-code explorer with single-step, a rotating tool magazine with animated tool changes, synchronised analysis charts with a shared cursor, a scrubbable operation timeline, an inspection mode with deviation maps and toleranced features, four demonstration jobs and fault scenarios for tool wear, vibration and interrupted machining.

@@ -1,0 +1,311 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:c="using:LinneaDental.Controls"
+             x:Class="LinneaDental.Views.ImagingView"
+             x:DataType="vm:ImagingViewModel">
+
+    <UserControl.Styles>
+        <!-- The dark sheet an image lies on. In comparison the pane in use carries a copper edge. -->
+        <Style Selector="Border.pane">
+            <Setter Property="Background" Value="#131816" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="#131816" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.pane.marked">
+            <Setter Property="BorderBrush" Value="{StaticResource CopperBrush}" />
+        </Style>
+        <Style Selector="Border.caption">
+            <Setter Property="Background" Value="#CC141917" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Margin" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.caption > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource PorcelainBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- A library thumbnail. -->
+        <Style Selector="Border.thumb">
+            <Setter Property="Background" Value="#131816" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.thumb.open">
+            <Setter Property="BorderBrush" Value="{StaticResource CopperBrush}" />
+        </Style>
+        <Style Selector="Button.chosen">
+            <Setter Property="Background" Value="{StaticResource CopperPaleBrush}" />
+        </Style>
+        <Style Selector="ListBox.segments c|Glyph">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Classes="page">
+        <c:SplitPanel Classes="split" SideWidth="360">
+
+            <!-- ───────── Viewer and its tools ───────── -->
+            <Border Classes="gutter">
+                <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="0,10,0,12">
+                    <WrapPanel>
+                        <ListBox Classes="segments" SelectedIndex="{Binding ToolIndex}" AutoScrollToSelectedItem="False" Margin="0,0,10,8">
+                            <ListBoxItem ToolTip.Tip="Pan, zoom and select teeth (P)">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Glyph Kind="hand" />
+                                    <TextBlock Classes="roomy" Text="Pan" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Place a marker (M)">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Glyph Kind="pin" />
+                                    <TextBlock Classes="roomy" Text="Marker" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Measure a distance (R)">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Glyph Kind="ruler" />
+                                    <TextBlock Classes="roomy" Text="Measure" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem ToolTip.Tip="Write a note on the image (N)">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Glyph Kind="note" />
+                                    <TextBlock Classes="roomy" Text="Note" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ListBoxItem>
+                        </ListBox>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,8">
+                            <Button Classes="icon" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom out (minus)">
+                                <c:Glyph Kind="zoom-out" />
+                            </Button>
+                            <TextBlock Classes="small" Text="{Binding ZoomText}" Width="42" TextAlignment="Center" VerticalAlignment="Center" />
+                            <Button Classes="icon" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom in (plus)">
+                                <c:Glyph Kind="zoom-in" />
+                            </Button>
+                            <Button Classes="icon" Command="{Binding FitCommand}" ToolTip.Tip="Fit the whole image (0)">
+                                <c:Glyph Kind="fit" />
+                            </Button>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,8">
+                            <c:Glyph Kind="sun" Width="16" Height="16" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"
+                                     ToolTip.Tip="Brightness" />
+                            <c:ImageSlider Width="96" Value="{Binding Brightness}" ToolTip.Tip="Brightness. Double click to reset." />
+                            <c:Glyph Kind="contrast" Width="16" Height="16" VerticalAlignment="Center" Margin="6,0,0,0"
+                                     Foreground="{StaticResource MutedBrush}" ToolTip.Tip="Contrast" />
+                            <c:ImageSlider Width="96" Value="{Binding Contrast}" ToolTip.Tip="Contrast. Double click to reset." />
+                            <Button Classes="icon" Command="{Binding ResetAdjustmentsCommand}" IsEnabled="{Binding IsAdjusted}"
+                                    ToolTip.Tip="Reset brightness and contrast">
+                                <c:Glyph Kind="undo" />
+                            </Button>
+                        </StackPanel>
+
+                        <ToggleButton Classes="chip" IsChecked="{Binding IsCompare}" Margin="0,0,7,8"
+                                      ToolTip.Tip="Set a second image beside this one">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <c:Glyph Kind="compare" Width="16" Height="16" />
+                                <TextBlock Text="Compare" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Classes="chip" IsChecked="{Binding IsLinked}" IsVisible="{Binding IsCompare}" Margin="0,0,7,8"
+                                      ToolTip.Tip="Zoom and pan both images together">
+                            <TextBlock Text="Linked" VerticalAlignment="Center" />
+                        </ToggleButton>
+                    </WrapPanel>
+
+                    <Panel Grid.Row="1" MinHeight="230">
+                        <c:ImagePanes Aspect="{Binding PaneAspect}">
+                            <Border x:Name="PanePrimary" Classes="pane" Classes.marked="{Binding IsPrimaryMarked}">
+                                <Panel>
+                                    <c:ImageViewerControl x:Name="ViewerPrimary" State="{Binding State}" Image="{Binding PrimaryImage}"
+                                                          Brightness="{Binding Brightness}" Contrast="{Binding Contrast}"
+                                                          Tool="{Binding Tool}" Viewport="{Binding ViewportPrimary}"
+                                                          SelectedAnnotation="{Binding SelectedAnnotation}" Draft="{Binding DraftPrimary}" />
+                                    <Border Classes="caption" IsVisible="{Binding HasImages}">
+                                        <TextBlock Text="{Binding CaptionPrimary}" />
+                                    </Border>
+                                </Panel>
+                            </Border>
+                            <Border x:Name="PaneSecondary" Classes="pane" Classes.marked="{Binding IsSecondaryMarked}" IsVisible="{Binding IsCompare}">
+                                <Panel>
+                                    <c:ImageViewerControl x:Name="ViewerSecondary" State="{Binding State}" Image="{Binding SecondaryImage}"
+                                                          Brightness="{Binding Brightness}" Contrast="{Binding Contrast}"
+                                                          Tool="{Binding Tool}" Viewport="{Binding ViewportSecondary}"
+                                                          SelectedAnnotation="{Binding SelectedAnnotation}" Draft="{Binding DraftSecondary}" />
+                                    <Border Classes="caption">
+                                        <TextBlock Text="{Binding CaptionSecondary}" />
+                                    </Border>
+                                </Panel>
+                            </Border>
+                        </c:ImagePanes>
+
+                        <!-- Text for a note or an annotation, typed here in the view -->
+                        <Border Classes="sheet fade" Classes.hidden="{Binding !IsEditorOpen}" IsEnabled="{Binding IsEditorOpen}"
+                                VerticalAlignment="Bottom" HorizontalAlignment="Stretch" MaxWidth="460" Margin="12" Padding="14,11,14,12">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="small" Text="{Binding EditorTitle}" />
+                                <TextBox x:Name="EditorBox" Text="{Binding EditorText}" MaxLength="140"
+                                         PlaceholderText="A few words to keep with the image" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                    <Button Classes="quiet" Content="Cancel" Command="{Binding CancelNoteCommand}" />
+                                    <Button Classes="primary" Content="Save" MinWidth="84" Command="{Binding SaveNoteCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Panel>
+
+                    <!-- What the current tool does, or the annotation in hand -->
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" MinHeight="40" Margin="2,6,0,0">
+                        <TextBlock Classes="small wrap" Text="{Binding StatusText}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="10,0,0,0" IsVisible="{Binding HasSelectedAnnotation}">
+                            <Button Classes="quiet" Command="{Binding EditSelectedCommand}" ToolTip.Tip="Edit the text (Enter)">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Glyph Kind="text" Width="15" Height="15" />
+                                    <TextBlock Classes="roomy" Text="Edit text" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="quiet danger" Command="{Binding DeleteSelectedCommand}" ToolTip.Tip="Delete this annotation (Delete)">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Glyph Kind="trash" Width="15" Height="15" />
+                                    <TextBlock Classes="roomy" Text="Delete" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Grid.Row="3" Classes="italic wrap" FontSize="13" Margin="2,2,0,0"
+                               Text="These images are synthetic illustrations generated from the chart. They are not radiographs or photographs of anyone." />
+                </Grid>
+            </Border>
+
+            <!-- ───────── Open image, library and chart ───────── -->
+            <Panel>
+                <!-- The line between viewer and panel: beside it when wide, above it once stacked -->
+                <Border Classes="rule v wide" HorizontalAlignment="Left" />
+                <Border Classes="rule compact" VerticalAlignment="Top" />
+                <Grid RowDefinitions="*,Auto">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="24,14,24,14">
+                            <TextBlock Classes="eyebrow" Text="{Binding DetailEyebrow}" />
+                            <TextBlock Classes="h2 wrap" Text="{Binding DetailTitle}" Margin="0,5,0,0" />
+                            <TextBlock Classes="small wrap" Text="{Binding DetailMeta}" Margin="0,3,0,0" />
+                            <TextBlock Classes="body" Text="{Binding DetailCaption}" Margin="0,6,0,0" />
+
+                            <TextBlock Classes="eyebrow" Text="ANNOTATIONS" Margin="0,14,0,4" />
+                            <TextBlock Classes="small wrap" IsVisible="{Binding !HasAnnotations}"
+                                       Text="None on this image. Use Marker, Measure or Note above the image to add one." />
+                            <ItemsControl ItemsSource="{Binding Annotations}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ImagingAnnotationRow">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="-8,1,-6,1">
+                                            <Button Classes="quiet" Classes.chosen="{Binding IsSelected}" Command="{Binding Select}"
+                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,5" MinHeight="42"
+                                                    ToolTip.Tip="Select this annotation on the image">
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <c:Glyph Kind="{Binding Glyph}" Width="16" Height="16" VerticalAlignment="Center"
+                                                             Foreground="{StaticResource CopperBrush}" />
+                                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Normal" />
+                                                        <TextBlock Classes="caption" Text="{Binding Detail}" FontWeight="Normal" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+                                            <Button Grid.Column="1" Classes="icon" Command="{Binding Edit}" VerticalAlignment="Center" ToolTip.Tip="Edit the text">
+                                                <c:Glyph Kind="text" Width="16" Height="16" />
+                                            </Button>
+                                            <Button Grid.Column="2" Classes="icon danger" Command="{Binding Remove}" VerticalAlignment="Center" ToolTip.Tip="Delete this annotation">
+                                                <c:Glyph Kind="trash" Width="16" Height="16" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Classes="rule" Margin="0,14,0,14" />
+
+                            <TextBlock Classes="eyebrow" Text="IMAGE LIBRARY" />
+                            <TextBlock Classes="small wrap" Text="{Binding LibraryHint}" IsVisible="{Binding IsCompare}" Margin="0,5,0,0" />
+                            <ListBox Classes="chips" SelectedIndex="{Binding FilterIndex}" AutoScrollToSelectedItem="False" Margin="0,8,0,4">
+                                <ListBoxItem Content="All" />
+                                <ListBoxItem Content="Panoramic" />
+                                <ListBoxItem Content="Bitewings" />
+                                <ListBoxItem Content="Photographs" />
+                            </ListBox>
+                            <TextBlock Classes="small wrap" Text="{Binding EmptyText}" Margin="0,6,0,0" />
+                            <ItemsControl ItemsSource="{Binding Groups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ImagingGroup">
+                                        <StackPanel Margin="0,8,0,2">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Classes="h3" Text="{Binding Title}" />
+                                                <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Detail}" VerticalAlignment="Bottom" Margin="8,0,0,2" />
+                                            </Grid>
+                                            <ItemsControl ItemsSource="{Binding Tiles}" Margin="-5,2,-5,0">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ImagingTile">
+                                                        <Button Classes="quiet" Command="{Binding Open}" Width="106" Padding="5,5,5,6" Margin="0,2,0,2"
+                                                                VerticalContentAlignment="Top" ToolTip.Tip="{Binding Hint}">
+                                                            <StackPanel Spacing="4">
+                                                                <Border Classes="thumb" Classes.open="{Binding HasPaneTag}" Width="96" Height="66">
+                                                                    <Panel>
+                                                                        <Image Classes="fade" Classes.hidden="{Binding !HasThumbnail}" Source="{Binding Thumbnail}"
+                                                                               Stretch="UniformToFill" />
+                                                                        <Border Classes="tag copper" IsVisible="{Binding HasPaneTag}" Padding="6,1"
+                                                                                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4">
+                                                                            <TextBlock Text="{Binding PaneTag}" FontSize="10.5" FontWeight="Medium" />
+                                                                        </Border>
+                                                                    </Panel>
+                                                                </Border>
+                                                                <TextBlock Text="{Binding Label}" FontSize="11.5" FontWeight="Normal" HorizontalAlignment="Left" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- The chart, kept in view: what the image shows, and the selection shared with it -->
+                    <Border Grid.Row="1" BorderBrush="{StaticResource DividerSoftBrush}" BorderThickness="0,1,0,0" Padding="18,10,18,12">
+                        <StackPanel Spacing="4">
+                            <c:DentalChartControl Height="120" Compact="True" Mode="Odontogram" State="{Binding State}"
+                                                  HighlightTeeth="{Binding HighlightTeeth}" />
+                            <TextBlock Classes="caption wrap" Text="{Binding ChartNote}" HorizontalAlignment="Center" TextAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Panel>
+        </c:SplitPanel>
+    </ScrollViewer>
+</UserControl>

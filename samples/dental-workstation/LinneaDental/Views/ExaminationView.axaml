@@ -1,0 +1,276 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LinneaDental.ViewModels"
+             xmlns:v="using:LinneaDental.Views"
+             xmlns:c="using:LinneaDental.Controls"
+             xmlns:m="using:LinneaDental.Models"
+             x:Class="LinneaDental.Views.ExaminationView"
+             x:DataType="vm:ExaminationViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Inspector">
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="Border#Inspector[(c|Responsive.Compact)=True]">
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Classes="gutter" Margin="0,8,0,0">
+            <ListBox Classes="tabs" SelectedIndex="{Binding TabIndex}">
+                <ListBoxItem Content="Dental chart" />
+                <ListBoxItem Content="Periodontal chart" />
+            </ListBox>
+        </Border>
+
+        <Panel Grid.Row="1">
+            <!-- ───────── Dental chart ───────── -->
+            <ScrollViewer Classes="page" IsVisible="{Binding IsChartTab}">
+                <c:SplitPanel Classes="split" SideWidth="404">
+
+                    <!-- Chart, its toolbar and the charting palette -->
+                    <Border Classes="gutter">
+                        <Grid RowDefinitions="Auto,*,Auto" Margin="0,10,0,16">
+                            <WrapPanel>
+                                <ListBox Classes="segments" SelectedIndex="{Binding ModeIndex}" Margin="0,0,12,8">
+                                    <ListBoxItem Content="Arches" ToolTip.Tip="Anatomical view of both arches" />
+                                    <ListBoxItem Content="Odontogram" ToolTip.Tip="Conventional chart" />
+                                    <ListBoxItem Content="Tooth" ToolTip.Tip="One tooth at a time" />
+                                </ListBox>
+                                <ToggleButton Classes="chip" IsChecked="{Binding ShowRecorded}" Margin="0,0,7,8"
+                                              ToolTip.Tip="Findings, restorations and historical treatment">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <c:Glyph Kind="layers" Width="16" Height="16" />
+                                        <TextBlock Text="Recorded" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" IsChecked="{Binding ShowPlanned}" Margin="0,0,7,8"
+                                              ToolTip.Tip="Proposed and scheduled treatment, in copper">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <Border Width="14" Height="14" CornerRadius="4" BorderBrush="{StaticResource CopperBrush}" BorderThickness="1.5"
+                                                Background="{StaticResource CopperPaleBrush}" />
+                                        <TextBlock Text="Planned" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" IsChecked="{Binding MultiSelect}" Margin="0,0,7,8"
+                                              ToolTip.Tip="Keep adding teeth to the selection. Shift-click does the same.">
+                                    <TextBlock Text="Select several" VerticalAlignment="Center" />
+                                </ToggleButton>
+                            </WrapPanel>
+
+                            <Panel Grid.Row="1" MinHeight="330">
+                                <c:DentalChartControl Classes="fade" Classes.hidden="{Binding IsToothMode}"
+                                                      State="{Binding State}" Mode="{Binding ChartMode}"
+                                                      ShowRecorded="{Binding ShowRecorded}" ShowPlanned="{Binding ShowPlanned}" />
+
+                                <Grid Classes="fade" Classes.hidden="{Binding !IsToothMode}" RowDefinitions="*,Auto">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Button Classes="icon" Command="{Binding StepToothCommand}" CommandParameter="previous" VerticalAlignment="Center"
+                                                ToolTip.Tip="Previous tooth">
+                                            <c:Glyph Kind="chevron-left" />
+                                        </Button>
+                                        <c:ToothDetailControl Grid.Column="1" State="{Binding State}" AsOf="{Binding AsOf}"
+                                                              ShowRecorded="{Binding ShowRecorded}" ShowPlanned="{Binding ShowPlanned}" />
+                                        <Button Grid.Column="2" Classes="icon" Command="{Binding StepToothCommand}" CommandParameter="next" VerticalAlignment="Center"
+                                                ToolTip.Tip="Next tooth">
+                                            <c:Glyph Kind="chevron-right" />
+                                        </Button>
+                                    </Grid>
+                                    <c:DentalChartControl Grid.Row="1" Height="118" Compact="True" Mode="Odontogram" State="{Binding State}"
+                                                          ShowRecorded="{Binding ShowRecorded}" ShowPlanned="{Binding ShowPlanned}" />
+                                </Grid>
+                            </Panel>
+
+                            <!-- Charting palette -->
+                            <Border Grid.Row="2" Classes="sage" Padding="16,13,16,13" Margin="0,8,0,0">
+                                <StackPanel Spacing="9">
+                                    <WrapPanel>
+                                        <TextBlock Classes="eyebrow" Text="CHART A FINDING OR A RESTORATION" Margin="0,0,14,2" VerticalAlignment="Center" />
+                                        <TextBlock Classes="small" Text="{Binding ChartingHint}" VerticalAlignment="Center" />
+                                    </WrapPanel>
+                                    <ListBox Classes="chips" ItemsSource="{Binding Conditions}" SelectedItem="{Binding SelectedCondition}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ConditionOption">
+                                                <StackPanel Orientation="Horizontal" Spacing="7" ToolTip.Tip="{Binding Hint}" Background="Transparent">
+                                                    <c:ConditionSwatch Condition="{Binding Condition}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBox Text="{Binding Note}" PlaceholderText="Observation to keep with the entry (optional)" />
+                                        <Button Grid.Column="1" Classes="primary" Content="Record" Margin="8,0,0,0" MinWidth="92"
+                                                Command="{Binding RecordCommand}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Inspection panel -->
+                    <Border x:Name="Inspector" BorderBrush="{StaticResource DividerSoftBrush}">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <Panel Margin="24,14,24,24">
+
+                                <!-- Nothing selected: the chart as a whole -->
+                                <StackPanel IsVisible="{Binding !HasSelection}" Spacing="12">
+                                    <TextBlock Classes="eyebrow" Text="CHART SUMMARY" />
+                                    <TextBlock Classes="h1 wrap" Text="{Binding SummaryTitle}" />
+                                    <TextBlock Classes="body" Text="{Binding SummaryText}" />
+                                    <TextBlock Classes="small wrap" Text="{Binding SummaryMeta}" />
+                                    <Border Classes="rule" Margin="0,4" />
+                                    <TextBlock Classes="eyebrow" Text="KEY TO THE CHART" />
+                                    <ItemsControl ItemsSource="{Binding Legend}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="2" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:LegendRow">
+                                                <Button Classes="quiet" Command="{Binding Select}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                        Padding="8,0" MinHeight="34" Margin="0,1,6,1" ToolTip.Tip="Select every tooth with this on the chart">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <c:ConditionSwatch Condition="{Binding Condition}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Label}" Margin="9,0,6,0" VerticalAlignment="Center" FontWeight="Normal" FontSize="12.5" />
+                                                        <TextBlock Grid.Column="2" Classes="copper" Text="{Binding Count}" VerticalAlignment="Center" FontSize="12" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <StackPanel Orientation="Horizontal" Spacing="9" Margin="8,2,0,0">
+                                        <Border Width="18" Height="18" CornerRadius="4" BorderBrush="{StaticResource CopperBrush}" BorderThickness="1.5"
+                                                Background="{StaticResource CopperPaleBrush}" />
+                                        <TextBlock Classes="small" Text="Copper marks: proposed or scheduled treatment" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Border Classes="rule" Margin="0,4" />
+                                    <TextBlock Classes="italic wrap"
+                                               Text="Select a tooth to inspect it. Arrow keys move between teeth; Enter selects. Hold Shift to select several." />
+                                </StackPanel>
+
+                                <!-- A tooth, or several -->
+                                <StackPanel IsVisible="{Binding HasSelection}" Spacing="12">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Classes="eyebrow copper" Text="{Binding ToothEyebrow}" />
+                                            <TextBlock Classes="h1 wrap" Text="{Binding ToothTitle}" />
+                                            <TextBlock Classes="small wrap" Text="{Binding ToothStatus}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="Clear the selection">
+                                            <c:Glyph Kind="close" Width="18" Height="18" />
+                                        </Button>
+                                    </Grid>
+
+                                    <Border Classes="sheet" IsVisible="{Binding ShowInspectorIllustration}" Height="236">
+                                        <c:ToothDetailControl State="{Binding State}" AsOf="{Binding AsOf}"
+                                                              ShowRecorded="{Binding ShowRecorded}" ShowPlanned="{Binding ShowPlanned}" />
+                                    </Border>
+
+                                    <StackPanel IsVisible="{Binding IsSingle}" Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Classes="eyebrow" Text="TIMELINE" />
+                                            <TextBlock Grid.Column="1" Classes="caption" Text="{Binding AsOfLabel}" />
+                                        </Grid>
+                                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                            <c:ToothTimeline State="{Binding State}" SelectedDate="{Binding AsOf}" />
+                                        </ScrollViewer>
+                                    </StackPanel>
+
+                                    <Border Classes="rule" />
+                                    <TextBlock Classes="eyebrow" Text="FINDINGS AND TREATMENT RECORDS" />
+                                    <TextBlock Classes="italic" Text="Nothing has been recorded here." IsVisible="{Binding !HasRecords}" />
+                                    <ItemsControl ItemsSource="{Binding Records}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:RecordRow">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,5" Opacity="{Binding Opacity}">
+                                                    <c:ConditionSwatch Condition="{Binding Condition}" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                                    <StackPanel Grid.Column="1" Spacing="1">
+                                                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Medium" />
+                                                        <TextBlock Classes="small" Text="{Binding Meta}" />
+                                                        <TextBlock Classes="body" Text="{Binding Note}" IsVisible="{Binding HasNote}" FontSize="12" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2" Classes="icon" MinHeight="30" MinWidth="30" VerticalAlignment="Top"
+                                                            Command="{Binding Remove}" ToolTip.Tip="Remove this entry">
+                                                        <c:Glyph Kind="trash" Width="16" Height="16" Foreground="{StaticResource MutedBrush}" />
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Border Classes="rule" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="eyebrow" Text="PLANNED TREATMENT" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="link small" Content="Propose treatment">
+                                            <Button.Flyout>
+                                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                    <MenuItem Header="Composite filling" Command="{Binding ProposeCommand}" CommandParameter="{x:Static m:ProcedureKind.CompositeFilling}" />
+                                                    <MenuItem Header="Crown" Command="{Binding ProposeCommand}" CommandParameter="{x:Static m:ProcedureKind.Crown}" />
+                                                    <MenuItem Header="Root canal treatment" Command="{Binding ProposeCommand}" CommandParameter="{x:Static m:ProcedureKind.RootCanalTreatment}" />
+                                                    <MenuItem Header="Fissure sealant" Command="{Binding ProposeCommand}" CommandParameter="{x:Static m:ProcedureKind.FissureSealant}" />
+                                                    <MenuItem Header="Veneer" Command="{Binding ProposeCommand}" CommandParameter="{x:Static m:ProcedureKind.Veneer}" />
+                                                    <MenuItem Header="Extraction" Command="{Binding ProposeCommand}" CommandParameter="{x:Static m:ProcedureKind.Extraction}" />
+                                                    <MenuItem Header="Implant placement" Command="{Binding ProposeCommand}" CommandParameter="{x:Static m:ProcedureKind.ImplantPlacement}" />
+                                                </MenuFlyout>
+                                            </Button.Flyout>
+                                        </Button>
+                                    </Grid>
+                                    <TextBlock Classes="italic" Text="Nothing is planned here." IsVisible="{Binding !HasPlanned}" />
+                                    <ItemsControl ItemsSource="{Binding Planned}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PlanRow">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,5">
+                                                    <Border Width="18" Height="18" CornerRadius="4" BorderBrush="{StaticResource CopperBrush}" BorderThickness="1.5"
+                                                            Background="{StaticResource CopperPaleBrush}" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                                    <StackPanel Grid.Column="1" Spacing="1">
+                                                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Medium" />
+                                                        <TextBlock Classes="small" Text="{Binding Meta}" />
+                                                    </StackPanel>
+                                                    <Border Grid.Column="2" Classes="tag copper" VerticalAlignment="Top">
+                                                        <TextBlock Text="{Binding Status}" />
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Classes="link small" Content="Open the treatment plan" HorizontalAlignment="Left" Padding="0"
+                                            Command="{Binding OpenPlanCommand}" IsVisible="{Binding HasPlanned}" />
+
+                                    <Border Classes="rule" />
+                                    <TextBlock Classes="eyebrow" Text="ASSOCIATED IMAGERY" />
+                                    <TextBlock Classes="italic" Text="No image shows this tooth." IsVisible="{Binding !HasImages}" />
+                                    <ItemsControl ItemsSource="{Binding Images}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ImageRow">
+                                                <Button Classes="quiet" Padding="4" Margin="0,0,6,6" Command="{Binding Open}" ToolTip.Tip="Open in the imaging workspace">
+                                                    <StackPanel Spacing="4" Width="104">
+                                                        <Border CornerRadius="6" ClipToBounds="True" Height="62" Background="{StaticResource PaperDeepBrush}">
+                                                            <Image Source="{Binding Thumb}" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="Normal" />
+                                                        <TextBlock Classes="caption" Text="{Binding Date}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Panel>
+                        </ScrollViewer>
+                    </Border>
+                </c:SplitPanel>
+            </ScrollViewer>
+
+            <!-- ───────── Periodontal chart ───────── -->
+            <v:PerioView DataContext="{Binding Perio}" IsVisible="{Binding $parent[UserControl].((vm:ExaminationViewModel)DataContext).IsPerioTab}" />
+        </Panel>
+    </Grid>
+</UserControl>
