@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Kōrin Optical Lab](samples/korin-optical-lab/)
+
+A synthetic optometry workstation for 16 fictional patients, with linked retinal viewers, visual-field simulation, OCT scans, a rotary phoropter, slit-lamp imaging and illustrated examination reports.
+
+[![Kōrin Optical Lab](samples/korin-optical-lab/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/korin-optical-lab/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/korin-optical-lab/)** · [Prompt and source](samples/korin-optical-lab/)
+
 ### [Linden Hill Theatre Operations](samples/surgical-theatre-ops/)
 
 A surgical theatre operations dashboard set like a Swiss transport timetable in chalk white, cobalt, cornflower and apricot: a 12-theatre scheduling board with speciality colours, phase blocks, a live now-line, drag-to-move, resize and reassignment, theatre, equipment and team clash highlighting and animated undo and redo, an occupancy floor plan with a cutaway of the selected theatre, an equipment availability matrix with device illustrations, staff timelines synced with the board, a procedure drawer with a preparation progression, turnaround analysis with period and speciality comparison, a live feed that jumps to what it reports, an auto-cycling wallboard, five scenarios and historical playback. All patients are fictional.
