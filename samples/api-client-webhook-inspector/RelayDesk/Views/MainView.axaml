@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:RelayDesk.ViewModels" x:Class="RelayDesk.Views.MainView" x:DataType="vm:MainViewModel" FontFamily="fonts:Inter#Inter" Background="#12151A">
+  <UserControl.Styles>
+    <ContainerQuery Name="workspace" Query="max-width:819">
+      <Style Selector="TextBlock#Session"><Setter Property="IsVisible" Value="False"/></Style>
+      <Style Selector="Border#Side"><Setter Property="IsVisible" Value="False"/></Style>
+      <Style Selector="Button.mobileNav"><Setter Property="IsVisible" Value="True"/></Style>
+    </ContainerQuery>
+    <ContainerQuery Name="workspace" Query="min-width:820">
+      <Style Selector="Button.mobileNav"><Setter Property="IsVisible" Value="False"/></Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Panel Container.Name="workspace" Container.Sizing="Width">
+    <Grid RowDefinitions="58,*,27">
+      <Border Name="TopBar" Background="#191D24" BorderBrush="#30353F" BorderThickness="0,0,0,1"/>
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+        <Border Name="Side" Width="234" Background="#171A20" BorderBrush="#30353F" BorderThickness="0,0,1,0"/>
+        <Grid Name="Center" Grid.Column="1"/>
+      </Grid>
+      <Border Name="BottomBar" Grid.Row="2" Background="#191D24" BorderBrush="#30353F" BorderThickness="0,1,0,0" Padding="12,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <Border Width="5" Height="5" CornerRadius="3" Background="#6ED8B0" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" FontFamily="avares://RelayDesk/Assets/Fonts#IBM Plex Mono" FontSize="10" Foreground="#A2AAB7" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Name="Session" Grid.Column="2" Text="Platform sandbox   ·   Local session" FontFamily="avares://RelayDesk/Assets/Fonts#IBM Plex Mono" FontSize="10" Foreground="#7F8998" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+    </Grid>
+    <Panel Name="Overlay" IsVisible="False" Background="#A5000000"/>
+  </Panel>
+</UserControl>

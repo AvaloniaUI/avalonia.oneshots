@@ -1,0 +1,16 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="RelayDesk.App" RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <Fluent2Theme/>
+    <StyleInclude Source="avares://Avalonia.Controls.Charts/Themes/Default.axaml"/>
+    <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml"/>
+    <Style Selector="Button.flat">
+      <Setter Property="Template"><ControlTemplate><Border x:Name="surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="{TemplateBinding CornerRadius}"><ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="Center"/></Border></ControlTemplate></Setter>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="8,4"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="28"/>
+    </Style>
+    <Style Selector="Button.flat:pointerover /template/ Border#surface"><Setter Property="Background" Value="#293345"/></Style>
+    <Style Selector="Button.flat:pressed /template/ Border#surface"><Setter Property="Background" Value="#344763"/></Style>
+    <Style Selector="Button.flat:focus-visible /template/ Border#surface"><Setter Property="BorderBrush" Value="#84A8FF"/><Setter Property="BorderThickness" Value="1"/></Style>
+    <Style Selector="TextBox"><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="#11151C"/><Setter Property="BorderBrush" Value="#343B47"/><Setter Property="Foreground" Value="#D7DCE6"/><Setter Property="FontSize" Value="12"/><Setter Property="MinHeight" Value="30"/><Setter Property="Padding" Value="8,4"/></Style>
+    <Style Selector="ComboBox"><Setter Property="CornerRadius" Value="4"/><Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="8,3"/><Setter Property="MinHeight" Value="30"/><Setter Property="Background" Value="#1B2029"/><Setter Property="BorderBrush" Value="#343B47"/></Style>
+  </Application.Styles>
+</Application>

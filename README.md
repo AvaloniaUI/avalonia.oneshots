@@ -32,6 +32,15 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [RelayDesk](samples/api-client-webhook-inspector/)
+
+An API client and webhook inspector with editable requests, side-by-side response comparisons, a five-stage latency waterfall and replayable local deliveries.
+
+[![RelayDesk API workspace](samples/api-client-webhook-inspector/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/api-client-webhook-inspector/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/api-client-webhook-inspector/)** · [Prompt and source](samples/api-client-webhook-inspector/)
+
+
 ### [Cor Vellum](samples/cardiology-analysis-studio/)
 
 An electrophysiology studio with twelve synthetic ECG leads, electronic calipers, an animated cardiac atlas, twenty-four-hour Holter monitoring and an illustrated examination report.
