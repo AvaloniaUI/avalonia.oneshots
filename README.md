@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Aubera S9 Ultrasound Workstation](samples/ultrasound-workstation/)
+
+A portable ultrasound simulator in aubergine, lavender-grey and coral: procedurally synthesised B-mode, colour Doppler, M-mode and spectral Doppler imagery that follows a draggable probe over five anatomical presets and three transducers, with rotary controls, a TGC bank, calipers and annotations, a cine filmstrip and a lightbox review workspace. Illustrative and non-clinical.
+
+[![Aubera S9 Ultrasound Workstation](samples/ultrasound-workstation/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/ultrasound-workstation/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/ultrasound-workstation/)** · [Prompt and source](samples/ultrasound-workstation/)
+
 ### [Volthavn · EV Charging Kiosk](samples/ev-charging-kiosk/)
 
 A public charging kiosk in ultramarine, cream and acid green: an animated welcome with an illustrated two-connector station, a guided journey from connector to simulated payment, a live charging screen with a battery ring around a top-down vehicle, energy particles and a tappable charging curve, plus tariff, station and session-history screens and a demo panel with four vehicles and fault injection.

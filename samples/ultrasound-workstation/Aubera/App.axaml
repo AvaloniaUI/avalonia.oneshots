@@ -1,0 +1,40 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Aubera.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <FontFamily x:Key="SansFont">avares://Aubera/Assets/Fonts#Lato</FontFamily>
+        <FontFamily x:Key="MonoFont">avares://Aubera/Assets/Fonts#IBM Plex Mono</FontFamily>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="#FF6F61" />
+            <Setter Property="Foreground" Value="#2A1731" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FF8A7E" />
+            <Setter Property="Foreground" Value="#2A1731" />
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#D9544A" />
+            <Setter Property="Foreground" Value="#2A1731" />
+        </Style>
+        <Style Selector="Button.quiet">
+            <Setter Property="Background" Value="#41395A" />
+            <Setter Property="Foreground" Value="#F6EFE5" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
+        <Style Selector="Button.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#5A5270" />
+            <Setter Property="Foreground" Value="#F6EFE5" />
+        </Style>
+    </Application.Styles>
+</Application>

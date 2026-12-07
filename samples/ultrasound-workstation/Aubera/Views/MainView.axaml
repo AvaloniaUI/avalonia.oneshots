@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Aubera.ViewModels"
+             xmlns:c="using:Aubera.Controls"
+             x:Class="Aubera.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="#1D1023"
+             FontFamily="{StaticResource SansFont}">
+
+    <Grid x:Name="Root" Container.Name="root" Container.Sizing="Width">
+        <Grid.Styles>
+            <!-- Compact, tablet-style console first; the full workstation takes over when there is room. -->
+            <Style Selector="c|ConsolePanel">
+                <Setter Property="Mode" Value="Compact" />
+            </Style>
+            <ContainerQuery Name="root" Query="min-width:1080">
+                <Style Selector="c|ConsolePanel">
+                    <Setter Property="Mode" Value="Wide" />
+                </Style>
+            </ContainerQuery>
+        </Grid.Styles>
+
+        <c:ConsolePanel x:Name="Deck" Background="#2A1731" ClipToBounds="True">
+            <c:StatusStrip c:ConsolePanel.Role="Status" />
+            <c:UltrasoundViewport x:Name="Viewport" c:ConsolePanel.Role="Screen" />
+            <c:ExamPanel c:ConsolePanel.Role="Exam" />
+            <c:TgcBank c:ConsolePanel.Role="Tgc" />
+            <c:ModeBar c:ConsolePanel.Role="Modes" />
+            <c:ToolBar c:ConsolePanel.Role="Tools" />
+            <c:KnobBank c:ConsolePanel.Role="Knobs" />
+            <c:FreezePanel c:ConsolePanel.Role="Freeze" />
+            <c:MiniBar c:ConsolePanel.Role="Mini" />
+        </c:ConsolePanel>
+
+        <c:LightboxView x:Name="Lightbox" IsVisible="{Binding ReviewOpen}" />
+
+        <!-- Annotation text entry: an in-view overlay, kept near the top so an on-screen keyboard does not cover it. -->
+        <Panel IsVisible="{Binding TextEditing}" Background="#99080410">
+            <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,64,12,0" MaxWidth="420"
+                    Background="#2A1731" BorderBrush="#5A5270" BorderThickness="1" CornerRadius="10" Padding="16"
+                    BoxShadow="0 10 30 0 #AA000000">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="ANNOTATION" FontWeight="Bold" FontSize="10" Foreground="#C2B8B4" />
+                    <TextBox x:Name="NoteBox" Text="{Binding TextDraft}" MaxLength="48" PlaceholderText="Type a short note"
+                             MinWidth="240" FontSize="14">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding CommitTextCommand}" />
+                            <KeyBinding Gesture="Escape" Command="{Binding CancelTextCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button Classes="quiet" Content="Cancel" Command="{Binding CancelTextCommand}" />
+                        <Button Classes="accent" Content="Place note" Command="{Binding CommitTextCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Grid>
+</UserControl>
