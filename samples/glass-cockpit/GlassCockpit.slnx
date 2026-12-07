@@ -1,0 +1,5 @@
+﻿<Solution>
+  <Project Path="GlassCockpit.Browser/GlassCockpit.Browser.csproj" />
+  <Project Path="GlassCockpit.Desktop/GlassCockpit.Desktop.csproj" />
+  <Project Path="GlassCockpit/GlassCockpit.csproj" />
+</Solution>
