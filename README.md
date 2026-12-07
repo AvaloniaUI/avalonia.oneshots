@@ -32,6 +32,15 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Cor Vellum](samples/cardiology-analysis-studio/)
+
+An electrophysiology studio with twelve synthetic ECG leads, electronic calipers, an animated cardiac atlas, twenty-four-hour Holter monitoring and an illustrated examination report.
+
+[![Cor Vellum electrophysiology studio](samples/cardiology-analysis-studio/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/cardiology-analysis-studio/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/cardiology-analysis-studio/)** · [Prompt and source](samples/cardiology-analysis-studio/)
+
+
 ### [Sõnarada](samples/sonarada/)
 
 An Estonian study journal with spaced-repetition flashcards, draggable sentence exercises, fourteen grammatical cases and locally bundled pronunciation audio.

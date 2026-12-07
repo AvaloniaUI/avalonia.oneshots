@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CorVellum.Browser/CorVellum.Browser.csproj" />
+  <Project Path="CorVellum.Desktop/CorVellum.Desktop.csproj" />
+  <Project Path="CorVellum/CorVellum.csproj" />
+</Solution>

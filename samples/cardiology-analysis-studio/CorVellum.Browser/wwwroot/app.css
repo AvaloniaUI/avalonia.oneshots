@@ -1,0 +1,11 @@
+.avalonia-splash {
+    position: absolute;
+    inset: 0;
+    background: #faf7ef;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+.avalonia-splash.splash-close {
+    display: none;
+}
