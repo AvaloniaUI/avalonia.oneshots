@@ -1,0 +1,273 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FauveBank.ViewModels"
+             xmlns:ctl="using:FauveBank.Controls"
+             xmlns:charts="using:Avalonia.Controls.Charts"
+             x:Class="FauveBank.Views.RecurringView"
+             x:DataType="vm:RecurringViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.day">
+            <Setter Property="Width" Value="88" />
+            <Setter Property="Height" Value="312" />
+            <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+        </Style>
+        <Style Selector="Button.day.weekend">
+            <Setter Property="Background" Value="{StaticResource Wash}" />
+        </Style>
+        <Style Selector="Button.day:pointerover">
+            <Setter Property="Background" Value="{StaticResource Paper}" />
+        </Style>
+        <Style Selector="Button.day.sel">
+            <Setter Property="Background" Value="{StaticResource Ink}" />
+            <Setter Property="Foreground" Value="{StaticResource Paper}" />
+        </Style>
+        <Style Selector="Button.day Rectangle.bal">
+            <Setter Property="Fill" Value="{StaticResource Lilac}" />
+        </Style>
+        <Style Selector="Button.day.low Rectangle.bal">
+            <Setter Property="Fill" Value="{StaticResource Coral}" />
+        </Style>
+        <Style Selector="Button.day.sel Rectangle.bal">
+            <Setter Property="Fill" Value="{StaticResource Chartreuse}" />
+        </Style>
+        <Style Selector="Button.day Border.today">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Button.day.today Border.today">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="StackPanel.kpi">
+            <Setter Property="Width" Value="190" />
+            <Setter Property="Margin" Value="0,0,22,22" />
+        </Style>
+        <ContainerQuery Name="page" Query="max-width:720">
+            <Style Selector="StackPanel.kpi">
+                <Setter Property="Width" Value="150" />
+                <Setter Property="Margin" Value="0,0,12,18" />
+            </Style>
+            <Style Selector="Button.day">
+                <Setter Property="Width" Value="76" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Classes="pad">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="label crumb" Text="07 · RECURRING" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="label num" Text="{Binding RangeStart}" />
+                    <TextBlock Classes="label" Text="TO" />
+                    <TextBlock Classes="label num" Text="{Binding RangeEnd}" />
+                </StackPanel>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+
+            <TextBlock Classes="h1 r0" Text="The next 45 days, already written." TextWrapping="Wrap" Margin="0,26,0,0" MaxWidth="820" HorizontalAlignment="Left" />
+
+            <WrapPanel Classes="r1" Margin="0,30,0,0">
+                <StackPanel Classes="kpi">
+                    <TextBlock Classes="label" Text="CURRENT ACCOUNTS TODAY" TextWrapping="Wrap" />
+                    <ctl:MoneyText Classes="stat" Amount="{Binding NowBalance}" ShowCents="False" Roll="True" />
+                </StackPanel>
+                <StackPanel Classes="kpi">
+                    <TextBlock Classes="label" Text="COMING IN" />
+                    <ctl:MoneyText Classes="stat" Amount="{Binding Incoming}" ShowCents="False" Roll="True" />
+                </StackPanel>
+                <StackPanel Classes="kpi">
+                    <TextBlock Classes="label" Text="GOING OUT" />
+                    <ctl:MoneyText Classes="stat" Amount="{Binding Outgoing}" ShowCents="False" Roll="True" />
+                </StackPanel>
+                <StackPanel Classes="kpi">
+                    <TextBlock Classes="label" Text="LOWEST POINT" />
+                    <ctl:MoneyText Classes="stat" Amount="{Binding Lowest}" ShowCents="False" Roll="True" />
+                    <TextBlock Classes="label" Text="{Binding LowestNote}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Classes="kpi">
+                    <TextBlock Classes="label" Text="AT THE END" />
+                    <Border Classes="in" HorizontalAlignment="Left" Padding="6,0">
+                        <ctl:MoneyText Classes="stat" Amount="{Binding EndBalance}" ShowCents="False" Roll="True" />
+                    </Border>
+                    <TextBlock Classes="label" Text="{Binding EndNote}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </WrapPanel>
+
+            <!-- Projected balance -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,18,0,0">
+                <TextBlock Classes="label" Text="PROJECTED BALANCE · DRAG TO MOVE THROUGH THE CALENDAR" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Options}" Margin="12,0,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChipVm">
+                            <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Content="{Binding Label}" Margin="0" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+            <charts:CartesianChart Height="210" Margin="0,10,0,0" ShowLegend="False" IsAnimationEnabled="False" IsTooltipEnabled="False">
+                <charts:CartesianChart.HorizontalAxis>
+                    <charts:CategoryAxis PlotMode="OnTicks" ShowLabels="False" ShowGridLines="False" ShowTickLines="False" ShowAxisLine="False" />
+                </charts:CartesianChart.HorizontalAxis>
+                <charts:CartesianChart.VerticalAxis>
+                    <charts:NumericalAxis x:Name="FlowAxis" ShowLabels="False" ShowAxisLine="False" ShowTickLines="False"
+                                          ShowGridLines="True" GridLineBrush="{StaticResource Rule}" />
+                </charts:CartesianChart.VerticalAxis>
+                <charts:CartesianChart.Series>
+                    <charts:AreaSeries ItemsSource="{Binding Projection}" CategoryPath="Label" ValuePath="Value"
+                                       Fill="{StaticResource Lilac}" FillOpacity="1" Stroke="{StaticResource Ink}" StrokeThickness="2"
+                                       IsTooltipEnabled="False" IsHighlightEnabled="False" ShowMarkers="False" />
+                </charts:CartesianChart.Series>
+                <charts:CartesianChart.PlotAreaContent>
+                    <ctl:ChartCursor Fraction="{Binding CursorFraction}" Level="{Binding CursorLevel}" Markers="{Binding Markers}" />
+                </charts:CartesianChart.PlotAreaContent>
+            </charts:CartesianChart>
+            <Rectangle Classes="rule" />
+            <TextBlock Classes="small soft" Text="{Binding DailyNote}" TextWrapping="Wrap" Margin="0,10,0,0" />
+
+            <!-- Horizontal calendar -->
+            <TextBlock Classes="label" Text="FINANCIAL CALENDAR · BILLS, RENEWALS AND PAY DAYS" Margin="0,36,0,0" TextWrapping="Wrap" />
+            <Rectangle Classes="heavy" Margin="0,10,0,0" />
+            <ScrollViewer x:Name="CalScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Days}" Margin="0,0,0,14">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CalDayVm">
+                            <Button Classes="f day" Classes.sel="{Binding IsSelected}" Classes.today="{Binding IsToday}"
+                                    Classes.weekend="{Binding IsWeekend}" Classes.low="{Binding IsLowest}"
+                                    Command="{Binding $parent[ItemsControl].((vm:RecurringViewModel)DataContext).PickDayCommand}"
+                                    CommandParameter="{Binding}">
+                                <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="8,10,6,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="label" Text="{Binding Weekday}" />
+                                        <TextBlock Grid.Column="1" Classes="tag" Text="{Binding MonthTag}" FontSize="10" />
+                                    </Grid>
+                                    <TextBlock Grid.Row="1" Text="{Binding DayNum}" FontSize="34" FontWeight="Bold" LetterSpacing="-1.6" FontFeatures="+tnum" />
+                                    <StackPanel Grid.Row="2" ClipToBounds="True" Margin="0,6,0,0">
+                                    <Border Classes="today" Background="{StaticResource Chartreuse}" HorizontalAlignment="Left" Padding="5,3" Margin="0,0,0,3">
+                                        <TextBlock Text="TODAY" FontSize="9" FontWeight="Bold" LetterSpacing="0.8" Foreground="{StaticResource Ink}" />
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding Events}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:CalEventVm">
+                                                <Border Background="{Binding Tint}" Padding="5,4" Margin="0,0,0,3">
+                                                    <TextBlock Text="{Binding Short}" Foreground="{Binding Fore}" FontSize="10" FontWeight="SemiBold"
+                                                               LetterSpacing="0.3" TextTrimming="CharacterEllipsis" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    </StackPanel>
+                                    <ctl:MoneyText Grid.Row="3" Classes="num" Amount="{Binding Projected}" ShowCents="False" FontSize="11"
+                                                   FontWeight="SemiBold" Opacity="0.8" Margin="0,4,0,4" />
+                                    <Rectangle Grid.Row="4" Classes="bal" Height="{Binding Bar}" Margin="-8,0,-6,0" VerticalAlignment="Bottom" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,4,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Rectangle Width="12" Height="12" Fill="{StaticResource Lilac}" VerticalAlignment="Center" />
+                    <TextBlock Classes="label" Text="PROJECTED BALANCE" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Rectangle Width="12" Height="12" Fill="{StaticResource Coral}" VerticalAlignment="Center" />
+                    <TextBlock Classes="label" Text="LOWEST DAY" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+
+            <ctl:SplitPanel Classes="split r2" Weights="5,7" Gap="56" StackGap="36" Margin="0,36,0,0">
+                <!-- Selected day -->
+                <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="0,4,0,0" Padding="20,16,20,14" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="{Binding SelectedTitle}" />
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                            <ctl:MoneyText Classes="stat" Amount="{Binding SelectedProjected}" Roll="True" />
+                            <TextBlock Grid.Column="1" Classes="label" Text="PROJECTED" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                        </Grid>
+                        <Rectangle Classes="rule" Margin="0,6,0,0" />
+                        <ItemsControl ItemsSource="{Binding SelectedEvents}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CalEventVm">
+                                    <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1" Padding="0,11">
+                                        <StackPanel>
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <ctl:MerchantLogo Key="{Binding LogoKey}" Width="38" Height="38" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Classes="label" Text="{Binding Kind}" />
+                                                        <TextBlock Classes="label" Text="·" />
+                                                        <TextBlock Classes="label" Text="{Binding Account}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <ctl:MoneyText Grid.Column="2" Classes="amount" Amount="{Binding CashEffect}" ShowSign="True" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <Button Classes="f ghost" Padding="10,7" Margin="50,8,0,0" HorizontalAlignment="Left" IsVisible="{Binding CanCancel}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:RecurringViewModel)DataContext).CancelScheduledCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <TextBlock Classes="btn" Text="CANCEL THIS PAYMENT" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="body soft" Text="Nothing scheduled. A quiet day." IsVisible="{Binding SelectedEmpty}" Margin="0,14,0,6" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Commitments -->
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="label" Text="EVERYTHING THAT REPEATS · SWITCH ONE OFF TO SEE LIFE WITHOUT IT" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                            <TextBlock Classes="label" Text="COMMITTED A MONTH" HorizontalAlignment="Right" />
+                            <ctl:MoneyText Classes="h3 num" Amount="{Binding MonthlyCommitted}" ShowCents="False" HorizontalAlignment="Right" Roll="True" />
+                        </StackPanel>
+                    </Grid>
+                    <Rectangle Classes="rule" Margin="0,10,0,0" />
+                    <Border Background="{StaticResource Violet}" Padding="16,12" IsVisible="{Binding HasWhatIf}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="small" Text="{Binding WhatIf}" Foreground="{StaticResource Paper}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="f ghost onDark" Command="{Binding RestoreCommand}" Padding="12,8" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Classes="btn" Text="RESTORE ALL" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Commitments}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CommitVm">
+                                <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1" Padding="0,11">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                        <ctl:MerchantLogo Key="{Binding LogoKey}" Width="38" Height="38" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Classes="label" Text="{Binding Sub}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
+                                            <ctl:MoneyText Classes="amount" Amount="{Binding Amount}" HorizontalAlignment="Right" />
+                                            <TextBlock Classes="label" Text="{Binding Kind}" HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                        <ToggleButton Grid.Column="3" Classes="switch" IsChecked="{Binding IsOn}" IsEnabled="{Binding CanToggle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,16,0,0">
+                        <TextBlock Classes="label" Text="SUBSCRIPTIONS COST YOU, A YEAR" VerticalAlignment="Center" />
+                        <Border Classes="in" Padding="7,3">
+                            <ctl:MoneyText Classes="amount" Amount="{Binding YearlySubscriptions}" ShowCents="False" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ctl:SplitPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

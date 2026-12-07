@@ -1,0 +1,428 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FauveBank.ViewModels"
+             xmlns:ctl="using:FauveBank.Controls"
+             xmlns:sys="using:System"
+             x:Class="FauveBank.Views.TransferView"
+             x:DataType="vm:TransferViewModel"
+             Focusable="True">
+
+    <UserControl.Styles>
+        <Style Selector="Button.opt">
+            <Setter Property="Padding" Value="12,11" />
+            <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.opt:pointerover">
+            <Setter Property="Background" Value="{StaticResource Wash}" />
+        </Style>
+        <Style Selector="Button.opt.sel">
+            <Setter Property="Background" Value="{StaticResource Ink}" />
+            <Setter Property="Foreground" Value="{StaticResource Paper}" />
+        </Style>
+        <Style Selector="Rectangle.step">
+            <Setter Property="Height" Value="6" />
+            <Setter Property="Fill" Value="{StaticResource Wash}" />
+        </Style>
+        <Style Selector="Rectangle.step.on">
+            <Setter Property="Fill" Value="{StaticResource Ink}" />
+        </Style>
+        <Style Selector="TextBlock.entry">
+            <Setter Property="FontSize" Value="120" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="-6" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="LineHeight" Value="124" />
+        </Style>
+        <Style Selector="TextBlock.doneTitle">
+            <Setter Property="FontSize" Value="150" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="-8" />
+            <Setter Property="LineHeight" Value="174" />
+        </Style>
+        <Style Selector="Panel.stage">
+            <Setter Property="MinHeight" Value="520" />
+        </Style>
+        <Style Selector="StackPanel.doneText">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <ContainerQuery Name="page" Query="max-width:720">
+            <Style Selector="TextBlock.entry">
+                <Setter Property="FontSize" Value="68" />
+                <Setter Property="LetterSpacing" Value="-3.5" />
+                <Setter Property="LineHeight" Value="74" />
+            </Style>
+            <Style Selector="TextBlock.doneTitle">
+                <Setter Property="FontSize" Value="72" />
+                <Setter Property="LetterSpacing" Value="-4" />
+                <Setter Property="LineHeight" Value="86" />
+            </Style>
+            <Style Selector="Panel.stage">
+                <Setter Property="MinHeight" Value="680" />
+            </Style>
+            <Style Selector="ctl|BurstView">
+                <Setter Property="IsStacked" Value="True" />
+            </Style>
+            <Style Selector="StackPanel.doneText">
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Margin" Value="20,24" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Completion typography: each line rises in after the shapes start to expand -->
+        <Style Selector="StackPanel.play > :is(Control).t0">
+            <Style.Animations>
+                <Animation Duration="0:0:0.75" Delay="0:0:0.25" Easing="CubicEaseOut" FillMode="Both">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.Y" Value="70" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.Y" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="StackPanel.play > :is(Control).t1">
+            <Style.Animations>
+                <Animation Duration="0:0:0.6" Delay="0:0:0.55" Easing="CubicEaseOut" FillMode="Both">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.Y" Value="36" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.Y" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="StackPanel.play > :is(Control).t2">
+            <Style.Animations>
+                <Animation Duration="0:0:0.5" Delay="0:0:0.85" Easing="CubicEaseOut" FillMode="Both">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.Y" Value="24" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.Y" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Classes="pad">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="label crumb" Text="05 · TRANSFER" />
+                <TextBlock Grid.Column="1" Classes="label" Text="{Binding StepLabel}"  TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" Margin="16,0,0,0"/>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+
+            <!-- Steps one to three -->
+            <StackPanel IsVisible="{Binding IsEditing}">
+                <Grid ColumnDefinitions="*,6,*,6,*" Margin="0,14,0,0">
+                    <Rectangle Classes="step on" />
+                    <Rectangle Grid.Column="2" Classes="step" Classes.on="{Binding !IsWho}" />
+                    <Rectangle Grid.Column="4" Classes="step" Classes.on="{Binding IsConfirm}" />
+                </Grid>
+
+                <!-- 1 · Who -->
+                <StackPanel IsVisible="{Binding IsWho}" Margin="0,26,0,0">
+                    <TextBlock Classes="h1" Text="Where is it going?" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding ModeChips}" Margin="0,20,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChipVm">
+                                <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Content="{Binding Label}" Padding="16,11" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ctl:SplitPanel Classes="split" Weights="7,5" Gap="56" StackGap="30" Margin="0,26,0,0">
+                        <StackPanel>
+                            <StackPanel IsVisible="{Binding IsPay}">
+                                <TextBlock Classes="label" Text="TO · SEARCH BY NAME, BANK OR IBAN" TextWrapping="Wrap" />
+                                <TextBox Classes="field big" Text="{Binding Search}" PlaceholderText="Find a recipient" Margin="0,2,0,0" />
+                                <ItemsControl ItemsSource="{Binding Recipients}" Margin="0,6,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:RecipientVm">
+                                            <Button Classes="f opt" Classes.sel="{Binding IsSelected}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:TransferViewModel)DataContext).PickRecipientCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <ctl:MerchantLogo Key="{Binding LogoKey}" Width="40" Height="40" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontSize="16.5" FontWeight="SemiBold" LetterSpacing="-0.3" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="label num" Text="{Binding Iban}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Classes="wide">
+                                                        <TextBlock Classes="label" Text="{Binding Kind}" HorizontalAlignment="Right" />
+                                                        <TextBlock Classes="label" Text="{Binding Bank}" HorizontalAlignment="Right" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="body soft" Text="Nobody by that name. Try part of an IBAN or a bank."
+                                           IsVisible="{Binding NoRecipients}" Margin="0,16,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding IsOwn}">
+                                <TextBlock Classes="label" Text="INTO" />
+                                <Rectangle Classes="rule" Margin="0,10,0,0" />
+                                <ItemsControl ItemsSource="{Binding ToOptions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:AccountOptionVm">
+                                            <Button Classes="f opt" Classes.sel="{Binding IsSelected}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:TransferViewModel)DataContext).PickToCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <ctl:MerchantLogo Key="{Binding LogoKey}" Width="40" Height="40" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="16.5" FontWeight="SemiBold" Margin="12,0" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                        <TextBlock Classes="label" Text="{Binding Caption}" HorizontalAlignment="Right" />
+                                                        <ctl:MoneyText Classes="amount" Amount="{Binding Available}" HorizontalAlignment="Right" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="FROM" />
+                            <Rectangle Classes="rule" Margin="0,10,0,0" />
+                            <ItemsControl ItemsSource="{Binding FromOptions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AccountOptionVm">
+                                        <Button Classes="f opt" Classes.sel="{Binding IsSelected}"
+                                                Command="{Binding $parent[ItemsControl].((vm:TransferViewModel)DataContext).PickFromCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <ctl:MerchantLogo Key="{Binding LogoKey}" Width="40" Height="40" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="16.5" FontWeight="SemiBold" Margin="12,0" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                    <TextBlock Classes="label" Text="{Binding Caption}" HorizontalAlignment="Right" />
+                                                    <ctl:MoneyText Classes="amount" Amount="{Binding Available}" HorizontalAlignment="Right" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ctl:SplitPanel>
+                </StackPanel>
+
+                <!-- 2 · How much -->
+                <StackPanel IsVisible="{Binding IsAmount}" Margin="0,26,0,0">
+                    <ctl:SplitPanel Classes="split" Weights="7,5" Gap="56" StackGap="26">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <ctl:MerchantLogo Key="{Binding TargetLogo}" Width="44" Height="44" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Classes="h3" Text="{Binding TargetName}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="label num" Text="{Binding TargetSub}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="-4,16,0,0">
+                                <TextBlock Classes="entry" Text="€" Opacity="0.28" />
+                                <TextBlock Classes="entry" Text="{Binding AmountText}" />
+                                <Rectangle Width="5" Fill="{StaticResource Violet}" Margin="6,14,0,14" />
+                            </StackPanel>
+                            <TextBlock Classes="label" Text="{Binding AvailableNote}" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding Quick}" Margin="0,16,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="sys:String">
+                                        <Button Classes="f ghost" Margin="0,0,-1,-1" Padding="13,9"
+                                                Command="{Binding $parent[ItemsControl].((vm:TransferViewModel)DataContext).AddQuickCommand}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Classes="btn" Text="+ €" />
+                                                <TextBlock Classes="btn" Text="{Binding}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Classes="label" Text="REFERENCE" Margin="0,24,0,0" />
+                            <TextBox Classes="field" Text="{Binding Reference}" PlaceholderText="What is it for?" MaxLength="40" />
+
+                            <TextBlock Classes="label" Text="WHEN" Margin="0,22,0,8" />
+                            <ItemsControl ItemsSource="{Binding WhenChips}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ChipVm">
+                                        <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Content="{Binding Label}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0" MaxWidth="340" HorizontalAlignment="Left">
+                                <Button Classes="f ghost" Command="{Binding SoonerCommand}" Padding="14,10">
+                                    <Path Data="M7,1 L1,7 L7,13" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" />
+                                </Button>
+                                <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" MinWidth="150">
+                                    <TextBlock Classes="tag num" Text="{Binding WhenLabel}" HorizontalAlignment="Center" />
+                                    <TextBlock Classes="small soft" Text="{Binding WhenNote}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Classes="f ghost" Command="{Binding LaterCommand}" Padding="14,10">
+                                    <Path Data="M1,1 L7,7 L1,13" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" />
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <Border BorderBrush="{StaticResource Ink}" BorderThickness="0,2,0,2" VerticalAlignment="Top">
+                            <ItemsControl ItemsSource="{Binding Keys}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="sys:String">
+                                        <Button Classes="f key" Focusable="False"
+                                                Command="{Binding $parent[ItemsControl].((vm:TransferViewModel)DataContext).KeyCommand}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="{Binding}" FontSize="26" FontWeight="SemiBold" FontFeatures="+tnum"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </ctl:SplitPanel>
+                </StackPanel>
+
+                <!-- 3 · Confirm -->
+                <StackPanel IsVisible="{Binding IsConfirm}" Margin="0,26,0,0">
+                    <TextBlock Classes="label" Text="YOU ARE SENDING" />
+                    <StackPanel Orientation="Horizontal" Margin="-4,4,0,0">
+                        <TextBlock Classes="entry" Text="€" Opacity="0.28" />
+                        <ctl:MoneyText Classes="entry" Amount="{Binding Amount}" Part="Whole" />
+                        <ctl:MoneyText Classes="displayCents" Amount="{Binding Amount}" Part="Cents" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                    <Rectangle Classes="heavy" Margin="0,18,0,0" />
+                    <ctl:SplitPanel Classes="split2" Weights="1,1" Gap="56" StackGap="0">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="110,*" MinHeight="64">
+                                <TextBlock Classes="label" Text="TO" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="h3" Text="{Binding TargetName}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="label num" Text="{Binding TargetSub}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                            <Rectangle Classes="hair" />
+                            <Grid ColumnDefinitions="110,*" MinHeight="64">
+                                <TextBlock Classes="label" Text="FROM" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="h3" Text="{Binding FromName}" VerticalAlignment="Center" />
+                            </Grid>
+                            <Rectangle Classes="hair" />
+                        </StackPanel>
+                        <StackPanel>
+                            <Grid ColumnDefinitions="110,*" MinHeight="64">
+                                <TextBlock Classes="label" Text="WHEN" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="h3 num" Text="{Binding SummaryWhen}" VerticalAlignment="Center" />
+                            </Grid>
+                            <Rectangle Classes="hair" />
+                            <Grid ColumnDefinitions="110,*" MinHeight="64">
+                                <TextBlock Classes="label" Text="REFERENCE" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="h3" Text="{Binding SummaryReference}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                            <Rectangle Classes="hair" />
+                        </StackPanel>
+                    </ctl:SplitPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,18,0,0">
+                        <TextBlock Classes="label" Text="LEFT IN THE ACCOUNT AFTERWARDS" VerticalAlignment="Center" />
+                        <ctl:MoneyText Classes="amount" Amount="{Binding FromAfter}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Border Background="{StaticResource Coral}" Padding="12,9" Margin="0,22,0,0" IsVisible="{Binding HasError}" HorizontalAlignment="Left">
+                    <TextBlock Classes="small" Text="{Binding Error}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,22,0,0">
+                    <Button Classes="f ghost" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" Padding="20,15">
+                        <TextBlock Classes="btn" Text="BACK" />
+                    </Button>
+                    <Button Classes="f solid" Command="{Binding NextCommand}" IsVisible="{Binding !IsConfirm}" Padding="34,15">
+                        <TextBlock Classes="btn" Text="CONTINUE" />
+                    </Button>
+                    <Button Classes="f accent" Command="{Binding ConfirmCommand}" IsVisible="{Binding IsConfirm}" Padding="34,15">
+                        <TextBlock Classes="btn" Text="{Binding ConfirmLabel}" />
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Done -->
+            <Border Background="{StaticResource Violet}" Margin="0,16,0,0" ClipToBounds="True" IsVisible="{Binding IsDone}">
+                <Panel Classes="stage">
+                    <ctl:BurstView x:Name="Burst" />
+                    <Grid ColumnDefinitions="56*,44*">
+                        <StackPanel x:Name="DoneText" Classes="doneText" Margin="28,34">
+                            <Viewbox Classes="t0" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                <TextBlock Classes="doneTitle" Text="{Binding DoneTitle}" Foreground="{StaticResource Ink}" />
+                            </Viewbox>
+                            <StackPanel Classes="t1" Orientation="Horizontal" Margin="0,6,0,0">
+                                <Border Background="{StaticResource Ink}" Padding="12,6">
+                                    <ctl:MoneyText Amount="{Binding DoneAmount}" FontSize="34" FontWeight="Bold" LetterSpacing="-1.4" FontFeatures="+tnum"
+                                                   Foreground="{StaticResource Chartreuse}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Classes="lead t1" Text="{Binding DoneDetail}" Foreground="{StaticResource Ink}" TextWrapping="Wrap"
+                                       MaxWidth="560" HorizontalAlignment="Left" Margin="0,18,0,0" />
+                            <WrapPanel Classes="t2" Margin="0,26,0,0">
+                                <Button Classes="f solid" Command="{Binding AgainCommand}" Margin="0,0,10,10">
+                                    <TextBlock Classes="btn" Text="MAKE ANOTHER" />
+                                </Button>
+                                <Button Classes="f ghost" Command="{Binding ViewActivityCommand}" Margin="0,0,10,10" Padding="22,15">
+                                    <TextBlock Classes="btn" Text="SEE IT IN ACTIVITY" />
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </Panel>
+            </Border>
+
+            <!-- Scheduled -->
+            <StackPanel IsVisible="{Binding HasScheduled}" Margin="0,48,0,0">
+                <TextBlock Classes="label" Text="SCHEDULED · NOT YET SENT" />
+                <Rectangle Classes="rule" Margin="0,10,0,0" />
+                <ItemsControl ItemsSource="{Binding ScheduledItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ScheduledVm">
+                            <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1" Padding="0,12">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                    <ctl:MerchantLogo Key="{Binding LogoKey}" Width="40" Height="40" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="label" Text="{Binding Sub}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <ctl:MoneyText Grid.Column="2" Classes="amount" Amount="{Binding Amount}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                                    <Button Grid.Column="3" Classes="f ghost" Padding="12,8" VerticalAlignment="Center"
+                                            Command="{Binding $parent[ItemsControl].((vm:TransferViewModel)DataContext).CancelScheduledCommand}"
+                                            CommandParameter="{Binding}">
+                                        <TextBlock Classes="btn" Text="CANCEL" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

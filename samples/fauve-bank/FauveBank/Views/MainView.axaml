@@ -1,0 +1,286 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FauveBank.ViewModels"
+             xmlns:v="using:FauveBank.Views"
+             xmlns:ctl="using:FauveBank.Controls"
+             x:Class="FauveBank.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             FontFamily="{StaticResource Inter}"
+             Foreground="{StaticResource Ink}"
+             Background="{StaticResource Lavender}">
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:OverviewViewModel"><v:OverviewView /></DataTemplate>
+        <DataTemplate DataType="vm:TransactionsViewModel"><v:TransactionsView /></DataTemplate>
+        <DataTemplate DataType="vm:SpendingViewModel"><v:SpendingView /></DataTemplate>
+        <DataTemplate DataType="vm:GoalsViewModel"><v:GoalsView /></DataTemplate>
+        <DataTemplate DataType="vm:TransferViewModel"><v:TransferView /></DataTemplate>
+        <DataTemplate DataType="vm:CardsViewModel"><v:CardsView /></DataTemplate>
+        <DataTemplate DataType="vm:RecurringViewModel"><v:RecurringView /></DataTemplate>
+        <DataTemplate DataType="vm:ReviewViewModel"><v:ReviewView /></DataTemplate>
+    </UserControl.DataTemplates>
+
+    <UserControl.Styles>
+        <!-- Shell: index rail on wide screens, top bar and full-screen index on narrow ones. -->
+        <Style Selector="Border#TopBar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <ContainerQuery Name="shell" Query="max-width:1000">
+            <Style Selector="Border#Rail">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Border#TopBar">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Page defaults (wide). -->
+        <Style Selector=":is(Control).pad">
+            <Setter Property="Margin" Value="56,44,56,72" />
+        </Style>
+        <Style Selector=":is(Control).padTop">
+            <Setter Property="Margin" Value="56,44,56,0" />
+        </Style>
+        <Style Selector=":is(Control).padSides">
+            <Setter Property="Margin" Value="56,0,56,0" />
+        </Style>
+        <Style Selector=":is(Control).narrow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=":is(Control).stackedOnly">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Medium: two-column compositions stack. -->
+        <ContainerQuery Name="page" Query="max-width:1100">
+            <Style Selector="ctl|SplitPanel.split">
+                <Setter Property="IsStacked" Value="True" />
+            </Style>
+            <Style Selector=":is(Control).pad">
+                <Setter Property="Margin" Value="36,32,36,56" />
+            </Style>
+            <Style Selector=":is(Control).padTop">
+                <Setter Property="Margin" Value="36,32,36,0" />
+            </Style>
+            <Style Selector=":is(Control).padSides">
+                <Setter Property="Margin" Value="36,0,36,0" />
+            </Style>
+            <Style Selector="TextBlock.display">
+                <Setter Property="FontSize" Value="104" />
+                <Setter Property="LetterSpacing" Value="-5" />
+                <Setter Property="LineHeight" Value="102" />
+            </Style>
+            <Style Selector="TextBlock.displayCents">
+                <Setter Property="FontSize" Value="34" />
+                <Setter Property="Margin" Value="3,0,0,14" />
+            </Style>
+            <Style Selector="TextBlock.h1">
+                <Setter Property="FontSize" Value="52" />
+                <Setter Property="LetterSpacing" Value="-2.2" />
+                <Setter Property="LineHeight" Value="60" />
+            </Style>
+            <Style Selector=":is(Control).stackedOnly">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector=":is(Control).columnsOnly">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Narrow: phone. -->
+        <ContainerQuery Name="page" Query="max-width:720">
+            <Style Selector="ctl|SplitPanel.split2">
+                <Setter Property="IsStacked" Value="True" />
+            </Style>
+            <Style Selector=":is(Control).pad">
+                <Setter Property="Margin" Value="18,20,18,44" />
+            </Style>
+            <Style Selector=":is(Control).padTop">
+                <Setter Property="Margin" Value="18,20,18,0" />
+            </Style>
+            <Style Selector=":is(Control).padSides">
+                <Setter Property="Margin" Value="18,0,18,0" />
+            </Style>
+            <Style Selector="TextBlock.display">
+                <Setter Property="FontSize" Value="62" />
+                <Setter Property="LetterSpacing" Value="-3" />
+                <Setter Property="LineHeight" Value="64" />
+            </Style>
+            <Style Selector="TextBlock.displayCents">
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="Margin" Value="2,0,0,9" />
+            </Style>
+            <Style Selector="TextBlock.h1">
+                <Setter Property="FontSize" Value="38" />
+                <Setter Property="LetterSpacing" Value="-1.6" />
+                <Setter Property="LineHeight" Value="45" />
+            </Style>
+            <Style Selector="TextBlock.h2">
+                <Setter Property="FontSize" Value="27" />
+                <Setter Property="LetterSpacing" Value="-0.9" />
+                <Setter Property="LineHeight" Value="31" />
+            </Style>
+            <Style Selector=":is(Control).notNarrow">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <!-- The top bar already names the page. -->
+            <Style Selector="TextBlock.crumb">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.lead">
+                <Setter Property="FontSize" Value="19" />
+                <Setter Property="LineHeight" Value="26" />
+            </Style>
+            <Style Selector="TextBlock.stat">
+                <Setter Property="FontSize" Value="30" />
+                <Setter Property="LetterSpacing" Value="-1.2" />
+            </Style>
+            <Style Selector=":is(Control).wide">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector=":is(Control).narrow">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+
+        <Style Selector="ListBox.nav ListBoxItem:selected">
+            <Setter Property="Background" Value="{StaticResource Chartreuse}" />
+        </Style>
+        <Style Selector="ListBox.menu ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Paper}" />
+        </Style>
+        <Style Selector="ListBox.menu ListBoxItem:pointerover">
+            <Setter Property="Background" Value="#22FFFFFF" />
+        </Style>
+        <Style Selector="ListBox.menu ListBoxItem:selected">
+            <Setter Property="Background" Value="{StaticResource Chartreuse}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel Container.Name="shell" Container.Sizing="Width">
+        <DockPanel>
+            <!-- Narrow top bar -->
+            <Border x:Name="TopBar" DockPanel.Dock="Top" Height="58"
+                    BorderBrush="{StaticResource Ink}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="18,0,8,0">
+                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Rectangle Width="13" Height="13" Fill="{StaticResource Chartreuse}" Stroke="{StaticResource Ink}" StrokeThickness="1.5" VerticalAlignment="Center" />
+                        <TextBlock Text="Fauve" FontSize="23" FontWeight="Bold" LetterSpacing="-1" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Classes="label" Text="{Binding SectionTitle}" Margin="14,2,0,0"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="2" Classes="f" Command="{Binding TogglePrivacyCommand}" Width="46" Height="46"
+                            ToolTip.Tip="{Binding PrivacyLabel}">
+                        <Panel Width="24" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M1,8 C6,-1 18,-1 23,8 C18,17 6,17 1,8 Z" Stroke="{StaticResource Ink}" StrokeThickness="1.6" />
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource Ink}" IsVisible="{Binding !IsPrivate}" />
+                            <Path Data="M3,15 L21,1" Stroke="{StaticResource Ink}" StrokeThickness="1.8" IsVisible="{Binding IsPrivate}" />
+                        </Panel>
+                    </Button>
+                    <Button Grid.Column="3" Classes="f" Command="{Binding ToggleMenuCommand}" Height="46" Padding="12,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                            <TextBlock Classes="tag" Text="INDEX" VerticalAlignment="Center" />
+                            <StackPanel Spacing="4" VerticalAlignment="Center">
+                                <Rectangle Width="20" Height="2" Fill="{StaticResource Ink}" />
+                                <Rectangle Width="20" Height="2" Fill="{StaticResource Ink}" />
+                                <Rectangle Width="20" Height="2" Fill="{StaticResource Ink}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Wide index rail -->
+            <Border x:Name="Rail" DockPanel.Dock="Left" Width="236"
+                    BorderBrush="{StaticResource Ink}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="24,30,24,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <Rectangle Width="18" Height="18" Fill="{StaticResource Chartreuse}" Stroke="{StaticResource Ink}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="0,5,0,0" />
+                            <TextBlock Text="Fauve" FontSize="40" FontWeight="Bold" LetterSpacing="-2" />
+                        </StackPanel>
+                        <TextBlock Classes="label" Text="PERSONAL BANKING" Margin="0,2,0,0" />
+                        <Rectangle Classes="rule" Margin="0,26,0,0" />
+                        <TextBlock Classes="label" Text="INDEX" Margin="0,12,0,8" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="24,0,24,26" Spacing="14">
+                        <Rectangle Classes="rule" />
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="label" Text="{Binding TodayText}" />
+                            <TextBlock Text="{Binding Customer}" FontSize="17" FontWeight="SemiBold" LetterSpacing="-0.3" />
+                        </StackPanel>
+                        <Button Classes="f ghost" Command="{Binding TogglePrivacyCommand}" HorizontalAlignment="Stretch">
+                            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                                <Panel Width="20" Height="14" VerticalAlignment="Center">
+                                    <Path Data="M1,7 C5,-1 15,-1 19,7 C15,15 5,15 1,7 Z" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5" />
+                                    <Ellipse Width="6" Height="6" Fill="{Binding $parent[Button].Foreground}" IsVisible="{Binding !IsPrivate}" />
+                                    <Path Data="M3,13 L17,1" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6" IsVisible="{Binding IsPrivate}" />
+                                </Panel>
+                                <TextBlock Classes="btn" Text="{Binding PrivacyLabel}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <ListBox Classes="flat nav" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedNav}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:NavItem">
+                                <Grid ColumnDefinitions="36,*" Margin="24,0" Height="46">
+                                    <TextBlock Classes="label num" Text="{Binding Number}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="20" FontWeight="SemiBold"
+                                               LetterSpacing="-0.5" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Page -->
+            <Panel Container.Name="page" Container.Sizing="Width" ClipToBounds="True">
+                <TransitioningContentControl Content="{Binding CurrentPage}">
+                    <TransitioningContentControl.PageTransition>
+                        <CrossFade Duration="0:0:0.18" />
+                    </TransitioningContentControl.PageTransition>
+                </TransitioningContentControl>
+            </Panel>
+        </DockPanel>
+
+        <!-- Narrow full-screen index -->
+        <Border IsVisible="{Binding IsMenuOpen}" Background="{StaticResource Violet}">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Height="58" Margin="18,0,8,0">
+                    <TextBlock Text="Fauve" FontSize="23" FontWeight="Bold" LetterSpacing="-1" Foreground="{StaticResource Paper}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="f" Command="{Binding ToggleMenuCommand}" Height="46" Padding="12,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                            <TextBlock Classes="tag" Text="CLOSE" Foreground="{StaticResource Paper}" VerticalAlignment="Center" />
+                            <Path Data="M1,1 L15,15 M15,1 L1,15" Stroke="{StaticResource Paper}" StrokeThickness="2" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <StackPanel DockPanel.Dock="Bottom" Margin="18,0,18,24" Spacing="12">
+                    <Rectangle Height="1" Fill="{StaticResource Paper}" />
+                    <TextBlock Classes="label" Text="{Binding CustomerUpper}" Foreground="{StaticResource Paper}" />
+                    <Button Classes="f ghost onDark" Command="{Binding TogglePrivacyCommand}" HorizontalAlignment="Stretch">
+                        <TextBlock Classes="btn" Text="{Binding PrivacyLabel}" />
+                    </Button>
+                </StackPanel>
+                <ScrollViewer>
+                    <ListBox Classes="flat menu" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedNav}" Margin="0,8,0,0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:NavItem">
+                                <Grid ColumnDefinitions="40,*" Margin="18,0" Height="60">
+                                    <TextBlock Classes="tag num" Text="{Binding Number}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="34" FontWeight="Bold"
+                                               LetterSpacing="-1.4" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Panel>
+</UserControl>

@@ -1,0 +1,279 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FauveBank.ViewModels"
+             xmlns:ctl="using:FauveBank.Controls"
+             x:Class="FauveBank.Views.GoalsView"
+             x:DataType="vm:GoalsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.goal">
+            <Setter Property="Width" Value="232" />
+            <Setter Property="Margin" Value="0,10,16,18" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <ThicknessTransition Property="Margin" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.goal.sel">
+            <Setter Property="Margin" Value="0,0,16,28" />
+        </Style>
+        <Style Selector="Button.goal:pointerover Border.frame">
+            <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        </Style>
+        <Style Selector="Button.goal Border.frame">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+            <Setter Property="Background" Value="{StaticResource Paper}" />
+        </Style>
+        <Style Selector="Button.goal.sel Border.frame">
+            <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Button.goal Rectangle.bar">
+            <Setter Property="Fill" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.goal.sel Rectangle.bar">
+            <Setter Property="Fill" Value="{StaticResource Ink}" />
+        </Style>
+        <ContainerQuery Name="page" Query="max-width:720">
+            <Style Selector="Button.goal">
+                <Setter Property="Width" Value="158" />
+                <Setter Property="Margin" Value="0,10,10,14" />
+            </Style>
+            <Style Selector="Button.goal.sel">
+                <Setter Property="Margin" Value="0,0,10,24" />
+            </Style>
+        </ContainerQuery>
+        <Style Selector="ListBox.pick ListBoxItem">
+            <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+        </Style>
+        <Style Selector="ListBox.pick ListBoxItem:selected">
+            <Setter Property="Background" Value="{StaticResource Ink}" />
+            <Setter Property="Foreground" Value="{StaticResource Paper}" />
+        </Style>
+        <Style Selector="Button.src">
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="0,0,0,-1" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Classes="pad">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="label crumb" Text="04 · GOALS" />
+                <TextBlock Grid.Column="1" Classes="label" Text="{Binding HeadNote}"  TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" Margin="16,0,0,0"/>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+
+            <ctl:SplitPanel Classes="split r0" Weights="7,5" Gap="56" StackGap="18" Margin="0,26,0,0">
+                <StackPanel>
+                    <TextBlock Classes="label" Text="SET ASIDE SO FAR" />
+                    <StackPanel Orientation="Horizontal" Margin="-3,2,0,0">
+                        <TextBlock Classes="h1" Text="€" Opacity="0.28" />
+                        <ctl:MoneyText Classes="h1" Amount="{Binding TotalSaved}" Part="Whole" Roll="True" />
+                    </StackPanel>
+                </StackPanel>
+                <Grid ColumnDefinitions="*,*" VerticalAlignment="Bottom">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="ALL TARGETS" />
+                        <ctl:MoneyText Classes="h3 num" Amount="{Binding TotalTarget}" ShowCents="False" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Classes="label" Text="SAVINGS NOT YET ASSIGNED" TextWrapping="Wrap" />
+                        <ctl:MoneyText Classes="h3 num" Amount="{Binding Unallocated}" ShowCents="False" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </ctl:SplitPanel>
+
+            <!-- The goals as objects -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,40,0,0">
+                <TextBlock Classes="label" Text="YOUR GOALS · EACH ONE FILLS AS YOU SAVE" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button Grid.Column="1" Classes="f solid" Command="{Binding StartCreateCommand}" Margin="12,0,0,0">
+                    <TextBlock Classes="btn" Text="NEW GOAL" />
+                </Button>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+            <ItemsControl ItemsSource="{Binding Goals}" Margin="0,16,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GoalVm">
+                        <Button Classes="f goal" Classes.sel="{Binding IsSelected}"
+                                Command="{Binding $parent[ItemsControl].((vm:GoalsViewModel)DataContext).PickCommand}"
+                                CommandParameter="{Binding}">
+                            <StackPanel>
+                                <Border Classes="frame">
+                                    <Panel>
+                                        <Viewbox Stretch="Uniform">
+                                            <ctl:GoalArt Kind="{Binding Kind}" Progress="{Binding Progress}" Width="220" Height="220" />
+                                        </Viewbox>
+                                        <Border Classes="plate" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Padding="6,3">
+                                            <TextBlock Classes="label" Text="{Binding KindLabel}" Foreground="{StaticResource Paper}" Opacity="1" />
+                                        </Border>
+                                        <Border Background="{StaticResource Chartreuse}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                Margin="8" Padding="6,3" IsVisible="{Binding IsComplete}">
+                                            <TextBlock Classes="label" Text="REACHED" Opacity="1" />
+                                        </Border>
+                                    </Panel>
+                                </Border>
+                                <Rectangle Classes="bar" Height="4" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="Bold" LetterSpacing="-0.4"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding Percent}" FontSize="26" FontWeight="Bold" LetterSpacing="-1" FontFeatures="+tnum" />
+                                        <TextBlock Text="%" FontSize="13" FontWeight="Bold" VerticalAlignment="Bottom" Margin="1,0,0,4" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,2,0,0">
+                                    <ctl:MoneyText Classes="small num" Amount="{Binding Saved}" ShowCents="False" FontWeight="SemiBold" />
+                                    <TextBlock Classes="small soft" Text="of" />
+                                    <ctl:MoneyText Classes="small num soft" Amount="{Binding Target}" ShowCents="False" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- New goal -->
+            <Border Background="{StaticResource Violet}" Padding="24,22" Margin="0,10,0,0" IsVisible="{Binding IsCreating}">
+                <ctl:SplitPanel Classes="split" Weights="7,4" Gap="40" StackGap="22">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="A NEW GOAL" Foreground="{StaticResource Paper}" />
+                        <TextBox Classes="field big" Text="{Binding NewName}" PlaceholderText="Name it" MaxLength="28"
+                                 Foreground="{StaticResource Paper}" Margin="0,8,0,0" />
+                        <ItemsControl ItemsSource="{Binding KindChips}" Margin="0,16,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChipVm">
+                                    <ToggleButton Classes="chip lime" IsChecked="{Binding IsOn}" Content="{Binding Label}" Margin="0,0,6,6" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+                            <TextBlock Classes="label" Text="TARGET" Foreground="{StaticResource Paper}" VerticalAlignment="Bottom" />
+                            <ctl:MoneyText Grid.Column="1" Classes="h3 num" Amount="{Binding NewTargetAmount}" ShowCents="False" Foreground="{StaticResource Paper}" />
+                        </Grid>
+                        <ctl:FSlider Minimum="200" Maximum="40000" Step="50" Value="{Binding NewTarget}" Fill="{StaticResource Chartreuse}" />
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                            <TextBlock Classes="label" Text="EACH MONTH" Foreground="{StaticResource Paper}" VerticalAlignment="Bottom" />
+                            <ctl:MoneyText Grid.Column="1" Classes="h3 num" Amount="{Binding NewMonthlyAmount}" ShowCents="False" Foreground="{StaticResource Paper}" />
+                        </Grid>
+                        <ctl:FSlider Minimum="0" Maximum="1500" Step="25" Value="{Binding NewMonthly}" Fill="{StaticResource Chartreuse}" />
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,18,0,0">
+                            <Button Classes="f accent" Command="{Binding CreateCommand}">
+                                <TextBlock Classes="btn" Text="CREATE GOAL" />
+                            </Button>
+                            <Button Classes="f onDark" Command="{Binding CancelCreateCommand}">
+                                <TextBlock Classes="btn" Text="CANCEL" />
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel>
+                        <Border Background="{StaticResource Paper}" MaxWidth="260" HorizontalAlignment="Left">
+                            <Viewbox Stretch="Uniform">
+                                <ctl:GoalArt Kind="{Binding NewKind}" Progress="{Binding NewPreview}" Width="220" Height="220" />
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Classes="label" Text="ON THIS PLAN YOU ARRIVE IN" Foreground="{StaticResource Paper}" Margin="0,14,0,0" />
+                        <TextBlock Classes="h2" Text="{Binding NewProjection}" Foreground="{StaticResource Chartreuse}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ctl:SplitPanel>
+            </Border>
+
+            <!-- Selected goal -->
+            <StackPanel IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,30,0,0">
+                <Rectangle Classes="heavy" />
+                <ctl:SplitPanel Classes="split r2" Weights="1,1" Gap="56" StackGap="34" Margin="0,20,0,0">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="{Binding SelectedHome}" />
+                        <TextBlock Classes="h2" Text="{Binding Selected.Name}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <Grid ColumnDefinitions="*,*,*" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="SAVED" />
+                                <ctl:MoneyText Classes="h3 num" Amount="{Binding Selected.Saved}" ShowCents="False" Roll="True" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="label" Text="TARGET" />
+                                <ctl:MoneyText Classes="h3 num" Amount="{Binding Selected.Target}" ShowCents="False" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Classes="label" Text="TO GO" />
+                                <ctl:MoneyText Classes="h3 num" Amount="{Binding Remaining}" ShowCents="False" Roll="True" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                        <ctl:Meter Value="{Binding Selected.Progress}" Height="12" Margin="0,14,0,0"
+                                   Fill="{StaticResource Chartreuse}" Track="{StaticResource Wash}" />
+
+                        <TextBlock Classes="label" Text="ADD MONEY" Margin="0,30,0,0" />
+                        <Rectangle Classes="rule" Margin="0,10,0,12" />
+                        <ItemsControl ItemsSource="{Binding AmountChips}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChipVm">
+                                    <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Content="{Binding Label}" Margin="0,0,6,6" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="label" Text="TAKEN FROM" Margin="0,12,0,8" />
+                        <ListBox Classes="flat pick" ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" AutoScrollToSelectedItem="False">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SourceVm">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="12,11">
+                                        <TextBlock Text="{Binding Label}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <ctl:MoneyText Grid.Column="1" Classes="amount" Amount="{Binding Available}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0">
+                            <Button Classes="f accent" Command="{Binding AllocateCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <TextBlock Classes="btn" Text="ADD" />
+                                    <ctl:MoneyText Classes="btn" Amount="{Binding AllocAmount}" ShowCents="False" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <Border Background="{StaticResource Ink}" Padding="12,9" Margin="0,14,0,0" IsVisible="{Binding HasMessage}" HorizontalAlignment="Left">
+                            <TextBlock Classes="small" Text="{Binding Message}" Foreground="{StaticResource Paper}" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="MONTHLY CONTRIBUTION · DRAG TO SEE THE ARRIVAL DATE MOVE" TextWrapping="Wrap" />
+                        <Rectangle Classes="rule" Margin="0,10,0,0" />
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <ctl:MoneyText Classes="h1 num" Amount="{Binding MonthlyAmount}" ShowCents="False" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="label" Text="A MONTH" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                        </Grid>
+                        <ctl:FSlider Minimum="0" Maximum="1500" Step="25" Value="{Binding Monthly}" Margin="0,4,0,0" />
+                        <Border Background="{StaticResource Violet}" Padding="20,16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Classes="label" Text="PROJECTED COMPLETION" Foreground="{StaticResource Paper}" />
+                                <TextBlock Classes="h2" Text="{Binding ProjectionDate}" Foreground="{StaticResource Chartreuse}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                <TextBlock Classes="body" Text="{Binding ProjectionNote}" Foreground="{StaticResource Paper}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Button Classes="f solid" Command="{Binding SaveMonthlyCommand}" IsVisible="{Binding MonthlyDirty}"
+                                HorizontalAlignment="Left" Margin="0,16,0,0">
+                            <TextBlock Classes="btn" Text="SAVE THIS PLAN" />
+                        </Button>
+                    </StackPanel>
+                </ctl:SplitPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

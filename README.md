@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Fauve · Personal Banking](samples/fauve-bank/)
+
+A challenger-bank app in lavender, aubergine and chartreuse with Swiss-poster typography: an oversized balance with a draggable history cursor, account cards that refocus the whole workspace, a searchable transaction ledger with typeset receipts, a spending wheel and calendar heatmap, illustrated savings goals, a three-step transfer with an animated finish, card controls, a 45-day recurring-payments calendar and an editorial monthly review, over fourteen months of synthetic data that persists locally.
+
+[![Fauve · Personal Banking](samples/fauve-bank/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/fauve-bank/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/fauve-bank/)** · [Prompt and source](samples/fauve-bank/)
+
 ### [Aubera S9 Ultrasound Workstation](samples/ultrasound-workstation/)
 
 A portable ultrasound simulator in aubergine, lavender-grey and coral: procedurally synthesised B-mode, colour Doppler, M-mode and spectral Doppler imagery that follows a draggable probe over five anatomical presets and three transducers, with rotary controls, a TGC bank, calipers and annotations, a cine filmstrip and a lightbox review workspace. Illustrative and non-clinical.

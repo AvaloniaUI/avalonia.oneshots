@@ -1,0 +1,329 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FauveBank.ViewModels"
+             xmlns:ctl="using:FauveBank.Controls"
+             x:Class="FauveBank.Views.TransactionsView"
+             x:DataType="vm:TransactionsViewModel">
+
+    <UserControl.Styles>
+        <!-- The detail panel slides in from the right edge. -->
+        <Style Selector="Border.detail">
+            <Setter Property="Width" Value="480" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.detail.open">
+            <Setter Property="IsVisible" Value="True" />
+            <Style.Animations>
+                <Animation Duration="0:0:0.34" Easing="CubicEaseOut" FillMode="Both">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.X" Value="140" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.X" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <ContainerQuery Name="page" Query="max-width:1100">
+            <Style Selector="Border.detail">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="page" Query="max-width:720">
+            <Style Selector="Border.detail">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+            </Style>
+        </ContainerQuery>
+        <Style Selector="TextBlock.day">
+            <Setter Property="FontSize" Value="72" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="-4" />
+            <Setter Property="LineHeight" Value="70" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+        </Style>
+        <ContainerQuery Name="page" Query="max-width:720">
+            <Style Selector="TextBlock.day">
+                <Setter Property="FontSize" Value="52" />
+                <Setter Property="LetterSpacing" Value="-2.6" />
+                <Setter Property="LineHeight" Value="52" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto">
+        <StackPanel Classes="padTop">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="label crumb" Text="02 · TRANSACTIONS" />
+                <TextBlock Grid.Column="1" Classes="label num" Text="{Binding Summary}"  TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" Margin="16,0,0,0"/>
+            </Grid>
+            <Rectangle Classes="rule" Margin="0,10,0,0" />
+
+            <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,14,0,0">
+                <TextBox Classes="field big" Text="{Binding Search}" PlaceholderText="Search merchants, places, references" />
+                <StackPanel Grid.Column="1" Classes="wide" Orientation="Horizontal" Spacing="26" Margin="32,0,0,0" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="OUT" />
+                        <ctl:MoneyText Classes="h3 num" Amount="{Binding TotalOut}" ShowCents="False" Roll="True" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="IN" />
+                        <ctl:MoneyText Classes="h3 num" Amount="{Binding TotalIn}" ShowCents="False" Roll="True" />
+                    </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="2" Classes="f ghost" Command="{Binding ToggleFiltersCommand}" Margin="20,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Classes="btn" Text="{Binding FilterLabel}" />
+                </Button>
+            </Grid>
+
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="0,16,0,0">
+                <ItemsControl ItemsSource="{Binding CategoryChips}" Margin="0,0,1,1">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChipVm">
+                            <ToggleButton Classes="chip" IsChecked="{Binding IsOn}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Rectangle Width="9" Height="9" Fill="{Binding Tint}" Stroke="{StaticResource Ink}" StrokeThickness="1" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Label}" LetterSpacing="1.2" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <Border IsVisible="{Binding FiltersOpen}" Background="{StaticResource Paper}" Padding="20,18" Margin="0,14,0,0">
+                <ctl:SplitPanel Classes="split2" Weights="1,1,1" Gap="36" StackGap="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="label" Text="ACCOUNT" />
+                        <ItemsControl ItemsSource="{Binding AccountChips}" Margin="0,0,1,1">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChipVm">
+                                    <ToggleButton Classes="chip" IsChecked="{Binding IsOn}">
+                                        <TextBlock Text="{Binding Label}" LetterSpacing="1.2" />
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="label" Text="DIRECTION" />
+                        <ItemsControl ItemsSource="{Binding DirectionChips}" Margin="0,0,1,1">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChipVm">
+                                    <ToggleButton Classes="chip" IsChecked="{Binding IsOn}">
+                                        <TextBlock Text="{Binding Label}" LetterSpacing="1.2" />
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Classes="f" Command="{Binding ResetCommand}" HorizontalAlignment="Left" Padding="0,6" Margin="0,6,0,0">
+                            <StackPanel>
+                                <TextBlock Classes="btn" Text="CLEAR ALL FILTERS" />
+                                <Rectangle Height="1.5" Fill="{StaticResource Ink}" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="label" Text="AMOUNT RANGE" />
+                            <TextBlock Grid.Column="1" Classes="tag num" Text="{Binding AmountLabel}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="36,*">
+                            <TextBlock Classes="label" Text="MIN" VerticalAlignment="Center" />
+                            <ctl:FSlider Grid.Column="1" Minimum="0" Maximum="1500" Step="25" Value="{Binding MinAmount}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="36,*">
+                            <TextBlock Classes="label" Text="MAX" VerticalAlignment="Center" />
+                            <ctl:FSlider Grid.Column="1" Minimum="0" Maximum="1500" Step="25" Value="{Binding MaxAmount}" Fill="{StaticResource Lilac}" />
+                        </Grid>
+                    </StackPanel>
+                </ctl:SplitPanel>
+            </Border>
+            <Rectangle Classes="rule" Margin="0,16,0,0" />
+        </StackPanel>
+
+        <Panel Grid.Row="1" Classes="padSides">
+            <ListBox Classes="flat" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.DataTemplates>
+                    <DataTemplate DataType="vm:DateHeaderVm">
+                        <Border Background="{StaticResource Lavender}" Padding="0,26,0,8" Cursor="Arrow">
+                            <StackPanel>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Classes="day" Text="{Binding Day}" Margin="-3,0,0,0" />
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,8" VerticalAlignment="Bottom" Spacing="2">
+                                        <TextBlock Classes="tag" Text="{Binding Weekday}" />
+                                        <TextBlock Classes="label num" Text="{Binding Month}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,8" Spacing="2">
+                                        <ctl:MoneyText Classes="amount" Amount="{Binding Net}" ShowSign="True" HorizontalAlignment="Right" />
+                                        <TextBlock Classes="label num" Text="{Binding Count}" HorizontalAlignment="Right" />
+                                    </StackPanel>
+                                </Grid>
+                                <Rectangle Classes="rule" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="vm:TxnRowVm">
+                        <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="0,11">
+                                <ctl:MerchantLogo Key="{Binding LogoKey}" Width="42" Height="42" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center" Spacing="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" LetterSpacing="-0.25" TextTrimming="CharacterEllipsis" />
+                                        <Rectangle Width="7" Height="7" Fill="{StaticResource Violet}" IsVisible="{Binding HasNote}" VerticalAlignment="Center" ToolTip.Tip="Has a note" />
+                                    </StackPanel>
+                                    <TextBlock Classes="small soft" Text="{Binding Sub}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Classes="wide" Orientation="Horizontal" Spacing="9" Width="176" VerticalAlignment="Center">
+                                    <ctl:CategoryGlyph CategoryId="{Binding CategoryId}" Width="22" Height="22" VerticalAlignment="Center" />
+                                    <TextBlock Classes="label" Text="{Binding CategoryName}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="3" Classes="label wide" Text="{Binding AccountName}" Width="110" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="4" VerticalAlignment="Center" Spacing="2" MinWidth="92">
+                                    <Border Classes.in="{Binding IsIn}" Padding="5,1" HorizontalAlignment="Right">
+                                        <ctl:MoneyText Classes="amount" Amount="{Binding Amount}" ShowSign="True" />
+                                    </Border>
+                                    <TextBlock Classes="label num" Text="{Binding Time}" HorizontalAlignment="Right" Margin="0,0,5,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.DataTemplates>
+            </ListBox>
+
+            <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Top" Margin="0,48,0,0" Spacing="14" MaxWidth="560" HorizontalAlignment="Left">
+                <TextBlock Classes="h2" Text="Nothing matches." />
+                <TextBlock Classes="body soft" Text="Try a shorter search, or widen the amount range and categories." />
+                <Button Classes="f solid" Command="{Binding ResetCommand}" HorizontalAlignment="Left">
+                    <TextBlock Classes="btn" Text="CLEAR ALL FILTERS" />
+                </Button>
+            </StackPanel>
+        </Panel>
+
+        <!-- Detail -->
+        <Border Grid.RowSpan="2" Classes="detail" Classes.open="{Binding IsDetailOpen}"
+                Background="{StaticResource Paper}" BorderBrush="{StaticResource Ink}" BorderThickness="1,0,0,0">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" DataContext="{Binding Detail}">
+                <StackPanel x:DataType="vm:TxnDetailVm" Margin="26,18,26,40">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="label num" Text="{Binding TxnId}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="f ghost"
+                                Command="{Binding $parent[UserControl].((vm:TransactionsViewModel)DataContext).CloseDetailCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="btn" Text="CLOSE" />
+                                <Path Data="M1,1 L11,11 M11,1 L1,11" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <ctl:MerchantLogo Key="{Binding LogoKey}" Width="84" Height="84" HorizontalAlignment="Left" Margin="0,22,0,0" />
+                    <TextBlock Classes="h2" Text="{Binding Title}" TextWrapping="Wrap" Margin="0,16,0,0" />
+                    <TextBlock Classes="body soft" Text="{Binding Blurb}" Margin="0,4,0,0" />
+                    <ctl:MoneyText Amount="{Binding Amount}" ShowSign="True" FontSize="60" FontWeight="Bold" LetterSpacing="-3"
+                                   FontFeatures="+tnum" Margin="-2,14,0,0" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Border Classes="plate" Margin="0,0,10,6"><TextBlock Classes="tag" Text="{Binding Status}" FontSize="10" /></Border>
+                        <TextBlock Classes="label num" Text="{Binding DateLong}" VerticalAlignment="Center" Margin="0,0,0,6" />
+                    </WrapPanel>
+
+                    <Rectangle Classes="rule" Margin="0,24,0,0" />
+                    <TextBlock Classes="label" Text="PAYMENT DETAILS" Margin="0,12,0,4" />
+                    <Grid ColumnDefinitions="118,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Classes="label" Text="PAID WITH" Margin="0,9" />
+                        <TextBlock Grid.Column="1" Classes="body" Text="{Binding Method}" Margin="0,6" />
+                        <TextBlock Grid.Row="1" Classes="label" Text="ACCOUNT" Margin="0,9" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="body" Text="{Binding AccountName}" Margin="0,6" />
+                        <TextBlock Grid.Row="2" Classes="label" Text="WHERE" Margin="0,9" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="body" Text="{Binding Place}" Margin="0,6" />
+                        <TextBlock Grid.Row="3" Classes="label" Text="REFERENCE" Margin="0,9" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Classes="body" Text="{Binding Reference}" Margin="0,6" />
+                        <TextBlock Grid.Row="4" Classes="label" Text="EXCHANGE" Margin="0,9" IsVisible="{Binding HasFx}" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Classes="body num" Text="{Binding Fx}" Margin="0,6" IsVisible="{Binding HasFx}" />
+                    </Grid>
+
+                    <Rectangle Classes="rule" Margin="0,16,0,0" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,10">
+                        <TextBlock Classes="label" Text="CATEGORY" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="tag" Text="{Binding CategoryName}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding CategoryChoices}" IsVisible="{Binding CanRecategorise}" Margin="0,0,1,1">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChipVm">
+                                <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Padding="9,7">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Rectangle Width="8" Height="8" Fill="{Binding Tint}" Stroke="{StaticResource Ink}" StrokeThickness="1" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Label}" FontSize="10" LetterSpacing="1" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </ToggleButton>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="small soft" Text="Transfers and income keep their own category." IsVisible="{Binding !CanRecategorise}" />
+
+                    <Rectangle Classes="rule" Margin="0,20,0,0" />
+                    <TextBlock Classes="label" Text="NOTE" Margin="0,12,0,0" />
+                    <TextBox Classes="field" Text="{Binding Note}" PlaceholderText="Add a note for yourself" AcceptsReturn="True"
+                             TextWrapping="Wrap" MaxHeight="120" />
+
+                    <!-- Receipt -->
+                    <Border IsVisible="{Binding HasReceipt}" Background="{StaticResource Lavender}" Margin="0,28,0,0" Padding="22,24">
+                        <StackPanel>
+                            <TextBlock Classes="tag" Text="DIGITAL RECEIPT" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="Bold" LetterSpacing="-0.8" HorizontalAlignment="Center"
+                                       TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <TextBlock Classes="label num" Text="{Binding Place}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                            <TextBlock Classes="label num" Text="{Binding ReceiptNo}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                            <TextBlock Text="- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" FontSize="11" TextWrapping="NoWrap" ClipToBounds="True" Opacity="0.7" Margin="0,14,0,4" />
+                            <ItemsControl ItemsSource="{Binding Receipt}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ReceiptLine">
+                                        <Grid ColumnDefinitions="34,*,Auto" Margin="0,5">
+                                            <TextBlock Classes="small num soft" Text="{Binding Qty}" />
+                                            <TextBlock Grid.Column="1" Classes="small" Text="{Binding Name}" TextWrapping="Wrap" FontWeight="Medium" />
+                                            <ctl:MoneyText Grid.Column="2" Classes="small num" Amount="{Binding Price}" FontWeight="Medium" Margin="12,0,0,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -" FontSize="11" TextWrapping="NoWrap" ClipToBounds="True" Opacity="0.7" Margin="0,4,0,6" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                                <TextBlock Classes="label" Text="NET" />
+                                <ctl:MoneyText Grid.Column="1" Classes="small num" Amount="{Binding Net}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                                <TextBlock Classes="label" Text="{Binding VatLabel}" />
+                                <ctl:MoneyText Grid.Column="1" Classes="small num" Amount="{Binding Vat}" />
+                            </Grid>
+                            <Rectangle Classes="rule" Margin="0,10,0,10" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="TOTAL" FontSize="13" FontWeight="Bold" LetterSpacing="1.4" VerticalAlignment="Center" />
+                                <ctl:MoneyText Grid.Column="1" Amount="{Binding Total}" FontSize="30" FontWeight="Bold" LetterSpacing="-1.2" FontFeatures="+tnum" />
+                            </Grid>
+                            <TextBlock Classes="label" Text="{Binding Method}" Margin="0,8,0,0" />
+                            <ctl:Barcode Code="{Binding TxnId}" Height="46" Margin="0,22,0,0" />
+                            <TextBlock Classes="label" Text="THANK YOU · KEEP THIS FOR YOUR RECORDS" HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" TextAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>
