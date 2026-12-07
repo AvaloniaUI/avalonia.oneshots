@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Etalon.ViewModels"
+             xmlns:c="using:Etalon.Controls"
+             x:Class="Etalon.Views.BenchView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Grid.readout TextBlock.k">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource Ink3Brush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.readout TextBlock.v">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="CheckBox.imp">
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+    </UserControl.Styles>
+
+    <c:AdaptiveColumns Weights="2.3,1" Gap="12" Breakpoint="Wide" StretchHeight="False">
+        <StackPanel Spacing="12">
+            <Border Classes="sheet">
+                <StackPanel>
+                    <Border Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="note" FontSize="11" VerticalAlignment="Center" TextWrapping="NoWrap"
+                                       Text="Turn the knobs (drag or wheel) or press the soft keys" IsVisible="{Binding $self.(c:Responsive.Medium)}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Classes="sec" Text="§ 1" VerticalAlignment="Center" />
+                                <TextBlock Classes="h2" Text="Instrument bench" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <c:BenchCanvas Bench="{Binding Bench}" Margin="0,4" />
+                    <Border Classes="rule" />
+                    <c:BenchTrace Bench="{Binding Bench}" Height="210" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <c:AdaptiveColumns Weights="1,1" Gap="12" Breakpoint="MediumOnly" StretchHeight="False">
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="sec" Text="§ 2" VerticalAlignment="Center" />
+                        <TextBlock Classes="h2" Text="Reference input" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Session.UnitText}" FontSize="12" Foreground="{StaticResource Ink3Brush}" VerticalAlignment="Bottom" Margin="6,0,0,4" />
+                        <StackPanel>
+                            <TextBlock Classes="cap" Text="SETPOINT" />
+                            <TextBlock Text="{Binding Bench.SetpointText}" FontFamily="{StaticResource SerifFont}" FontSize="26" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Slider Minimum="{Binding Bench.SetpointMin}" Maximum="{Binding Bench.SetpointMax}" Value="{Binding Bench.Setpoint}" />
+                    <WrapPanel>
+                        <Button Classes="small" Content="0 %" Command="{Binding Bench.GoToCommand}" CommandParameter="0" Margin="0,0,3,3" />
+                        <Button Classes="small" Content="25 %" Command="{Binding Bench.GoToCommand}" CommandParameter="25" Margin="0,0,3,3" />
+                        <Button Classes="small" Content="50 %" Command="{Binding Bench.GoToCommand}" CommandParameter="50" Margin="0,0,3,3" />
+                        <Button Classes="small" Content="75 %" Command="{Binding Bench.GoToCommand}" CommandParameter="75" Margin="0,0,3,3" />
+                        <Button Classes="small" Content="100 %" Command="{Binding Bench.GoToCommand}" CommandParameter="100" Margin="0,0,3,3" />
+                    </WrapPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Button Classes="small" Content="− step" Command="{Binding Bench.StepDownCommand}" />
+                        <Button Classes="small" Content="+ step" Command="{Binding Bench.StepUpCommand}" />
+                        <ToggleButton Classes="small" Content="Fine steps" IsChecked="{Binding Bench.FineMode}" />
+                    </StackPanel>
+
+                    <Border Classes="rule" Margin="0,4" />
+                    <Grid Classes="readout" ColumnDefinitions="*,Auto" RowDefinitions="24,24,24,24,24,24">
+                        <TextBlock Classes="k" Text="Reference output x" />
+                        <TextBlock Classes="v" Grid.Column="1" Text="{Binding Bench.RefText}" />
+                        <TextBlock Classes="k" Grid.Row="1" Text="Sensor reading y" />
+                        <TextBlock Classes="v" Grid.Row="1" Grid.Column="1" Text="{Binding Bench.ReadingText}" />
+                        <TextBlock Classes="k" Grid.Row="2" Text="Error y − x" />
+                        <TextBlock Classes="v" Grid.Row="2" Grid.Column="1" Text="{Binding Bench.ErrorText}" Foreground="{StaticResource BurgundyBrush}" />
+                        <TextBlock Classes="k" Grid.Row="3" Text="Raw signal" />
+                        <TextBlock Classes="v" Grid.Row="3" Grid.Column="1">
+                            <Run Text="{Binding Bench.RawText}" /><Run Text=" " /><Run Text="{Binding Session.Spec.RawUnit}" />
+                        </TextBlock>
+                        <TextBlock Classes="k" Grid.Row="4" Text="Hysteresis branch" />
+                        <TextBlock Classes="v" Grid.Row="4" Grid.Column="1" Text="{Binding Bench.BranchText}" FontFamily="{StaticResource SansFont}" />
+                        <TextBlock Classes="k" Grid.Row="5" Text="Accumulated drift" />
+                        <TextBlock Classes="v" Grid.Row="5" Grid.Column="1" Text="{Binding Bench.DriftText}" />
+                    </Grid>
+                    <DockPanel>
+                        <Panel DockPanel.Dock="Left" Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Ellipse Fill="{StaticResource OkBrush}" IsVisible="{Binding Bench.Settled}" />
+                            <Ellipse Fill="{StaticResource BurgundyBrush}" IsVisible="{Binding !Bench.Settled}" />
+                        </Panel>
+                        <TextBlock Text="{Binding Bench.StateText}" FontWeight="SemiBold" LetterSpacing="1.2" FontSize="12" />
+                    </DockPanel>
+                    <Button Classes="primary" Content="Record observation into the table" Command="{Binding Bench.RecordCommand}" HorizontalAlignment="Stretch" />
+                    <TextBlock Classes="note" Text="The recorded pair (reference output, sensor reading) joins the measurement table and the fit immediately, tagged as a bench observation." />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="sec" Text="§ 3" VerticalAlignment="Center" />
+                        <TextBlock Classes="h2" Text="Simulated imperfections" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <CheckBox Classes="imp" IsChecked="{Binding Bench.NoiseOn}">
+                        <StackPanel>
+                            <TextBlock Text="Noise" FontWeight="SemiBold" />
+                            <TextBlock Classes="note" Text="Random scatter of a single reading, set by the repeatability input." />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox Classes="imp" IsChecked="{Binding Bench.DelayOn}">
+                        <StackPanel>
+                            <TextBlock Text="Response delay" FontWeight="SemiBold" />
+                            <TextBlock Classes="note" Text="First-order lag: the reading approaches each new input over the sensor's time constant." />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox Classes="imp" IsChecked="{Binding Bench.DriftOn}">
+                        <StackPanel>
+                            <TextBlock Text="Drift" FontWeight="SemiBold" />
+                            <TextBlock Classes="note" Text="Slow zero drift, shown in a 600× time-lapse so it is visible within a minute." />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox Classes="imp" IsChecked="{Binding Bench.HysteresisOn}">
+                        <StackPanel>
+                            <TextBlock Text="Hysteresis" FontWeight="SemiBold" />
+                            <TextBlock Classes="note" Text="The reading depends on the direction of approach; reverse the knob to cross the loop." />
+                        </StackPanel>
+                    </CheckBox>
+                    <Button Classes="small" Content="Zero the accumulated drift" Command="{Binding Bench.ZeroDriftCommand}" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+        </c:AdaptiveColumns>
+    </c:AdaptiveColumns>
+</UserControl>

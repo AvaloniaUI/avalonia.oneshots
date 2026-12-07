@@ -1,0 +1,243 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Etalon.ViewModels"
+             xmlns:c="using:Etalon.Controls"
+             xmlns:v="using:Etalon.Views"
+             x:Class="Etalon.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{StaticResource MintBrush}">
+
+    <UserControl.Styles>
+        <!-- Instrument header fields -->
+        <Style Selector="StackPanel.field">
+            <Setter Property="Margin" Value="0,0,20,8" />
+            <Setter Property="Spacing" Value="1" />
+        </Style>
+        <Style Selector="TextBlock.fv">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="TextBlock.fm">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <!-- Sensor plates -->
+        <Style Selector="ListBox.sensors ListBoxItem">
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.plate">
+            <Setter Property="Background" Value="{StaticResource MintLightBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}" />
+            <Setter Property="BorderThickness" Value="1,3,1,1" />
+            <Setter Property="Width" Value="186" />
+            <Setter Property="Padding" Value="6,5,10,6" />
+        </Style>
+        <Style Selector="ListBox.sensors ListBoxItem:pointerover Border.plate">
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+        </Style>
+        <Style Selector="ListBox.sensors ListBoxItem:selected Border.plate">
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BurgundyBrush}" />
+        </Style>
+
+        <!-- Workspace tabs -->
+        <Style Selector="ListBox.tabs ListBoxItem">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.tab">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,3" />
+            <Setter Property="Padding" Value="9,7,11,6" />
+        </Style>
+        <Style Selector="ListBox.tabs ListBoxItem:pointerover Border.tab">
+            <Setter Property="BorderBrush" Value="{StaticResource RuleDarkBrush}" />
+        </Style>
+        <Style Selector="ListBox.tabs ListBoxItem:selected Border.tab">
+            <Setter Property="BorderBrush" Value="{StaticResource BurgundyBrush}" />
+            <Setter Property="Background" Value="{StaticResource PaperBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel Container.Name="root" Container.Sizing="Width">
+        <c:RuledBackground Spacing="8" />
+
+        <!-- The container queries live on this one element; the shell copies the flags and children inherit them. -->
+        <Border x:Name="Probe" Width="0" Height="0" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Border.Styles>
+                <ContainerQuery Name="root" Query="min-width:1180">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Wide" Value="True" />
+                    </Style>
+                </ContainerQuery>
+                <ContainerQuery Name="root" Query="min-width:760">
+                    <Style Selector="Border#Probe">
+                        <Setter Property="c:Responsive.Medium" Value="True" />
+                    </Style>
+                </ContainerQuery>
+            </Border.Styles>
+        </Border>
+
+        <DockPanel x:Name="Shell"
+                   c:Responsive.Wide="{Binding #Probe.(c:Responsive.Wide)}"
+                   c:Responsive.Medium="{Binding #Probe.(c:Responsive.Medium)}">
+
+            <!-- ============================================================ simulation band -->
+            <Border DockPanel.Dock="Top" Background="{StaticResource GraphiteBrush}" Padding="14,4">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="ILLUSTRATIVE SIMULATION · SYNTHETIC DATA · NOT A CERTIFIED CALIBRATION"
+                               FontSize="10" FontWeight="SemiBold" LetterSpacing="1.2" Foreground="#E8C9CE" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding LabName, StringFormat='{}{0} (fictional)'}" FontFamily="{StaticResource SerifFont}" FontStyle="Italic"
+                               FontSize="11.5" Foreground="#C9D4CD" Margin="0,0,16,0" IsVisible="{Binding #Probe.(c:Responsive.Medium)}" />
+                </DockPanel>
+            </Border>
+
+            <!-- ============================================================ instrument header -->
+            <Border DockPanel.Dock="Top" Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleDarkBrush}" BorderThickness="0,0,0,1">
+                <StackPanel>
+                    <WrapPanel Margin="16,10,16,0">
+                        <!-- Brand -->
+                        <StackPanel Margin="0,0,22,8" Spacing="0">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="ETALON" FontFamily="{StaticResource SerifFont}" FontWeight="SemiBold" FontSize="24" LetterSpacing="3" />
+                                <TextBlock Text="CW-6" FontFamily="{StaticResource SerifFont}" FontStyle="Italic" FontSize="16" Foreground="{StaticResource BurgundyBrush}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                            </StackPanel>
+                            <TextBlock Classes="cap" Text="SENSOR CALIBRATION WORKSTATION" FontSize="9.5" />
+                        </StackPanel>
+
+                            <StackPanel Classes="field">
+                                <TextBlock Classes="cap" Text="SESSION" />
+                                <TextBlock Classes="fm" Text="{Binding SessionId}" />
+                            </StackPanel>
+                            <StackPanel Classes="field" IsVisible="{Binding #Probe.(c:Responsive.Medium)}">
+                                <TextBlock Classes="cap" Text="LABORATORY" />
+                                <TextBlock Classes="fv" Text="{Binding LabId}" />
+                            </StackPanel>
+                            <StackPanel Classes="field" IsVisible="{Binding #Probe.(c:Responsive.Medium)}">
+                                <TextBlock Classes="cap" Text="DEVICE UNDER TEST" />
+                                <TextBlock Classes="fv" Text="{Binding DutText}" />
+                            </StackPanel>
+                            <StackPanel Classes="field">
+                                <TextBlock Classes="cap" Text="REFERENCE STANDARD" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Panel Width="10" Height="10" VerticalAlignment="Center">
+                                        <Ellipse Fill="{StaticResource OkBrush}" IsVisible="{Binding !ReferenceBusy}" />
+                                        <Ellipse Fill="{StaticResource BurgundyBrush}" IsVisible="{Binding ReferenceBusy}" />
+                                    </Panel>
+                                    <TextBlock Classes="fv" Text="{Binding ReferenceText}" />
+                                </StackPanel>
+                                <TextBlock FontSize="10" Foreground="{StaticResource Ink3Brush}">
+                                    <Run Text="{Binding ReferenceState}" FontWeight="SemiBold" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding ReferenceDue}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Classes="field" IsVisible="{Binding #Probe.(c:Responsive.Medium)}">
+                                <TextBlock Classes="cap" Text="ENVIRONMENT" />
+                                <TextBlock Classes="fm">
+                                    <Run Text="{Binding AmbientTText}" /><Run Text=" °C  " Foreground="{StaticResource Ink3Brush}" />
+                                    <Run Text="{Binding AmbientRhText}" /><Run Text=" %RH  " Foreground="{StaticResource Ink3Brush}" />
+                                    <Run Text="{Binding AmbientPText}" /><Run Text=" hPa" Foreground="{StaticResource Ink3Brush}" />
+                                </TextBlock>
+                                <TextBlock FontSize="10" Foreground="{StaticResource Ink3Brush}" Text="{Binding AmbientDeltaText}" />
+                            </StackPanel>
+                            <StackPanel Classes="field">
+                                <TextBlock Classes="cap" Text="ELAPSED" />
+                                <TextBlock Text="{Binding ElapsedText}" FontFamily="{StaticResource MonoFont}" FontSize="18" FontWeight="Medium" />
+                            </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Progress on a graduated scale -->
+                    <DockPanel Margin="16,0,16,6">
+                        <StackPanel DockPanel.Dock="Left" Width="110" VerticalAlignment="Center" Spacing="0">
+                            <TextBlock Classes="cap" Text="SEQUENCE" />
+                            <TextBlock Text="{Binding ProgressText}" FontFamily="{StaticResource SerifFont}" FontSize="17" />
+                            <TextBlock Text="{Binding ProgressDetail}" FontSize="10" Foreground="{StaticResource Ink3Brush}" />
+                        </StackPanel>
+                        <c:GraduatedScale Session="{Binding Session}" Height="46" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ============================================================ sensors and workspaces -->
+            <Border DockPanel.Dock="Top" Background="{StaticResource MintBrush}" BorderBrush="{StaticResource RuleDarkBrush}" BorderThickness="0,0,0,1">
+                <StackPanel>
+                    <ListBox Classes="plain sensors" ItemsSource="{Binding Sessions}" SelectedItem="{Binding Session}" Margin="16,10,16,8"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SensorSession">
+                                <Border Classes="plate">
+                                    <DockPanel>
+                                        <c:SensorGlyph DockPanel.Dock="Left" Kind="{Binding Spec.Kind}" Accent="{Binding Spec.Color}" Width="40" Height="40" Margin="0,0,8,0" />
+                                        <StackPanel Spacing="0" VerticalAlignment="Center">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding UnitText}" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource Ink3Brush}" />
+                                                <TextBlock Text="{Binding CodeText}" FontFamily="{StaticResource SerifFont}" FontWeight="SemiBold" FontSize="13" />
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding ShortName}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding RangeText}" FontFamily="{StaticResource MonoFont}" FontSize="9.5" Foreground="{StaticResource Ink3Brush}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Tabs: a ruled strip from medium widths, a picker on phones -->
+                    <ListBox Classes="plain tabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Margin="10,0,10,0"
+                             IsVisible="{Binding #Probe.(c:Responsive.Medium)}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WorkspaceTab">
+                                <Border Classes="tab" ToolTip.Tip="{Binding Hint}">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <TextBlock Text="{Binding Number}" FontFamily="{StaticResource SerifFont}" FontStyle="Italic" FontSize="13" Foreground="{StaticResource BurgundyBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <DockPanel Margin="16,0,16,10" IsVisible="{Binding !#Probe.(c:Responsive.Medium)}">
+                        <TextBlock DockPanel.Dock="Left" Classes="cap" Text="WORKSPACE" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ComboBox ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WorkspaceTab">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <TextBlock Text="{Binding Number}" FontFamily="{StaticResource SerifFont}" FontStyle="Italic" Foreground="{StaticResource BurgundyBrush}" />
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ============================================================ workspaces -->
+            <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+                <Panel Margin="12,12,12,24">
+                    <Border x:Name="WsCalibrate" Classes="workspace" IsVisible="{Binding IsCalibrate}"><v:CalibrateView /></Border>
+                    <Border x:Name="WsBench" Classes="workspace" IsVisible="{Binding IsBench}"><v:BenchView /></Border>
+                    <Border x:Name="WsUncertainty" Classes="workspace" IsVisible="{Binding IsUncertainty}"><v:UncertaintyView /></Border>
+                    <Border x:Name="WsHysteresis" Classes="workspace" IsVisible="{Binding IsHysteresis}"><v:HysteresisView /></Border>
+                    <Border x:Name="WsCompare" Classes="workspace" IsVisible="{Binding IsCompare}"><v:CompareView /></Border>
+                    <Border x:Name="WsHistory" Classes="workspace" IsVisible="{Binding IsHistory}"><v:HistoryView /></Border>
+                    <Border x:Name="WsReport" Classes="workspace" IsVisible="{Binding IsReport}"><v:ReportView /></Border>
+                </Panel>
+            </ScrollViewer>
+        </DockPanel>
+    </Panel>
+</UserControl>

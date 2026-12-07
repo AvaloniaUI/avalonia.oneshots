@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Etalon.Browser/Etalon.Browser.csproj" />
+  <Project Path="Etalon.Desktop/Etalon.Desktop.csproj" />
+  <Project Path="Etalon/Etalon.csproj" />
+</Solution>

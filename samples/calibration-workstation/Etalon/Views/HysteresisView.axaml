@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Etalon.ViewModels"
+             xmlns:c="using:Etalon.Controls"
+             x:Class="Etalon.Views.HysteresisView"
+             x:DataType="vm:MainViewModel">
+
+    <c:AdaptiveColumns Weights="2.6,1" Gap="12" Breakpoint="Wide" StretchHeight="False">
+        <Border Classes="sheet">
+            <StackPanel>
+                <Border Background="{StaticResource MintLightBrush}" BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="sec" Text="§ 1" VerticalAlignment="Center" />
+                            <TextBlock Classes="h2" Text="Hysteresis loop" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <WrapPanel>
+                            <Button Classes="primary small" Content="{Binding Demo.PlayLabel}" Command="{Binding Demo.TogglePlayCommand}" Margin="0,0,4,6" />
+                            <Button Classes="small" Content="Restart" Command="{Binding Demo.RestartCommand}" Margin="0,0,14,6" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,6">
+                                <TextBlock Classes="cap" Text="SPEED" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <Slider Minimum="0.25" Maximum="4" Value="{Binding Demo.Speed}" Width="120" />
+                            </StackPanel>
+                            <ToggleButton x:Name="DemoToggle" Classes="small" Content="Demonstration" IsChecked="True" Margin="0,0,4,6" />
+                            <ToggleButton x:Name="PointsToggle" Classes="small" Content="Observations" IsChecked="True" Margin="0,0,4,6" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <c:HysteresisPlot Session="{Binding Session}" Demo="{Binding Demo}" Height="560" Focusable="True"
+                                  ShowDemo="{Binding #DemoToggle.IsChecked}" ShowPoints="{Binding #PointsToggle.IsChecked}" />
+                <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,1,0,0" Padding="12,6">
+                    <TextBlock Classes="note" FontSize="11"
+                               Text="Click a stage (or use ← →) to inspect its ascending/descending pair · the strip below shows the loop width at every stage · the demonstration sweeps the input up and down through the simulated sensor" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <c:AdaptiveColumns Weights="1,1" Gap="12" Breakpoint="MediumOnly" StretchHeight="False">
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="sec" Text="§ 2" VerticalAlignment="Center" />
+                        <TextBlock Classes="h2" Text="Live demonstration" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                        <StackPanel>
+                            <TextBlock Classes="cap" Text="INPUT" />
+                            <TextBlock Classes="val" FontSize="18" Text="{Binding Demo.InputText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="cap" Text="ERROR" />
+                            <TextBlock Classes="val" FontSize="18" Text="{Binding Demo.ErrorText}" Foreground="{StaticResource BurgundyBrush}" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Demo.DirectionText}" FontWeight="SemiBold" Margin="0,6,0,0" />
+                    </Grid>
+                    <TextBlock Classes="note"
+                               Text="The input sweeps the full span and turns back. Because the sensing element remembers the direction of travel, the falling branch sits above the rising one; the trail fades with age so the loop is drawn in front of you." />
+                </StackPanel>
+            </Border>
+            <Border Classes="sheet" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="sec" Text="§ 3" VerticalAlignment="Center" />
+                        <TextBlock Classes="h2" Text="From the observations" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel>
+                            <TextBlock Classes="cap" Text="MAXIMUM WIDTH" />
+                            <TextBlock Classes="val" FontSize="18" Text="{Binding Session.HysteresisText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="cap" Text="OF FULL SCALE" />
+                            <TextBlock Classes="val" FontSize="18" Text="{Binding Session.HysteresisPctText}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Classes="note"
+                               Text="Pairs are formed from the mean ascending and mean descending readings at each reference stage. Half the largest width enters the uncertainty budget as a rectangular contribution." />
+                    <Button Classes="small" Content="Open the uncertainty budget" Command="{Binding GoCommand}" CommandParameter="Uncertainty" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+        </c:AdaptiveColumns>
+    </c:AdaptiveColumns>
+</UserControl>

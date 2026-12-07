@@ -1,0 +1,242 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Etalon.ViewModels"
+             xmlns:core="using:Etalon.Core"
+             xmlns:c="using:Etalon.Controls"
+             x:Class="Etalon.Views.ReportView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Page TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GraphiteBrush}" />
+        </Style>
+        <Style Selector="TextBlock.sh">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Margin" Value="0,16,0,4" />
+        </Style>
+        <Style Selector="TextBlock.body">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="18" />
+        </Style>
+        <Style Selector="StackPanel.kv">
+            <Setter Property="Margin" Value="0,0,28,8" />
+            <Setter Property="MinWidth" Value="150" />
+        </Style>
+        <Style Selector="StackPanel.kv TextBlock.k">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource Ink3Brush}" />
+        </Style>
+        <Style Selector="StackPanel.kv TextBlock.v">
+            <Setter Property="FontFamily" Value="{StaticResource SerifFont}" />
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        <Style Selector="Grid.row TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.row.head TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource SansFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="Foreground" Value="{StaticResource Ink3Brush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <c:AdaptiveColumns Weights="1,2.6" Gap="12" Breakpoint="Wide" StretchHeight="False">
+
+        <!-- ================================================================== options -->
+        <Border Classes="sheet" Padding="14,12" VerticalAlignment="Top">
+            <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Classes="sec" Text="§ 1" VerticalAlignment="Center" />
+                    <TextBlock Classes="h2" Text="Certificate options" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="cap" Text="SECTIONS" />
+                <CheckBox Content="Environmental conditions" IsChecked="{Binding ShowEnvironment}" />
+                <CheckBox Content="Results table" IsChecked="{Binding ShowTable}" />
+                <CheckBox Content="Include excluded observations" IsChecked="{Binding ShowExcluded}" Margin="20,0,0,0" />
+                <CheckBox Content="Calibration curve and residuals" IsChecked="{Binding ShowCurve}" />
+                <CheckBox Content="Calibration function coefficients" IsChecked="{Binding ShowCoefficients}" />
+                <CheckBox Content="Uncertainty statement" IsChecked="{Binding ShowUncertainty}" />
+                <CheckBox Content="Approval and seal" IsChecked="{Binding ShowApproval}" />
+                <TextBlock Classes="cap" Text="CUSTOMER" Margin="0,6,0,0" />
+                <TextBox Text="{Binding Customer}" FontFamily="{StaticResource SerifFont}" />
+                <TextBlock Classes="cap" Text="REMARKS" />
+                <TextBox Text="{Binding Remarks}" FontFamily="{StaticResource SerifFont}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
+                <TextBlock Classes="cap" Text="EXPORT" Margin="0,6,0,0" />
+                <WrapPanel>
+                    <Button Classes="primary small" Content="Certificate image (PNG)" Click="OnExportPng" Margin="0,0,4,4" />
+                    <Button Classes="small" Content="Report (HTML)" Click="OnExportHtml" Margin="0,0,4,4" />
+                    <Button Classes="small" Content="Data (CSV)" Click="OnExportCsv" Margin="0,0,4,4" />
+                </WrapPanel>
+                <TextBlock Classes="note" Text="{Binding ExportStatus}" Foreground="{StaticResource BurgundyBrush}" />
+                <TextBlock Classes="note" Text="Every export is stamped as a synthetic specimen. Nothing leaves your browser; files are saved through the browser's own save dialog or download." />
+            </StackPanel>
+        </Border>
+
+        <!-- ================================================================== the page -->
+        <Border x:Name="Page" Background="#FFFDF8" BorderBrush="{StaticResource RuleDarkBrush}" BorderThickness="1" MaxWidth="880" HorizontalAlignment="Center"
+                BoxShadow="0 2 10 0 #30000000">
+            <Panel>
+                <!-- Watermark -->
+                <TextBlock Text="SPECIMEN · NOT CERTIFIED" FontFamily="{StaticResource SerifFont}" FontWeight="SemiBold" FontSize="54" LetterSpacing="6"
+                           Foreground="#147A1D2C" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.RenderTransform><RotateTransform Angle="-32" /></TextBlock.RenderTransform>
+                </TextBlock>
+
+                <StackPanel Margin="34,30,34,26">
+                    <!-- Letterhead -->
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" BorderBrush="{StaticResource BurgundyBrush}" BorderThickness="2" Padding="8,4" VerticalAlignment="Top" Margin="12,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="SYNTHETIC" FontWeight="SemiBold" FontSize="11" LetterSpacing="2.5" Foreground="{StaticResource BurgundyBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="NOT CERTIFIED" FontWeight="SemiBold" FontSize="9" LetterSpacing="1.5" Foreground="{StaticResource BurgundyBrush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Spacing="0">
+                            <TextBlock Text="HALDENWYL METROLOGY LABORATORY" FontFamily="{StaticResource SerifFont}" FontWeight="SemiBold" FontSize="15" LetterSpacing="2" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding LabId, StringFormat='{}{0} · fictional laboratory for demonstration'}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Height="2" Background="{StaticResource GraphiteBrush}" Margin="0,12,0,2" />
+                    <Border Height="0.6" Background="{StaticResource GraphiteBrush}" Margin="0,0,0,14" />
+
+                    <TextBlock Text="Calibration Certificate" FontFamily="{StaticResource SerifFont}" FontSize="26" />
+                    <TextBlock Text="{Binding CertificateTitle}" FontFamily="{StaticResource SerifFont}" FontStyle="Italic" FontSize="14" Foreground="{StaticResource BurgundyBrush}" TextWrapping="Wrap" />
+                    <WrapPanel Margin="0,10,0,0">
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="CERTIFICATE №" /><TextBlock Classes="v" Text="{Binding CertificateNumber}" FontFamily="{StaticResource MonoFont}" /></StackPanel>
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="DATE OF ISSUE" /><TextBlock Classes="v" Text="{Binding IssueDate}" /></StackPanel>
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="SESSION" /><TextBlock Classes="v" Text="{Binding SessionId}" FontFamily="{StaticResource MonoFont}" /></StackPanel>
+                    </WrapPanel>
+
+                    <!-- 1 Identification -->
+                    <TextBlock Classes="sh" Text="1   Identification" />
+                    <WrapPanel>
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="INSTRUMENT" /><TextBlock Classes="v" Text="{Binding Session.Spec.Name}" /></StackPanel>
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="MODEL" /><TextBlock Classes="v" Text="{Binding Session.Spec.Model}" /></StackPanel>
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="SERIAL NUMBER" /><TextBlock Classes="v" Text="{Binding Session.Spec.Serial}" FontFamily="{StaticResource MonoFont}" /></StackPanel>
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="CUSTOMER" /><TextBlock Classes="v" Text="{Binding Customer}" TextWrapping="Wrap" MaxWidth="320" /></StackPanel>
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="REFERENCE STANDARD" /><TextBlock Classes="v" Text="{Binding Session.Spec.Reference}" TextWrapping="Wrap" MaxWidth="320" /></StackPanel>
+                        <StackPanel Classes="kv"><TextBlock Classes="k" Text="CALIBRATED RANGE" /><TextBlock Classes="v" Text="{Binding RangeStatement}" TextWrapping="Wrap" MaxWidth="320" /></StackPanel>
+                    </WrapPanel>
+
+                    <!-- 2 Environment -->
+                    <StackPanel IsVisible="{Binding ShowEnvironment}">
+                        <TextBlock Classes="sh" Text="2   Environmental conditions" />
+                        <WrapPanel>
+                            <StackPanel Classes="kv"><TextBlock Classes="k" Text="TEMPERATURE" /><TextBlock Classes="v"><Run Text="{Binding AmbientTText}" /><Run Text=" °C" /></TextBlock></StackPanel>
+                            <StackPanel Classes="kv"><TextBlock Classes="k" Text="RELATIVE HUMIDITY" /><TextBlock Classes="v"><Run Text="{Binding AmbientRhText}" /><Run Text=" %" /></TextBlock></StackPanel>
+                            <StackPanel Classes="kv"><TextBlock Classes="k" Text="BAROMETRIC PRESSURE" /><TextBlock Classes="v"><Run Text="{Binding AmbientPText}" /><Run Text=" hPa" /></TextBlock></StackPanel>
+                            <StackPanel Classes="kv"><TextBlock Classes="k" Text="VARIATION ASSUMED" /><TextBlock Classes="v" Text="{Binding Session.EnvVariationText}" /></StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- 3 Results -->
+                    <StackPanel IsVisible="{Binding ShowTable}">
+                        <TextBlock Classes="sh" Text="3   Results" />
+                        <TextBlock Classes="body" FontSize="11" Foreground="{StaticResource Ink3Brush}" Text="{Binding Session.UnitText, StringFormat='All values in {0}. Deviation is reading minus reference; U is the expanded uncertainty of the corrected reading.'}" />
+                        <Grid Classes="row head" ColumnDefinitions="0.5*,0.6*,1.2*,1.2*,1*,1*,1*" Margin="0,6,0,2">
+                            <TextBlock Text="#" />
+                            <TextBlock Grid.Column="1" Text="DIR" />
+                            <TextBlock Grid.Column="2" Text="REFERENCE" />
+                            <TextBlock Grid.Column="3" Text="READING" />
+                            <TextBlock Grid.Column="4" Text="DEVIATION" />
+                            <TextBlock Grid.Column="5" Text="U" />
+                            <TextBlock Grid.Column="6" Text="RESULT" />
+                        </Grid>
+                        <Border Height="1" Background="{StaticResource GraphiteBrush}" />
+                        <ItemsControl ItemsSource="{Binding ReportRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:Measurement">
+                                    <Border BorderBrush="#DDE2DE" BorderThickness="0,0,0,1" Padding="0,2">
+                                        <Grid Classes="row" ColumnDefinitions="0.5*,0.6*,1.2*,1.2*,1*,1*,1*">
+                                            <TextBlock Text="{Binding IdText}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding DirText}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding ReferenceText}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding ReadingText}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding DeviationText}" />
+                                            <TextBlock Grid.Column="5" Text="{Binding UText}" />
+                                            <TextBlock Grid.Column="6" Text="{Binding StatusText}" FontFamily="{StaticResource SansFont}" FontWeight="SemiBold" FontSize="9.5" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- 4 Curve -->
+                    <StackPanel IsVisible="{Binding ShowCurve}">
+                        <TextBlock Classes="sh" Text="4   Calibration curve" />
+                        <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <c:CalibrationPlot Session="{Binding Session}" Height="270" Compact="True" Interactive="False" ShowLoupe="False" />
+                                <Border Classes="rule" />
+                                <c:ResidualPlot Session="{Binding Session}" Height="110" Compact="True" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 5 Coefficients -->
+                    <StackPanel IsVisible="{Binding ShowCoefficients}">
+                        <TextBlock Classes="sh" Text="5   Calibration function" />
+                        <TextBlock Classes="body" Text="{Binding Session.ModelText}" FontStyle="Italic" />
+                        <ItemsControl ItemsSource="{Binding Session.CoefRows}" Margin="0,4,0,0">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:Coefficient">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,22,4">
+                                        <TextBlock Text="{Binding Symbol}" FontFamily="{StaticResource SerifFont}" FontStyle="Italic" Foreground="{StaticResource BurgundyBrush}" />
+                                        <TextBlock Text="=" />
+                                        <TextBlock Text="{Binding Text}" FontFamily="{StaticResource MonoFont}" FontSize="11" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- 6 Uncertainty -->
+                    <StackPanel IsVisible="{Binding ShowUncertainty}">
+                        <TextBlock Classes="sh" Text="6   Measurement uncertainty" />
+                        <TextBlock Classes="body" Text="{Binding UncertaintyStatement}" />
+                    </StackPanel>
+
+                    <!-- 7 Statement -->
+                    <TextBlock Classes="sh" Text="7   Statement of conformity and remarks" />
+                    <TextBlock Classes="body">
+                        <Run Text="{Binding Session.VerdictText}" FontWeight="SemiBold" Foreground="{StaticResource BurgundyBrush}" />
+                        <Run Text=" — " />
+                        <Run Text="{Binding Session.SummaryText}" />
+                        <Run Text=" against a residual limit of " />
+                        <Run Text="{Binding Session.ToleranceText}" />
+                        <Run Text="." />
+                    </TextBlock>
+                    <TextBlock Classes="body" Text="{Binding Remarks}" Margin="0,4,0,0" />
+
+                    <!-- Approval -->
+                    <DockPanel IsVisible="{Binding ShowApproval}" Margin="0,18,0,0">
+                        <c:Seal DockPanel.Dock="Right" Width="112" Height="112" Margin="16,0,0,0" />
+                        <StackPanel VerticalAlignment="Bottom" Spacing="0">
+                            <c:Signature Width="200" Height="46" HorizontalAlignment="Left" />
+                            <Border Height="0.8" Background="{StaticResource GraphiteBrush}" Width="240" HorizontalAlignment="Left" />
+                            <TextBlock Text="Dr. A. Haldimann (fictional)" FontFamily="{StaticResource SerifFont}" FontSize="12" Margin="0,4,0,0" />
+                            <TextBlock Text="Head of Laboratory · approved for this specimen only" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" />
+                            <TextBlock Text="{Binding Operator, StringFormat='Measurements performed by {0} (fictional)'}" FontSize="10.5" Foreground="{StaticResource Ink3Brush}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border Height="0.6" Background="{StaticResource GraphiteBrush}" Margin="0,18,0,6" />
+                    <TextBlock FontSize="9.5" Foreground="{StaticResource Ink3Brush}" TextWrapping="Wrap"
+                               Text="This document was produced by the Etalon CW-6 simulation. The laboratory, instruments, persons and every value shown are fictional and generated locally for illustration. It carries no accreditation and no metrological validity, and must not be used as evidence of calibration." />
+                </StackPanel>
+            </Panel>
+        </Border>
+    </c:AdaptiveColumns>
+</UserControl>

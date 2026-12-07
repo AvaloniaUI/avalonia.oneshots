@@ -32,6 +32,14 @@ The only other thing the AI reads is [CLAUDE.md](CLAUDE.md), the ground rules fo
 
 <!-- samples:start -->
 
+### [Etalon CW-6 Sensor Calibration Workstation](samples/calibration-workstation/)
+
+A sensor calibration workstation styled as a Swiss metrology report in mint grey, warm white, burgundy and graphite: an interactive calibration graph with linear, polynomial and piecewise fits, draggable points, crosshairs and a loupe, a synchronised residual plot with tolerance bands, an illustrated instrument bench with rotary knobs and simulated noise, lag, drift and hysteresis, a guided capture worksheet, an editable, multi-sorted measurement table, an uncertainty workspace with convolved distributions, a draggable coverage interval and a budget ledger, an animated hysteresis loop, six instruments compared on one sheet, a calibration history with drift projection, and a typeset certificate exported as PNG, HTML or CSV, all marked synthetic.
+
+[![Etalon CW-6 Sensor Calibration Workstation](samples/calibration-workstation/screenshot.png)](https://avaloniaui.github.io/avalonia.oneshots/calibration-workstation/)
+
+**[Try it in your browser](https://avaloniaui.github.io/avalonia.oneshots/calibration-workstation/)** · [Prompt and source](samples/calibration-workstation/)
+
 ### [Nordvik & Hallé Process Studio](samples/chemical-process-simulator/)
 
 A chemical process simulator drawn as a living blueprint in Prussian blue, ivory and turquoise: a zoomable process flow diagram with cutaway vessels, animated agitators, bubbles and flow pulses, floating T/P/F/V annotations, semantic zoom, layers and a minimap, a drag-and-drop editor with orthogonal pipe routing, snapping and undo, a vessel cross-section with gauges, a thermal field with probes and a compare divider, an analysis workspace you drag instrument tags onto, an animated Sankey material balance that traces streams on the drawing, four demonstration processes and a scrubbable scenario timeline. Illustrative only.
